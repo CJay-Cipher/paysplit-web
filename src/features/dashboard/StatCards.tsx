@@ -10,9 +10,9 @@ import type { DashboardSummary } from './types'
 export function StatCards({ query }: { query: UseQueryResult<DashboardSummary> }) {
   if (query.isPending) {
     return (
-      <div role="status" aria-label="Loading summary" className="grid gap-3 sm:grid-cols-3 sm:gap-4">
+      <div role="status" aria-label="Loading summary" className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
         {[0, 1, 2].map((i) => (
-          <Skeleton key={i} className="h-[104px] rounded-[1.25rem]" />
+          <Skeleton key={i} className={`h-[104px] rounded-[1.25rem] ${i === 2 ? 'col-span-2 sm:col-span-1' : ''}`} />
         ))}
       </div>
     )
@@ -21,7 +21,7 @@ export function StatCards({ query }: { query: UseQueryResult<DashboardSummary> }
   const s = query.data
   const fund = fundStatusLabel(s?.fundStatus ?? 'unavailable')
   return (
-    <div className="grid gap-3 sm:grid-cols-3 sm:gap-4">
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
       <StatCard
         label="Split Allocation"
         value={s ? formatKobo(s.allocation) : '-'}
@@ -33,6 +33,7 @@ export function StatCards({ query }: { query: UseQueryResult<DashboardSummary> }
         hint={s ? `${s.walletsCount} ${s.walletsCount === 1 ? 'wallet' : 'wallets'}` : undefined}
       />
       <StatCard
+        className="col-span-2 sm:col-span-1"
         label="Expected Next Split Run"
         value={s?.nextSplitDate ? formatDate(s.nextSplitDate) : 'Not scheduled'}
         hint={

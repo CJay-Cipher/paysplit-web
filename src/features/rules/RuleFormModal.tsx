@@ -207,7 +207,7 @@ function RuleForm({
         <Field label="Rule name" error={errors.name?.message} required>
           <Input placeholder="e.g. Rent savings" maxLength={80} autoFocus={!preset} {...register('name')} />
         </Field>
-        <Field label="Priority" error={errors.priority?.message} hint="1 runs first">
+        <Field label="Priority" error={errors.priority?.message} hint="Lower numbers run first">
           <Input inputMode="numeric" maxLength={3} {...register('priority')} />
         </Field>
       </div>

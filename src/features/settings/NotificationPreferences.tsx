@@ -97,13 +97,13 @@ export function NotificationPreferences() {
         </table>
       </div>
       {undelivered.length > 0 && <p className="text-[13px] text-muted">{undelivered.join(' and ')} notifications are not delivered yet, so those switches are locked for now.</p>}
-      <div className="flex justify-end gap-3">
+      <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
         {dirty && (
-          <Button variant="outline" onClick={() => setDraft(null)} disabled={save.isPending}>
+          <Button size="lg" variant="outline" onClick={() => setDraft(null)} disabled={save.isPending}>
             Discard
           </Button>
         )}
-        <Button onClick={() => void onSave()} loading={save.isPending} disabled={!dirty}>
+        <Button size="lg" onClick={() => void onSave()} loading={save.isPending} disabled={!dirty}>
           Save preferences
         </Button>
       </div>

@@ -25,8 +25,8 @@ export function AppShell() {
 
   const navClass = ({ isActive }: { isActive: boolean }) =>
     cn(
-      'relative flex h-10 items-center rounded-full px-4 text-sm font-medium transition-colors',
-      isActive ? 'text-ink after:absolute after:inset-x-4 after:-bottom-[17px] after:h-0.5 after:rounded-full after:bg-primary-500' : 'text-muted hover:text-ink',
+      'relative flex h-10 items-center whitespace-nowrap rounded-full px-3 text-sm font-medium transition-colors lg:px-4',
+      isActive ? 'text-ink after:absolute after:inset-x-3 after:-bottom-[17px] lg:after:inset-x-4 after:h-0.5 after:rounded-full after:bg-primary-500' : 'text-muted hover:text-ink',
     )
 
   return (
@@ -36,7 +36,7 @@ export function AppShell() {
       </a>
       <header className="sticky top-0 z-30 border-b border-line bg-surface/90 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-[1400px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
-          <div className="flex items-center gap-10">
+          <div className="flex items-center gap-4 lg:gap-10">
             <Link to="/dashboard" aria-label="Paysplit dashboard">
               <Logo />
             </Link>
@@ -59,10 +59,10 @@ export function AppShell() {
             </Link>
             <Dropdown.Root>
               <Dropdown.Trigger
-                className="flex h-10 items-center gap-2 rounded-full border border-line bg-surface py-1 pl-1 pr-3 hover:bg-gray-50"
+                className="flex h-10 items-center gap-2 rounded-full border border-line bg-surface py-1 pl-1 pr-1 hover:bg-gray-50 lg:pr-3"
               >
                 <Avatar src={user?.profileImageUrl} firstName={user?.firstName} lastName={user?.lastName} className="size-8 text-xs" />
-                <span aria-hidden className="hidden max-w-[10ch] truncate text-sm font-medium sm:block">
+                <span aria-hidden className="hidden max-w-[10ch] truncate text-sm font-medium lg:block">
                   {user?.firstName}
                 </span>
                 <span className="sr-only">{user ? `${user.firstName}, account menu` : 'Account menu'}</span>

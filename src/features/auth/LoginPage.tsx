@@ -81,7 +81,7 @@ export default function LoginPage() {
             </Link>
           </div>
           <Button type="submit" size="lg" fullWidth loading={isSubmitting}>
-            Confirm
+            Log in
           </Button>
         </form>
       </AuthCard>
