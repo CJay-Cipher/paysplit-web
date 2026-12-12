@@ -1,111 +1,149 @@
-:root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+@import 'tailwindcss';
 
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
+/*
+  Design tokens, taken from the Figma style guide.
+  Deliberate accessibility corrections to the Figma are marked "A11Y".
+*/
+@theme {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'DM Sans', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
 
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  /* Primary blue ramp (Figma) */
+  --color-primary-50: #ebf6fe;
+  --color-primary-100: #d6edfd;
+  --color-primary-150: #c2e5fc;
+  --color-primary-200: #addcfb;
+  --color-primary-300: #85caf9;
+  --color-primary-400: #5cb9f7;
+  --color-primary-500: #33a7f5; /* brand accent: icons, progress, active underline */
+  --color-primary-600: #2986c4;
+  --color-primary-700: #1f6493;
+  --color-primary-800: #144362;
+  --color-primary-850: #0f324a;
+  /* A11Y: white text on #33a7f5 is only 2.6:1, so actions use a deeper blue (4.7:1) */
+  --color-action: #2279b5;
+  --color-action-hover: #1f6493;
 
-  @media (max-width: 1024px) {
-    font-size: 16px;
+  /* Gray ramp (Figma) */
+  --color-gray-50: #f5f5f5;
+  --color-gray-100: #ebebeb;
+  --color-gray-150: #e1e1e1;
+  --color-gray-200: #d7d7d7;
+  --color-gray-300: #c2c2c2;
+  --color-gray-400: #aeaeae;
+  --color-gray-500: #9a9a9a;
+  --color-gray-600: #7c7c7c;
+  --color-gray-700: #5f5f5f;
+  --color-gray-800: #414141;
+  --color-gray-850: #323232;
+
+  /* Semantic text and surfaces */
+  --color-ink: #1a1d23;
+  --color-ink-soft: #414141;
+  /* A11Y: Figma's #7c7c7c / #727a90 secondary text is under 4.5:1 on white */
+  --color-muted: #626a78;
+  --color-page: #fbfdff;
+  --color-surface: #ffffff;
+  --color-panel: #f9f9f9;
+  --color-line: #e4e4e4;
+
+  /* Status colours (A11Y: text variants darkened to pass 4.5:1 on their tints) */
+  --color-success: #34c759;
+  --color-success-ink: #177a34;
+  --color-success-tint: #e8f7ec;
+  --color-danger: #ff383c;
+  --color-danger-ink: #c62828;
+  --color-danger-tint: #fdecec;
+  --color-warning: #ff9538;
+  --color-warning-ink: #a64b00;
+  --color-warning-tint: #fff3e6;
+
+  --radius-card: 2rem;
+  --radius-modal: 1.25rem;
+  --radius-control: 0.75rem;
+
+  --shadow-modal: 0 8px 8px -4px rgb(16 24 40 / 4%), 0 20px 24px -4px rgb(16 24 40 / 10%);
+  --shadow-card: 0 1px 2px rgb(16 24 40 / 4%);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+  body {
+    margin: 0;
+    background: var(--color-page);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
+  button {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  /* Visible focus for keyboard users (WCAG 2.4.7 / 2.4.11) */
+  :focus-visible {
+    outline: 2px solid var(--color-primary-700);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  ::placeholder {
+    color: var(--color-muted);
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
-
-  #social .button-icon {
-    filter: invert(1) brightness(2);
-  }
+/* Skip link target for keyboard users */
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 100;
+  padding: 0.5rem 1rem;
+  background: var(--color-primary-850);
+  color: #fff;
+  border-radius: 0.5rem;
+}
+.skip-link:focus {
+  top: 1rem;
 }
 
-#root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
+@keyframes fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
-
-body {
-  margin: 0;
+@keyframes rise {
+  from { opacity: 0; transform: translateY(10px) scale(0.985); }
+  to { opacity: 1; transform: none; }
 }
-
-h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
-}
-
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
-  }
-}
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
-  }
-}
-p {
-  margin: 0;
-}
-
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
-}
-
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
 }

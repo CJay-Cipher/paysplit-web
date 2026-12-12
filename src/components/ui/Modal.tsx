@@ -1,0 +1,82 @@
+import * as Dialog from '@radix-ui/react-dialog'
+import { X } from 'lucide-react'
+import type { ReactNode } from 'react'
+import { cn } from '@/lib/cn'
+
+const widths = { sm: 'sm:max-w-[400px]', md: 'sm:max-w-[480px]', lg: 'sm:max-w-[540px]', xl: 'sm:max-w-[678px]' }
+
+interface ModalProps {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  title: string
+  description?: string
+  size?: keyof typeof widths
+  /** Hide the visible title (it stays available to screen readers) */
+  hideTitle?: boolean
+  hideClose?: boolean
+  footer?: ReactNode
+  children?: ReactNode
+  align?: 'left' | 'center'
+  className?: string
+  /** Block closing by overlay click / escape (e.g. while submitting) */
+  dismissible?: boolean
+}
+
+/** Accessible modal (focus trap, escape to close, labelled). Becomes a bottom sheet on phones. */
+export function Modal({
+  open,
+  onOpenChange,
+  title,
+  description,
+  size = 'lg',
+  hideTitle,
+  hideClose,
+  footer,
+  children,
+  align = 'center',
+  className,
+  dismissible = true,
+}: ModalProps) {
+  return (
+    <Dialog.Root open={open} onOpenChange={(next) => (dismissible || next) && onOpenChange(next)}>
+      <Dialog.Portal>
+        <Dialog.Overlay className="fixed inset-0 z-40 bg-primary-850/55 backdrop-blur-[3px] data-[state=open]:animate-[fade_150ms_ease-out]" />
+        <Dialog.Content
+          className={cn(
+            'fixed z-50 flex max-h-[92dvh] w-full flex-col overflow-hidden bg-surface shadow-modal outline-none',
+            'bottom-0 left-0 rounded-t-[1.25rem] sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-modal',
+            'data-[state=open]:animate-[rise_180ms_ease-out]',
+            widths[size],
+            className,
+          )}
+          onEscapeKeyDown={(e) => !dismissible && e.preventDefault()}
+          onPointerDownOutside={(e) => !dismissible && e.preventDefault()}
+          onInteractOutside={(e) => !dismissible && e.preventDefault()}
+        >
+          {!hideClose && (
+            <Dialog.Close
+              aria-label="Close"
+              className="absolute right-4 top-4 z-10 grid size-9 place-items-center rounded-full text-ink-soft hover:bg-gray-50"
+            >
+              <X className="size-5" aria-hidden />
+            </Dialog.Close>
+          )}
+          <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-5 pt-6 sm:px-6">
+            <header className={cn('mb-5 flex flex-col gap-1.5', align === 'center' ? 'items-center text-center' : 'items-start pr-8')}>
+              <Dialog.Title className={cn('font-display text-[22px] font-bold leading-tight text-ink sm:text-2xl', hideTitle && 'sr-only')}>
+                {title}
+              </Dialog.Title>
+              {description ? (
+                <Dialog.Description className="max-w-[44ch] text-sm leading-5 text-muted">{description}</Dialog.Description>
+              ) : (
+                <Dialog.Description className="sr-only">{title}</Dialog.Description>
+              )}
+            </header>
+            {children}
+          </div>
+          {footer && <footer className="border-t border-line bg-surface px-5 py-4 sm:px-6">{footer}</footer>}
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
+  )
+}
