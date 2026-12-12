@@ -22,6 +22,8 @@ export interface Wallet {
   progress: number | null
   totalAllocated: number | null
   totalMovedBack: number | null
+  /** Kobo still waiting to settle in this wallet, when the API says */
+  pending: number | null
   createdAt: string | null
   rule: LinkedRule | null
 }

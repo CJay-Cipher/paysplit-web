@@ -16,47 +16,6 @@ const POINTS = [
   { icon: SendHorizontal, title: 'People paid on time', body: 'Beneficiaries receive their share by themselves.' },
 ]
 
-const PREVIEW = [
-  { label: 'Rent', pct: 40, color: '#33A7F5' },
-  { label: 'Emergency fund', pct: 30, color: '#8B3DF5' },
-  { label: 'Family support', pct: 20, color: '#34C759' },
-]
-
-/** A decorative preview of a salary split. It is not real data, so it is hidden from screen readers. */
-function PartitionPreview() {
-  return (
-    <div
-      aria-hidden
-      className="hidden w-full max-w-[420px] rounded-[1.5rem] border border-white/10 bg-white/[0.06] p-5 shadow-[0_30px_60px_-30px_rgb(0_0_0/0.8)] backdrop-blur-xl [@media(min-height:820px)]:xl:block"
-    >
-      <div className="flex items-end justify-between">
-        <div>
-          <p className="text-xs text-white/60">Next salary</p>
-          <p className="font-display text-3xl font-bold tracking-tight">₦500,000</p>
-        </div>
-        <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-white/80">25th of the month</span>
-      </div>
-      <div className="mt-4 flex h-2.5 overflow-hidden rounded-full bg-white/10">
-        {PREVIEW.map((p) => (
-          <div key={p.label} style={{ width: `${p.pct}%`, backgroundColor: p.color }} className="mr-0.5 last:mr-0" />
-        ))}
-      </div>
-      <ul className="mt-4 space-y-2.5">
-        {PREVIEW.map((p) => (
-          <li key={p.label} className="flex items-center justify-between text-sm">
-            <span className="flex items-center gap-2 text-white/80">
-              <span className="size-2.5 rounded-full" style={{ backgroundColor: p.color }} />
-              {p.label}
-            </span>
-            <span className="font-medium text-white">{p.pct}%</span>
-          </li>
-        ))}
-      </ul>
-    </div>
-  )
-}
-
-/** Dark hero backdrop from the Figma, with the form in a white card in front of it. */
 export function AuthLayout({ children }: { children: ReactNode }) {
   return (
     <div className="relative isolate flex min-h-dvh flex-col overflow-hidden bg-[#06080c] text-white">
@@ -96,7 +55,6 @@ export function AuthLayout({ children }: { children: ReactNode }) {
                 </li>
               ))}
             </ul>
-            <PartitionPreview />
           </div>
         </div>
 

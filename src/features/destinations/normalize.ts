@@ -43,6 +43,7 @@ export function toWallet(raw: Raw): Wallet {
     progress,
     totalAllocated: num(raw, 'totalAllocated', 'allocatedTotal', 'totalIn'),
     totalMovedBack: num(raw, 'totalMovedBack', 'movedBackTotal', 'totalOut', 'totalMoved'),
+    pending: num(raw, 'pendingAmount', 'pendingBalance', 'pending'),
     createdAt: str(raw, 'createdAt'),
     rule: toLinkedRule(raw.splitRule ?? raw.rule ?? raw.linkedRule),
   }

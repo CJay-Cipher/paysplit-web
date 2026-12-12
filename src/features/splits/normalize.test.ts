@@ -1,4 +1,4 @@
-import { readableReason, toSplitRun, toSplitRunDetail } from './normalize'
+import { readableReason, runOutcome, toSplitRun, toSplitRunDetail } from './normalize'
 
 describe('split run normalizers', () => {
   it('reads a run row', () => {
@@ -10,11 +10,31 @@ describe('split run normalizers', () => {
     const d = toSplitRunDetail({ id: 'r2', transactions: [{ id: 't1', signedAmount: -100 }], skippedRules: [{ ruleName: 'Rent', reason: 'INSUFFICIENT_BALANCE' }] })
     expect(d.transactions).toHaveLength(1)
     expect(d.applied).toBe(1)
-    expect(d.skippedRules[0]).toEqual({ name: 'Rent', reason: 'INSUFFICIENT_BALANCE' })
-    expect(readableReason(d.skippedRules[0].reason)).toBe('Insufficient balance')
+    expect(d.skippedRules[0]).toEqual({ name: 'Rent', reason: 'INSUFFICIENT_BALANCE', requested: null, available: null })
+    expect(readableReason(d.skippedRules[0].reason)).toBe('Insufficient funds')
   })
 
   it('survives an empty payload', () => {
     expect(toSplitRunDetail(undefined).transactions).toEqual([])
+  })
+})
+
+describe('runOutcome', () => {
+  it.each([
+    [{ status: 'completed', applied: 3, skipped: 0 }, 'Successful'],
+    [{ status: 'completed', applied: 2, skipped: 1 }, 'Partially completed'],
+    [{ status: 'completed', applied: 0, skipped: 2 }, 'Failed'],
+    [{ status: 'failed', applied: 0, skipped: 0 }, 'Failed'],
+    [{ status: 'failed', applied: 1, skipped: 0 }, 'Partially completed'],
+    [{ status: 'pending', applied: 1, skipped: 0 }, 'Pending'],
+    [{ status: 'processing', applied: null, skipped: null }, 'Pending'],
+    [{ status: 'completed', applied: null, skipped: null }, 'Successful'],
+  ])('%j is %s', (run, label) => {
+    expect(runOutcome(run).label).toBe(label)
+  })
+
+  it('reads requested and available amounts on a skipped rule', () => {
+    const d = toSplitRunDetail({ id: 'r3', skippedRules: [{ ruleName: 'Rent', reason: 'INSUFFICIENT_BALANCE', requestedAmount: 20_000_000, availableAmount: 5_000_000 }] })
+    expect(d.skippedRules[0]).toMatchObject({ requested: 20_000_000, available: 5_000_000 })
   })
 })

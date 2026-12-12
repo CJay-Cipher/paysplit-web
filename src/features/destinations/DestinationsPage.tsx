@@ -4,6 +4,7 @@ import { useSearchParams } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
 import { Segmented } from '@/components/ui/Tabs'
 import { PageHeader } from '@/components/layout/PageHeader'
+import { KycNotice } from '@/features/kyc/KycNotice'
 import { BeneficiariesTab } from './BeneficiariesTab'
 import { BeneficiaryFormModal } from './BeneficiaryFormModal'
 import { WalletFormModal } from './WalletFormModal'
@@ -45,6 +46,7 @@ export default function DestinationsPage() {
           ]}
         />
       </div>
+      {tab === 'beneficiaries' && <KycNotice className="mb-5" restricted="You can save recipients now, but payments to them stay on hold until then." />}
       {tab === 'wallets' ? <WalletsTab onCreate={() => setWalletOpen(true)} /> : <BeneficiariesTab onAdd={() => setBeneficiaryOpen(true)} />}
       <WalletFormModal open={walletOpen} onOpenChange={setWalletOpen} />
       <BeneficiaryFormModal open={beneficiaryOpen} onOpenChange={setBeneficiaryOpen} />

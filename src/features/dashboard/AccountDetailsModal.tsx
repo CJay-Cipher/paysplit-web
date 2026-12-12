@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Check, Copy } from 'lucide-react'
+import { Check, Copy, Share2 } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
@@ -41,6 +41,21 @@ export function AccountDetailsModal({ open, onOpenChange, account, onSignOut }: 
     }
   }
 
+  const shareText = account ? `Please pay my salary into this account.\nAccount name: ${account.accountName ?? '-'}\nBank: ${account.bankName ?? '-'}\nAccount number: ${account.accountNumber ?? '-'}` : ''
+  const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function'
+  const share = async () => {
+    try {
+      if (canShare) await navigator.share({ title: 'My salary account', text: shareText })
+      else {
+        await navigator.clipboard.writeText(shareText)
+        toast.success('Account details copied. Paste them into a message or email.')
+      }
+    } catch (e) {
+      // Closing the share sheet is not an error.
+      if (!(e instanceof DOMException && e.name === 'AbortError')) toast.error("We couldn't share that. Copy the account number instead.")
+    }
+  }
+
   return (
     <Modal
       open={open}
@@ -73,6 +88,7 @@ export function AccountDetailsModal({ open, onOpenChange, account, onSignOut }: 
       }
     >
       {active && account ? (
+        <>
         <dl>
           <Row label="Account name">{account.accountName ?? '-'}</Row>
           <Row label="Bank">{account.bankName ?? '-'}</Row>
@@ -93,6 +109,10 @@ export function AccountDetailsModal({ open, onOpenChange, account, onSignOut }: 
             <Badge tone="success">Active</Badge>
           </Row>
         </dl>
+        <Button variant="outline" fullWidth className="mt-3" onClick={() => void share()}>
+          <Share2 className="size-4" aria-hidden /> Share account details
+        </Button>
+        </>
       ) : (
         <div className="rounded-[1rem] bg-panel p-4 text-sm text-ink-soft">
           <p className="font-medium text-ink">Your salary account isn't ready yet.</p>

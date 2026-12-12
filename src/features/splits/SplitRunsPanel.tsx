@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { History } from 'lucide-react'
-import { Badge, StatusBadge } from '@/components/ui/Badge'
+import { Badge } from '@/components/ui/Badge'
 import { EmptyState, ErrorState, ListSkeleton } from '@/components/ui/Feedback'
 import { Pagination } from '@/components/ui/Pagination'
 import { cn } from '@/lib/cn'
 import { formatDateTime } from '@/lib/format'
 import { formatKobo } from '@/lib/money'
 import { useSplitRuns } from './api'
+import { OutcomeBadge } from './OutcomeBadge'
 import { SplitRunDetailModal } from './SplitRunDetailModal'
 import type { SplitRun } from './normalize'
 
@@ -50,7 +51,7 @@ export function SplitRunsPanel() {
               <td className="whitespace-nowrap px-3 py-3.5 text-muted">{formatDateTime(r.createdAt)}</td>
               <td className="px-3 py-3.5 text-muted">{counts(r)}</td>
               <td className="px-3 py-3.5">
-                <StatusBadge status={r.status} />
+                <OutcomeBadge run={r} />
               </td>
               <td className="whitespace-nowrap px-3 py-3.5 text-right font-semibold tabular-nums">{r.totalAmount === null ? '-' : formatKobo(r.totalAmount)}</td>
             </tr>
@@ -69,7 +70,7 @@ export function SplitRunsPanel() {
               <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-muted">
                 <span>{formatDateTime(r.createdAt)}</span>
                 <Badge tone="neutral">{counts(r)}</Badge>
-                <StatusBadge status={r.status} />
+                <OutcomeBadge run={r} />
               </span>
             </button>
           </li>

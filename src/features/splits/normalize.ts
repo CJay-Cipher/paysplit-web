@@ -17,6 +17,10 @@ export interface SplitRun {
 export interface SkippedRule {
   name: string
   reason: string
+  /** Kobo the rule asked for, when the API says */
+  requested: number | null
+  /** Kobo that was left when its turn came, when the API says */
+  available: number | null
 }
 
 export interface SplitRunDetail extends SplitRun {
@@ -43,13 +47,40 @@ export function toSplitRunDetail(payload: unknown): SplitRunDetail {
   const raw: Raw = isRaw(payload) ? (isRaw(payload.splitRun) ? payload.splitRun : isRaw(payload.run) ? payload.run : payload) : {}
   const skipped = listOf(raw.skippedRules).map((r): SkippedRule => {
     const rule = obj(r, 'rule')
-    return { name: str(r, 'ruleName', 'name') ?? (rule ? str(rule, 'name') : null) ?? 'Split rule', reason: str(r, 'reason', 'message', 'code') ?? 'Skipped' }
+    return {
+      name: str(r, 'ruleName', 'name') ?? (rule ? str(rule, 'name') : null) ?? 'Split rule',
+      reason: str(r, 'reason', 'message', 'code') ?? 'Skipped',
+      requested: num(r, 'requestedAmount', 'requested', 'ruleAmount', 'amount'),
+      available: num(r, 'availableAmount', 'available', 'availableBalance', 'remainingBalance', 'remaining'),
+    }
   })
   return { ...toSplitRun(raw), transactions: listOf(raw.transactions).map(toTransaction), skippedRules: skipped }
 }
 
 /** "INSUFFICIENT_BALANCE" -> "Insufficient balance" */
 export function readableReason(reason: string): string {
+  if (/^insufficient[_ ](balance|funds)$/i.test(reason.trim())) return 'Insufficient funds'
   const text = reason.replace(/_/g, ' ').toLowerCase()
   return text.charAt(0).toUpperCase() + text.slice(1)
+}
+
+export interface RunOutcome {
+  label: 'Successful' | 'Partially completed' | 'Failed' | 'Pending'
+  tone: 'success' | 'warning' | 'danger'
+}
+
+/**
+ * The words the product uses for a whole split: Successful when everything went through,
+ * Partially completed when something went through and something was skipped or failed,
+ * Failed when nothing did, Pending while transfers are still being confirmed.
+ */
+export function runOutcome(run: Pick<SplitRun, 'status' | 'applied' | 'skipped'>): RunOutcome {
+  const status = run.status
+  if (status.includes('pend') || status.includes('process') || status.includes('retry')) return { label: 'Pending', tone: 'warning' }
+  const applied = run.applied ?? (status.includes('fail') ? 0 : 1)
+  const skipped = run.skipped ?? 0
+  if (status.includes('partial')) return { label: 'Partially completed', tone: 'warning' }
+  if (applied === 0 && (skipped > 0 || status.includes('fail'))) return { label: 'Failed', tone: 'danger' }
+  if (skipped > 0 || status.includes('fail')) return { label: 'Partially completed', tone: 'warning' }
+  return { label: 'Successful', tone: 'success' }
 }

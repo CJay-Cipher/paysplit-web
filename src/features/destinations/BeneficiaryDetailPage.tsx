@@ -10,6 +10,7 @@ import { SearchBox } from '@/components/ui/SearchBox'
 import { StatCard } from '@/components/ui/StatCard'
 import { useToast } from '@/components/ui/toast-context'
 import { PageHeader } from '@/components/layout/PageHeader'
+import { KycNotice } from '@/features/kyc/KycNotice'
 import { formatDate } from '@/lib/format'
 import { formatKobo } from '@/lib/money'
 import { ActivityList } from './ActivityList'
@@ -82,6 +83,7 @@ export default function BeneficiaryDetailPage() {
       />
 
       <div className="flex flex-col gap-4 sm:gap-5">
+        <KycNotice restricted="Transfers to this recipient are on hold until then. Their saved rule will not run." />
         <div className="grid grid-cols-2 gap-3 sm:gap-4">
           <StatCard label="Total Allocated" value={b.totalAllocated === null ? '—' : formatKobo(b.totalAllocated)} />
           <StatCard label="Status" value={<StatusBadge status={b.status} />} hint={b.nextSplit ? `Next split ${formatDate(b.nextSplit)}` : undefined} />

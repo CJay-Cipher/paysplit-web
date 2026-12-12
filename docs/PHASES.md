@@ -2,7 +2,7 @@
 
 This is the build plan for the PaySplit **web app** (frontend only). It shows the order of work, what each phase delivers, how we know it is done, and the commit that goes with it.
 
-- **Role:** Frontend Engineer (Talent Nation assessment, 2-day timebox)
+- **Role:** Frontend Engineer (assessment, 2-day timebox)
 - **Principle:** a smaller, polished, correct slice beats a large, rough one
 - **Out of scope:** admin app, mobile app, landing page, backend, analytics section
 - **Region:** Nigeria only (BVN/NIN). International ID is shown as "coming soon".
@@ -21,7 +21,7 @@ This is the build plan for the PaySplit **web app** (frontend only). It shows th
 | 7 | Transactions, receipts and statements | Done |
 | 8 | Settings and notifications | Done |
 | 9 | Polish, accessibility and testing | Done |
-| 10 | Documentation, deployment and demo | Next |
+| 10 | Documentation, deployment and demo | Done |
 
 ## Stack (and why)
 
@@ -245,7 +245,7 @@ No state library beyond TanStack Query and React context. No UI kit beyond small
 
 **Planned commit:** `chore: responsive, accessibility and test polish`
 
-## Phase 10: Documentation, deployment and demo
+## Phase 10: Documentation, deployment and demo (Done)
 
 **Goal:** make it easy to run, review and show.
 
@@ -258,13 +258,28 @@ No state library beyond TanStack Query and React context. No UI kit beyond small
 
 **Planned commit:** `docs: README, tool-choice writeup and deployment notes`
 
+## Phase 11: PRD cross-check (Done)
+
+**Goal:** go back to the original PRD and scope and close the frontend gaps.
+
+**Delivers**
+- **PDF statement:** print-friendly page for the filtered transactions (totals count successful rows only).
+- **Verification:** all seven statuses mapped (`features/kyc/status.ts`), status card with the next step, a pending panel, and `KycNotice` on rules, destinations, wallet move and Run now.
+- **Run now:** review of what will run and what would be skipped, then the result per rule. Split status uses the PRD words (Successful, Partially completed, Failed, Pending); skipped rules show requested and available amounts when the API sends them.
+- **Dashboard:** "Expected" wording and an "Awaiting salary" state, salary received for the chosen period, share salary account details.
+- **Wallets:** "Move to Salary Account" with a review step; pending amount when the API sends it.
+- **Login:** removed the decorative preview card on large screens.
+- README "Where the API and the PRD differ" table.
+
+**Planned commit:** `feat: close PRD gaps (PDF statement, KYC states and notices, Run now preview, move to salary account)`
+
 ---
 
 ## Deliberate design corrections to Figma
 
 | Figma | Problem | What we use |
 |-------|---------|-------------|
-| White text on `#33A7F5` buttons | Contrast 2.63:1 (needs 4.5:1) | Buttons and links use `#2279B5` (4.70:1); `#33A7F5` stays for icons, progress and active underlines |
+| White text on `#33A7F5` buttons | Contrast 2.63:1 (needs 4.5:1) | Buttons use `#0a7ac5` (4.56:1) and links `#0b6cb0`; `#33A7F5` stays for icons, progress, glows and the logo |
 | Grey helper text | Too light on white | `#626a78` |
 | Status colours on tinted pills | Too light | Darker ink colours for success, danger, warning |
 | Desktop only (1440) | No tablet or mobile layouts | Derived tablet and mobile layouts in the same style |

@@ -40,6 +40,24 @@ export const useTransactions = (p: TransactionParams) =>
     },
   })
 
+/** Every row for a statement (100 per request, capped so a huge history cannot freeze the page). */
+export const STATEMENT_MAX_ROWS = 2000
+export const useStatementRows = (filters: Omit<TransactionParams, 'page' | 'limit'>) =>
+  useQuery({
+    queryKey: ['transactions', 'statement', filters],
+    queryFn: async (): Promise<{ items: Transaction[]; total: number }> => {
+      const items: Transaction[] = []
+      let total = 0
+      for (let pageNo = 1; items.length < STATEMENT_MAX_ROWS; pageNo += 1) {
+        const res = await request('/transactions', { query: query({ ...filters, page: pageNo, limit: 100 }), schema: page })
+        total = res.pagination.total
+        items.push(...listOf(res.data).map(toTransaction))
+        if (pageNo >= res.pagination.pages) break
+      }
+      return { items: items.slice(0, STATEMENT_MAX_ROWS), total }
+    },
+  })
+
 export const useTransaction = (id: string | null) =>
   useQuery({
     queryKey: ['transactions', 'one', id],

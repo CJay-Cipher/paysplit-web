@@ -19,6 +19,7 @@ const NotFound = lazy(() => import('@/pages/NotFound'))
 const DashboardPage = lazy(() => import('@/features/dashboard/DashboardPage'))
 const TransactionsPage = lazy(() => import('@/features/transactions/TransactionsPage'))
 const ReceiptPage = lazy(() => import('@/features/transactions/ReceiptPage'))
+const StatementPage = lazy(() => import('@/features/transactions/StatementPage'))
 const SettingsPage = lazy(() => import('@/features/settings/SettingsPage'))
 const NotificationsPage = lazy(() => import('@/features/notifications/NotificationsPage'))
 
@@ -42,6 +43,7 @@ export function App() {
         <Route element={<RequireAuth />}>
           <Route path="/welcome" element={<WelcomePage />} />
           <Route path="/transactions/:id/receipt" element={<ReceiptPage />} />
+          <Route path="/transactions/statement" element={<StatementPage />} />
           <Route element={<AppShell />}>
             <Route path="/kyc" element={<KycPage />} />
             <Route path="/dashboard" element={<DashboardPage />} />

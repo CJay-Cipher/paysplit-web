@@ -1,3 +1,4 @@
+import { isKycApproved, kycStatusInfo } from '@/features/kyc/status'
 import { useEffect, useState, type ReactNode } from 'react'
 import { ArrowRight, Check, Copy } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
@@ -165,7 +166,7 @@ export default function SettingsPage() {
                 <div className="flex justify-between gap-3 py-2.5">
                   <dt className="text-muted">Identity</dt>
                   <dd>
-                    <Badge tone={profile.data.kycStatus === 'approved' ? 'success' : 'warning'}>{profile.data.kycStatus === 'approved' ? 'Verified' : 'Not verified'}</Badge>
+                    <Badge tone={kycStatusInfo(profile.data.kycStatus).tone}>{kycStatusInfo(profile.data.kycStatus).state === 'approved' ? 'Verified' : kycStatusInfo(profile.data.kycStatus).label}</Badge>
                   </dd>
                 </div>
                 <div className="flex justify-between gap-3 py-2.5">
@@ -173,7 +174,7 @@ export default function SettingsPage() {
                   <dd className="font-medium text-ink">{profile.data.passwordLastUpdated ? formatDate(profile.data.passwordLastUpdated) : '-'}</dd>
                 </div>
               </dl>
-              {profile.data.kycStatus !== 'approved' && (
+              {!isKycApproved(profile.data.kycStatus) && (
                 <Link to="/kyc" className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-action-ink hover:underline">
                   Verify your identity <ArrowRight className="size-3.5" aria-hidden />
                 </Link>

@@ -1,5 +1,6 @@
 import { AlertTriangle } from 'lucide-react'
 import { StatusBadge } from '@/components/ui/Badge'
+import { OutcomeBadge } from './OutcomeBadge'
 import { ErrorState, Skeleton } from '@/components/ui/Feedback'
 import { Modal } from '@/components/ui/Modal'
 import { formatDateTime } from '@/lib/format'
@@ -26,10 +27,10 @@ export function SplitRunDetailModal({ id, onClose }: { id: string | null; onClos
   )
 }
 
-function RunBody({ run }: { run: SplitRunDetail }) {
+export function RunBody({ run }: { run: SplitRunDetail }) {
   return (
     <div className="flex flex-col gap-5">
-      <dl className="grid grid-cols-3 gap-3 rounded-[1rem] bg-panel p-4 text-sm">
+      <dl className="grid grid-cols-2 gap-3 rounded-[1rem] bg-panel p-4 text-sm sm:grid-cols-4">
         <div>
           <dt className="text-muted">Amount split</dt>
           <dd className="mt-0.5 font-semibold tabular-nums text-ink">{run.totalAmount === null ? '-' : formatKobo(run.totalAmount)}</dd>
@@ -39,9 +40,13 @@ function RunBody({ run }: { run: SplitRunDetail }) {
           <dd className="mt-0.5 font-semibold text-ink">{run.applied ?? run.transactions.length}</dd>
         </div>
         <div>
-          <dt className="text-muted">Status</dt>
+          <dt className="text-muted">Rules skipped</dt>
+          <dd className="mt-0.5 font-semibold text-ink">{run.skipped ?? run.skippedRules.length}</dd>
+        </div>
+        <div>
+          <dt className="text-muted">Overall status</dt>
           <dd className="mt-1">
-            <StatusBadge status={run.status} />
+            <OutcomeBadge run={{ ...run, applied: run.applied ?? run.transactions.length, skipped: run.skipped ?? run.skippedRules.length }} />
           </dd>
         </div>
       </dl>
@@ -58,7 +63,10 @@ function RunBody({ run }: { run: SplitRunDetail }) {
                   <span className="block truncate font-medium text-ink">{t.subtitle ?? t.title}</span>
                   {t.subtitle && t.title !== t.subtitle && <span className="block truncate text-[13px] text-muted">{t.title}</span>}
                 </span>
-                <span className="shrink-0 font-semibold tabular-nums text-ink">{formatKobo(t.amount)}</span>
+                <span className="flex shrink-0 flex-col items-end gap-1">
+                  <span className="font-semibold tabular-nums text-ink">{formatKobo(t.amount)}</span>
+                  <StatusBadge status={t.status} />
+                </span>
               </li>
             ))}
           </ul>
@@ -73,7 +81,13 @@ function RunBody({ run }: { run: SplitRunDetail }) {
               <li key={`${s.name}-${i}`} className="flex items-start gap-2.5 rounded-[1rem] bg-warning-tint px-4 py-3 text-sm text-warning-ink">
                 <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
                 <span>
-                  <span className="font-medium">{s.name}</span>: {readableReason(s.reason)}
+                  <span className="font-medium">{s.name}</span>: skipped, {readableReason(s.reason).toLowerCase()}.
+                  {s.requested !== null && (
+                    <span className="mt-0.5 block text-[13px]">
+                      Asked for {formatKobo(s.requested)}
+                      {s.available !== null && `, ${formatKobo(s.available)} was available`}.
+                    </span>
+                  )}
                 </span>
               </li>
             ))}

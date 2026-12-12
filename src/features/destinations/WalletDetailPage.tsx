@@ -10,6 +10,7 @@ import { StatCard } from '@/components/ui/StatCard'
 import { Segmented } from '@/components/ui/Tabs'
 import { useToast } from '@/components/ui/toast-context'
 import { PageHeader } from '@/components/layout/PageHeader'
+import { KycNotice } from '@/features/kyc/KycNotice'
 import { formatKobo } from '@/lib/money'
 import { ActivityList } from './ActivityList'
 import { useDeleteWallet, useWallet, useWalletHistory } from './api'
@@ -72,7 +73,7 @@ export default function WalletDetailPage() {
               <Pencil className="size-4" aria-hidden /> Edit Wallet
             </Button>
             <Button onClick={() => setMoveOpen(true)}>
-              <ArrowDownToLine className="size-4" aria-hidden /> Move
+              <ArrowDownToLine className="size-4" aria-hidden /> Move to Salary Account
             </Button>
             <Button variant="ghost" aria-label={`Delete ${w.name}`} className="text-danger-ink hover:bg-danger-tint" onClick={() => setDeleteOpen(true)}>
               <Trash2 className="size-4" aria-hidden />
@@ -82,8 +83,9 @@ export default function WalletDetailPage() {
       />
 
       <div className="flex flex-col gap-4 sm:gap-5">
+        <KycNotice restricted="Moving money from this wallet back to your salary account is on hold until then." />
         <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-          <StatCard label="Available Balance" value={formatKobo(w.balance)} />
+          <StatCard label="Available Balance" value={formatKobo(w.balance)} hint={w.pending ? `${formatKobo(w.pending)} pending` : undefined} />
           <StatCard label="Total Allocated" value={w.totalAllocated === null ? '—' : formatKobo(w.totalAllocated)} />
           <StatCard label="Total Moved Back" value={w.totalMovedBack === null ? '—' : formatKobo(w.totalMovedBack)} />
           <StatCard

@@ -81,6 +81,8 @@ export function CashFlowCard() {
   const points = useMemo(() => (data ? toPoints(data) : []), [data])
   const ticks = useMemo(() => niceTicks(Math.max(0, ...points.map((p) => p.wallets + p.beneficiaries))), [points])
   const total = data ? data.totalToWallets + data.totalToBeneficiaries : 0
+  const received = data ? data.buckets.reduce((sum, b) => sum + b.inflow, 0) : 0
+  const rangeLabel = (RANGES.find((r) => r.value === range)?.label ?? '').toLowerCase()
   const isEmpty = !data || total === 0
   const change = data?.changePercent ?? null
 
@@ -90,6 +92,7 @@ export function CashFlowCard() {
         <div>
           <h2 className="text-base font-semibold text-ink">Cash Flow</h2>
           <p className="mt-0.5 text-[13px] text-muted">Salary moved out to your destinations</p>
+          {data && <p className="mt-0.5 text-[13px] text-muted">Salary received, {rangeLabel}: <span className="font-medium text-ink-soft">{formatKobo(received)}</span></p>}
           <p className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
             <span className="text-2xl font-semibold tracking-tight text-ink sm:text-[28px]">{formatKobo(total)}</span>
             {change !== null && (

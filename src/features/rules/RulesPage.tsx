@@ -3,6 +3,7 @@ import { Plus } from 'lucide-react'
 import { useSearchParams } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
 import { PageHeader } from '@/components/layout/PageHeader'
+import { KycNotice } from '@/features/kyc/KycNotice'
 import { useRule, useRuleSummary } from './api'
 import { BaselineCard } from './BaselineCard'
 import { RuleFormModal, type RulePreset } from './RuleFormModal'
@@ -48,6 +49,7 @@ export default function RulesPage() {
           </Button>
         }
       />
+      <KycNotice className="mb-4" restricted="You can still create and edit rules, but they will not run and no money will move until you are verified." />
       <div className="flex flex-col gap-4 sm:gap-5">
         <BaselineCard query={summary} />
         <RulesTable onAdd={() => setLocal({ mode: 'create' })} onEdit={(rule) => setLocal({ mode: 'edit', rule })} />

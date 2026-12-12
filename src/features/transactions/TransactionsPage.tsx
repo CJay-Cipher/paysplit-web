@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { Download } from 'lucide-react'
-import { useSearchParams } from 'react-router-dom'
+import { Download, FileText } from 'lucide-react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
@@ -13,6 +13,7 @@ import { ActivityList } from '@/features/destinations/ActivityList'
 import { SplitRunsPanel } from '@/features/splits/SplitRunsPanel'
 import { DatePicker } from '@/components/ui/DatePicker'
 import { exportStatement, useTransactions, type TransactionParams } from './api'
+import { statementQuery } from './statement'
 import { TransactionDetailModal } from './TransactionDetailModal'
 
 type View = 'transactions' | 'runs'
@@ -28,6 +29,7 @@ const STATUS_OPTIONS = [
 
 export default function TransactionsPage() {
   const toast = useToast()
+  const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
   const view: View = params.get('view') === 'runs' ? 'runs' : 'transactions'
   const [type, setType] = useState<Type>('all')
@@ -69,9 +71,14 @@ export default function TransactionsPage() {
         crumbs={[{ label: 'Dashboard', to: '/dashboard' }, { label: 'Transactions' }]}
         actions={
           view === 'transactions' && (
-            <Button variant="outline" onClick={() => void exportCsv()} loading={exporting} disabled={Boolean(dateError)} className="w-full sm:w-auto">
-              <Download className="size-4" aria-hidden /> Export Statement CSV
-            </Button>
+            <>
+              <Button variant="outline" onClick={() => navigate('/transactions/statement' + statementQuery(filters))} disabled={Boolean(dateError)} className="w-full sm:w-auto">
+                <FileText className="size-4" aria-hidden /> Statement PDF
+              </Button>
+              <Button variant="outline" onClick={() => void exportCsv()} loading={exporting} disabled={Boolean(dateError)} className="w-full sm:w-auto">
+                <Download className="size-4" aria-hidden /> Export Statement CSV
+              </Button>
+            </>
           )
         }
       />

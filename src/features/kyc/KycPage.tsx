@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Check, Globe, ShieldCheck } from 'lucide-react'
+import { Check, Clock, Globe, ShieldCheck } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
+import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Field, Input } from '@/components/ui/Field'
@@ -15,6 +16,7 @@ import { ApiError, errorMessage } from '@/lib/api'
 import { cn } from '@/lib/cn'
 import { KYC_KEY, kycApi } from './api'
 import { Liveness } from './Liveness'
+import { isKycApproved, kycState, kycStatusInfo } from './status'
 
 type StepId = 'profile' | 'identity' | 'liveness'
 const steps: { id: StepId; title: string; body: string }[] = [
@@ -36,8 +38,8 @@ export default function KycPage() {
     const s = status.data?.steps
     return {
       profile: Boolean(s?.profile.completed),
-      identity: s?.identity.status === 'approved' || s?.identity.status === 'verified',
-      liveness: s?.liveness.status === 'approved' || s?.liveness.status === 'verified',
+      identity: isKycApproved(s?.identity.status),
+      liveness: isKycApproved(s?.liveness.status),
     }
   }, [status.data])
 
@@ -57,11 +59,28 @@ export default function KycPage() {
     )
   }
 
-  const allDone = status.data.kycStatus === 'approved' || (done.profile && done.identity && done.liveness)
+  const allDone = isKycApproved(status.data.kycStatus) || (done.profile && done.identity && done.liveness)
+  const overall = kycStatusInfo(status.data.kycStatus)
+  const stepState = (id: StepId) => (id === 'profile' ? null : kycState(status.data.steps[id].status))
+  const activeState = stepState(active)
+  const activeStep = active === 'profile' ? null : status.data.steps[active]
+  const stepNote = (id: StepId, body: string) => {
+    const state = stepState(id)
+    return state && state !== 'not_started' && state !== 'in_progress' ? kycStatusInfo(status.data.steps[id as 'identity' | 'liveness'].status).label : body
+  }
 
   return (
     <>
       <PageHeader title="Complete KYC" crumbs={[{ label: 'Dashboard', to: '/dashboard' }, { label: 'Onboarding' }]} />
+      {!allDone && (
+        <section aria-label="Verification status" className="mb-4 flex flex-col gap-1.5 rounded-[1rem] border border-line bg-surface px-4 py-3 shadow-card sm:flex-row sm:items-center sm:gap-4">
+          <div className="flex items-center gap-2.5">
+            <span className="text-sm font-medium text-ink">Verification status</span>
+            <Badge tone={overall.tone}>{overall.label}</Badge>
+          </div>
+          <p className="text-[13px] text-muted sm:flex-1">{activeStep?.failureReason ? `${activeStep.failureReason} ${overall.next}` : overall.next}</p>
+        </section>
+      )}
       <div className="grid gap-4 lg:grid-cols-[320px_1fr] lg:gap-6">
         <Card className="h-fit">
           <ol aria-label="Verification steps" className="flex gap-2 overflow-x-auto p-1 lg:flex-col lg:gap-1">
@@ -86,7 +105,7 @@ export default function KycPage() {
                     </span>
                     <span>
                       <span className="block text-sm font-semibold text-ink">{s.title}</span>
-                      <span className="block text-[13px] text-muted">{complete ? 'Completed' : s.body}</span>
+                      <span className="block text-[13px] text-muted">{complete ? 'Completed' : stepNote(s.id, s.body)}</span>
                     </span>
                   </button>
                 </li>
@@ -104,6 +123,17 @@ export default function KycPage() {
               <h2 className="text-xl font-semibold">Your identity is verified</h2>
               <p className="max-w-[40ch] text-sm text-muted">Next, set up your income, wallets and split rules so your salary can be divided automatically.</p>
               <Button onClick={() => navigate('/dashboard')}>Continue to Setup Checklist</Button>
+            </div>
+          ) : activeState === 'pending_review' ? (
+            <div className="flex flex-col items-center gap-3 py-10 text-center">
+              <span className="grid size-14 place-items-center rounded-full bg-warning-tint text-warning-ink">
+                <Clock className="size-7" aria-hidden />
+              </span>
+              <h2 className="text-xl font-semibold">{active === 'identity' ? 'Your identity check is pending' : 'Your selfie is being checked'}</h2>
+              <p className="max-w-[44ch] text-sm text-muted">This is not approved yet. We will update your status as soon as the result comes back. You can keep setting up wallets, recipients and rules in the meantime.</p>
+              <Button variant="outline" onClick={() => void refresh()}>
+                Check again
+              </Button>
             </div>
           ) : active === 'profile' ? (
             <ProfileStep

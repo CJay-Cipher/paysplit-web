@@ -7,6 +7,7 @@ import { MoneyInput } from '@/components/ui/MoneyInput'
 import { useToast } from '@/components/ui/toast-context'
 import { ApiError, errorMessage } from '@/lib/api'
 import { formatKobo, koboToNairaInput, nairaToKobo } from '@/lib/money'
+import { useSalaryAccount } from '@/features/dashboard/api'
 import { useMoveMoney } from './api'
 import type { Wallet } from './types'
 
@@ -23,8 +24,8 @@ export function MoveMoneyModal({ open, onOpenChange, wallet }: MoveMoneyModalPro
       onOpenChange={onOpenChange}
       size="md"
       align="left"
-      title="Move money back"
-      description={`Send money from ${wallet.name} back to your salary account.`}
+      title="Move to Salary Account"
+      description={`Move money from ${wallet.name} back to your own salary account.`}
     >
       {open && <MoveForm wallet={wallet} onClose={() => onOpenChange(false)} />}
     </Modal>
@@ -35,15 +36,23 @@ function MoveForm({ wallet, onClose }: { wallet: Wallet; onClose: () => void }) 
   const toast = useToast()
   const move = useMoveMoney(wallet.id)
   const [amount, setAmount] = useState('')
+  const account = useSalaryAccount()
   const [touched, setTouched] = useState(false)
+  const [reviewing, setReviewing] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
 
   const kobo = nairaToKobo(amount)
   const error =
     kobo === null || kobo <= 0 ? 'Enter an amount greater than ₦0' : kobo > wallet.balance ? `You can move at most ${formatKobo(wallet.balance)}` : undefined
 
-  const submit = async () => {
+  const review = () => {
     setTouched(true)
+    if (error || kobo === null) return
+    setFormError(null)
+    setReviewing(true)
+  }
+
+  const submit = async () => {
     if (error || kobo === null) return
     setFormError(null)
     try {
@@ -51,8 +60,41 @@ function MoveForm({ wallet, onClose }: { wallet: Wallet; onClose: () => void }) 
       toast.success(`${formatKobo(kobo)} moved to your salary account.`)
       onClose()
     } catch (e) {
+      setReviewing(false)
       setFormError(e instanceof ApiError && e.code === 'INSUFFICIENT_BALANCE' ? 'This wallet does not have enough balance for that amount.' : errorMessage(e))
     }
+  }
+
+  if (reviewing && kobo !== null) {
+    const to = account.data?.status === 'active' ? [account.data.bankName, account.data.maskedAccountNumber ?? account.data.accountNumber].filter(Boolean).join(' · ') : null
+    return (
+      <div className="flex flex-col gap-4">
+        <dl className="divide-y divide-line rounded-[1rem] border border-line text-sm">
+          {[
+            ['From', wallet.name],
+            ['To', to ? `Salary account, ${to}` : 'Your salary account'],
+            ['Amount', formatKobo(kobo)],
+            ['Fees', 'None. This is a move between your own accounts.'],
+            ['Wallet balance after', formatKobo(wallet.balance - kobo)],
+          ].map(([label, value]) => (
+            <div key={label} className="flex items-start justify-between gap-4 px-4 py-3">
+              <dt className="text-muted">{label}</dt>
+              <dd className="text-right font-medium text-ink">{value}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="text-[13px] text-muted">Please check the details. The money is added to your salary account straight away.</p>
+        <FormError message={formError} />
+        <div className="mt-2 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+          <Button variant="outline" size="lg" onClick={() => setReviewing(false)} disabled={move.isPending}>
+            Back
+          </Button>
+          <Button size="lg" loading={move.isPending} onClick={() => void submit()}>
+            Confirm move
+          </Button>
+        </div>
+      </div>
+    )
   }
 
   return (
@@ -61,7 +103,7 @@ function MoveForm({ wallet, onClose }: { wallet: Wallet; onClose: () => void }) 
       className="flex flex-col gap-4"
       onSubmit={(e) => {
         e.preventDefault()
-        void submit()
+        review()
       }}
     >
       <div className="rounded-control bg-panel px-4 py-3">
@@ -81,8 +123,8 @@ function MoveForm({ wallet, onClose }: { wallet: Wallet; onClose: () => void }) 
         <Button variant="outline" size="lg" onClick={onClose}>
           Cancel
         </Button>
-        <Button type="submit" size="lg" loading={move.isPending} disabled={wallet.balance <= 0}>
-          Move money
+        <Button type="submit" size="lg" disabled={wallet.balance <= 0}>
+          Review
         </Button>
       </div>
     </form>
