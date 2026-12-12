@@ -17,8 +17,8 @@ This is the build plan for the PaySplit **web app** (frontend only). It shows th
 | 3 | KYC (Nigeria) | Done |
 | 4 | Destinations: wallets and beneficiaries | Done |
 | 5 | Split rules | Done |
-| 6 | Dashboard and setup checklist | Next |
-| 7 | Transactions, receipts and statements | Planned |
+| 6 | Dashboard and setup checklist | Done |
+| 7 | Transactions, receipts and statements | Next |
 | 8 | Settings and notifications | Planned |
 | 9 | Polish, accessibility and testing | Planned |
 | 10 | Documentation, deployment and demo | Planned |
@@ -157,7 +157,7 @@ No state library beyond TanStack Query and React context. No UI kit beyond small
 
 **Commit:** `feat(rules): split rule builder with allocation validation`
 
-## Phase 6: Dashboard and setup checklist (Next)
+## Phase 6: Dashboard and setup checklist (Done)
 
 **Goal:** the home screen, and a guided path for new users.
 
@@ -172,7 +172,12 @@ No state library beyond TanStack Query and React context. No UI kit beyond small
 
 **Done when:** a new user can go from sign-up to a populated dashboard without leaving the app.
 
-**Planned commit:** `feat(dashboard): dashboard, setup checklist and demo salary credit`
+**Notes**
+- The "next steps" carousel is built from what the user has and has not set up (verify identity, add salary, first wallet, recipient, rule, unread notifications). It never auto-rotates.
+- The cash-flow chart has a Chart / Table switch so every value is readable without hovering; chart colours are shared with the donut (wallets blue, beneficiaries purple).
+- Transactions are read through `features/transactions/normalize.ts` (shape unverified); phase 7 builds the full ledger on the same hooks.
+
+**Commit:** `feat(dashboard): dashboard, setup checklist and demo salary credit`
 
 ## Phase 7: Transactions, receipts and statements
 

@@ -16,6 +16,8 @@ interface ActivityListProps {
   emptyDescription: string
   /** Hide the "destination" column when it would repeat the page title */
   showSubtitle?: boolean
+  /** Dashboard preview: no pagination footer */
+  compact?: boolean
 }
 
 function Amount({ item }: { item: ActivityItem }) {
@@ -37,7 +39,7 @@ function DirectionIcon({ direction }: { direction: ActivityItem['direction'] }) 
   )
 }
 
-export function ActivityList({ query, onPageChange, emptyTitle, emptyDescription, showSubtitle = true }: ActivityListProps) {
+export function ActivityList({ query, onPageChange, emptyTitle, emptyDescription, showSubtitle = true, compact = false }: ActivityListProps) {
   if (query.isPending) return <ListSkeleton label="Loading activity" />
   if (query.isError) return <ErrorState error={query.error} onRetry={() => void query.refetch()} />
   const { items, pagination } = query.data
@@ -101,7 +103,7 @@ export function ActivityList({ query, onPageChange, emptyTitle, emptyDescription
           </li>
         ))}
       </ul>
-      <Pagination info={pagination} onPageChange={onPageChange} noun="activity entries" />
+      {!compact && <Pagination info={pagination} onPageChange={onPageChange} noun="activity entries" />}
     </div>
   )
 }

@@ -1,0 +1,180 @@
+import { useMemo, useState } from 'react'
+import { ArrowDownRight, ArrowUpRight, BarChart3 } from 'lucide-react'
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis, type TooltipContentProps } from 'recharts'
+import { addDays, addMonths, format, parse, startOfMonth } from 'date-fns'
+import { Card } from '@/components/ui/Card'
+import { EmptyState, ErrorState, Skeleton } from '@/components/ui/Feedback'
+import { Segmented } from '@/components/ui/Tabs'
+import { Select } from '@/components/ui/Select'
+import { cn } from '@/lib/cn'
+import { lagosToday, toApiDate } from '@/lib/format'
+import { formatCompactKobo, formatKobo } from '@/lib/money'
+import { useCashFlow } from './api'
+import { niceTicks } from './chart-scale'
+import { BENEFICIARY_COLOR, WALLET_COLOR } from './chart-colors'
+import type { CashFlow } from './types'
+
+type Range = '6m' | '3m' | '30d'
+const RANGES: { value: Range; label: string }[] = [
+  { value: '6m', label: 'Last 6 months' },
+  { value: '3m', label: 'Last 3 months' },
+  { value: '30d', label: 'Last 30 days' },
+]
+
+function rangeDates(range: Range): { from: string; to: string } {
+  const today = lagosToday()
+  const from = range === '30d' ? addDays(today, -29) : startOfMonth(addMonths(today, range === '6m' ? -5 : -2))
+  return { from: toApiDate(from), to: toApiDate(today) }
+}
+
+interface Point {
+  key: string
+  axis: string
+  full: string
+  wallets: number
+  beneficiaries: number
+}
+
+function toPoints(data: CashFlow): Point[] {
+  return data.buckets.map((b) => {
+    const monthly = data.granularity === 'month'
+    const date = parse(monthly ? `${b.period}-01` : b.period, 'yyyy-MM-dd', new Date())
+    return {
+      key: b.period,
+      axis: monthly ? format(date, 'MMM') : format(date, 'd MMM'),
+      full: monthly ? format(date, 'MMMM yyyy') : format(date, 'EEEE, d MMMM yyyy'),
+      wallets: b.toWallets,
+      beneficiaries: b.toBeneficiaries,
+    }
+  })
+}
+
+function CashTooltip({ active, payload }: TooltipContentProps) {
+  const point = payload?.[0]?.payload as Point | undefined
+  if (!active || !point) return null
+  const rows = [
+    { name: 'Wallets', value: point.wallets, color: WALLET_COLOR },
+    { name: 'Beneficiaries', value: point.beneficiaries, color: BENEFICIARY_COLOR },
+  ]
+  return (
+    <div className="rounded-control border border-line bg-surface px-3.5 py-3 shadow-modal">
+      <p className="text-[13px] font-medium text-muted">{point.full}</p>
+      <ul className="mt-2 space-y-1.5">
+        {rows.map((r) => (
+          <li key={r.name} className="flex items-center gap-2.5 text-sm">
+            <span aria-hidden className="h-0.5 w-3.5 rounded-full" style={{ backgroundColor: r.color, height: 3 }} />
+            <span className="font-semibold tabular-nums text-ink">{formatKobo(r.value)}</span>
+            <span className="text-muted">{r.name}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+export function CashFlowCard() {
+  const [range, setRange] = useState<Range>('6m')
+  const [view, setView] = useState<'chart' | 'table'>('chart')
+  const { from, to } = useMemo(() => rangeDates(range), [range])
+  const query = useCashFlow(from, to)
+  const data = query.data
+  const points = useMemo(() => (data ? toPoints(data) : []), [data])
+  const ticks = useMemo(() => niceTicks(Math.max(0, ...points.map((p) => p.wallets + p.beneficiaries))), [points])
+  const total = data ? data.totalToWallets + data.totalToBeneficiaries : 0
+  const isEmpty = !data || total === 0
+  const change = data?.changePercent ?? null
+
+  return (
+    <Card className="p-4 sm:p-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <h2 className="text-base font-semibold text-ink">Cash Flow</h2>
+          <p className="mt-0.5 text-[13px] text-muted">Salary moved out to your destinations</p>
+          <p className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <span className="text-2xl font-semibold tracking-tight text-ink sm:text-[28px]">{formatKobo(total)}</span>
+            {change !== null && (
+              <span className={cn('inline-flex items-center gap-1 text-[13px] font-medium', change >= 0 ? 'text-success-ink' : 'text-danger-ink')}>
+                {change >= 0 ? <ArrowUpRight className="size-4" aria-hidden /> : <ArrowDownRight className="size-4" aria-hidden />}
+                {change >= 0 ? '+' : ''}
+                {change}% vs last month
+              </span>
+            )}
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+          <div className="w-44">
+            <Select aria-label="Date range" value={range} onValueChange={(v) => setRange(v as Range)} options={RANGES} />
+          </div>
+          <Segmented
+            label="Chart or table"
+            size="sm"
+            value={view}
+            onValueChange={setView}
+            items={[
+              { value: 'chart', label: 'Chart' },
+              { value: 'table', label: 'Table' },
+            ]}
+          />
+        </div>
+      </div>
+
+      <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-1.5 text-[13px] text-ink-soft">
+        <li className="flex items-center gap-2">
+          <span aria-hidden className="size-2.5 rounded-sm" style={{ backgroundColor: WALLET_COLOR }} />
+          Wallets {data ? formatKobo(data.totalToWallets) : ''}
+        </li>
+        <li className="flex items-center gap-2">
+          <span aria-hidden className="size-2.5 rounded-sm" style={{ backgroundColor: BENEFICIARY_COLOR }} />
+          Beneficiaries {data ? formatKobo(data.totalToBeneficiaries) : ''}
+        </li>
+      </ul>
+
+      <div className={cn('mt-4 transition-opacity', query.isPlaceholderData && 'opacity-60')} aria-busy={query.isPlaceholderData}>
+        {query.isPending ? (
+          <div role="status" aria-label="Loading cash flow">
+            <Skeleton className="h-[260px] rounded-[1rem]" />
+          </div>
+        ) : query.isError ? (
+          <ErrorState error={query.error} title="We couldn't load your cash flow" onRetry={() => void query.refetch()} className="py-10" />
+        ) : isEmpty ? (
+          <EmptyState icon={BarChart3} title="No cash flow yet" description="Once your salary is split, you will see where it went, month by month." className="py-10" />
+        ) : view === 'table' ? (
+          <div className="max-h-[260px] overflow-auto">
+            <table className="w-full text-left text-sm">
+              <caption className="sr-only">Cash flow by period</caption>
+              <thead>
+                <tr className="border-b border-line text-[13px] text-muted">
+                  <th scope="col" className="py-2.5 pr-3 font-medium">Period</th>
+                  <th scope="col" className="px-3 py-2.5 text-right font-medium">Wallets</th>
+                  <th scope="col" className="py-2.5 pl-3 text-right font-medium">Beneficiaries</th>
+                </tr>
+              </thead>
+              <tbody>
+                {points.map((p) => (
+                  <tr key={p.key} className="border-b border-line/70 last:border-0">
+                    <th scope="row" className="py-2.5 pr-3 font-medium text-ink">{p.full}</th>
+                    <td className="px-3 py-2.5 text-right tabular-nums">{formatKobo(p.wallets)}</td>
+                    <td className="py-2.5 pl-3 text-right tabular-nums">{formatKobo(p.beneficiaries)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <div role="img" aria-label={`Bar chart of salary moved to wallets and beneficiaries. Total ${formatKobo(total)}. Switch to the table view for every value.`} className="h-[260px] w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={points} margin={{ top: 8, right: 4, bottom: 0, left: 0 }} barCategoryGap="30%">
+                <CartesianGrid vertical={false} stroke="#ebebeb" strokeWidth={1} />
+                <XAxis dataKey="axis" tickLine={false} axisLine={false} tick={{ fill: '#626a78', fontSize: 12 }} interval="preserveStartEnd" />
+                <YAxis width={56} ticks={ticks} domain={[0, ticks[ticks.length - 1]]} tickLine={false} axisLine={false} tick={{ fill: '#626a78', fontSize: 12 }} tickFormatter={(v: number) => formatCompactKobo(v)} />
+                <Tooltip content={CashTooltip} cursor={{ fill: '#f5f5f5' }} />
+                <Bar dataKey="wallets" stackId="flow" fill={WALLET_COLOR} stroke="#ffffff" strokeWidth={2} maxBarSize={24} isAnimationActive={false} />
+                <Bar dataKey="beneficiaries" stackId="flow" fill={BENEFICIARY_COLOR} stroke="#ffffff" strokeWidth={2} maxBarSize={24} radius={[4, 4, 0, 0]} isAnimationActive={false} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        )}
+      </div>
+    </Card>
+  )
+}

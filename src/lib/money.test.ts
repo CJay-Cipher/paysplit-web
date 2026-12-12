@@ -1,4 +1,4 @@
-import { formatKobo, nairaToKobo, parsePercent, percentOfKobo } from './money'
+import { formatCompactKobo, formatKobo, nairaToKobo, parsePercent, percentOfKobo } from './money'
 
 describe('money', () => {
   it('parses naira strings to integer kobo without float error', () => {
@@ -20,5 +20,12 @@ describe('money', () => {
   })
   it('takes a percentage of kobo using integer maths', () => {
     expect(percentOfKobo(85_000_000, 12.5)).toBe(10_625_000)
+  })
+
+  it('formats compact axis labels', () => {
+    expect(formatCompactKobo(0)).toBe('₦0')
+    expect(formatCompactKobo(99_900)).toBe('₦999')
+    expect(formatCompactKobo(450_000)).toBe('₦4.5K')
+    expect(formatCompactKobo(250_000_000)).toBe('₦2.5M')
   })
 })

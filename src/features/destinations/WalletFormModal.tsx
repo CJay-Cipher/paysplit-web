@@ -35,9 +35,11 @@ interface WalletFormModalProps {
   onOpenChange: (open: boolean) => void
   /** Pass a wallet to edit it; leave out to create */
   wallet?: Wallet
+  /** Show a single "Save" button (no "Create Rule" shortcut). Used inside the setup wizard. */
+  saveOnly?: boolean
 }
 
-export function WalletFormModal({ open, onOpenChange, wallet }: WalletFormModalProps) {
+export function WalletFormModal({ open, onOpenChange, wallet, saveOnly }: WalletFormModalProps) {
   // Remount the form each time the dialog opens so it always starts from the right values.
   return (
     <Modal
@@ -48,12 +50,12 @@ export function WalletFormModal({ open, onOpenChange, wallet }: WalletFormModalP
       title={wallet ? 'Edit Wallet' : 'Create New Wallet'}
       description={wallet ? 'Update how this wallet looks and what you are saving towards.' : 'A wallet is a pot your salary is split into automatically.'}
     >
-      {open && <WalletForm wallet={wallet} onClose={() => onOpenChange(false)} />}
+      {open && <WalletForm wallet={wallet} saveOnly={saveOnly} onClose={() => onOpenChange(false)} />}
     </Modal>
   )
 }
 
-function WalletForm({ wallet, onClose }: { wallet?: Wallet; onClose: () => void }) {
+function WalletForm({ wallet, saveOnly, onClose }: { wallet?: Wallet; saveOnly?: boolean; onClose: () => void }) {
   const toast = useToast()
   const navigate = useNavigate()
   const categories = useCategories()
@@ -165,6 +167,10 @@ function WalletForm({ wallet, onClose }: { wallet?: Wallet; onClose: () => void 
               Save changes
             </Button>
           </>
+        ) : saveOnly ? (
+          <Button type="submit" size="lg" loading={isSubmitting}>
+            Save wallet
+          </Button>
         ) : (
           <>
             <Button type="submit" variant="outline" size="lg" loading={isSubmitting && after === 'save'} disabled={isSubmitting} onClick={() => setAfter('save')}>

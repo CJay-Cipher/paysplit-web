@@ -1,0 +1,46 @@
+import type { UseQueryResult } from '@tanstack/react-query'
+import { Badge } from '@/components/ui/Badge'
+import { Skeleton } from '@/components/ui/Feedback'
+import { StatCard } from '@/components/ui/StatCard'
+import { formatDate } from '@/lib/format'
+import { formatKobo } from '@/lib/money'
+import { fundStatusLabel } from './errors'
+import type { DashboardSummary } from './types'
+
+export function StatCards({ query }: { query: UseQueryResult<DashboardSummary> }) {
+  if (query.isPending) {
+    return (
+      <div role="status" aria-label="Loading summary" className="grid gap-3 sm:grid-cols-3 sm:gap-4">
+        {[0, 1, 2].map((i) => (
+          <Skeleton key={i} className="h-[104px] rounded-[1.25rem]" />
+        ))}
+      </div>
+    )
+  }
+  // The balance card has its own error state; here we just show dashes so the page keeps its shape.
+  const s = query.data
+  const fund = fundStatusLabel(s?.fundStatus ?? 'unavailable')
+  return (
+    <div className="grid gap-3 sm:grid-cols-3 sm:gap-4">
+      <StatCard
+        label="Split Allocation"
+        value={s ? formatKobo(s.allocation) : '-'}
+        hint={s ? `${Math.round(s.allocationPercent)}% of salary · ${s.activeRules} active ${s.activeRules === 1 ? 'rule' : 'rules'}` : undefined}
+      />
+      <StatCard
+        label="Total in Wallets"
+        value={s ? formatKobo(s.walletsTotal) : '-'}
+        hint={s ? `${s.walletsCount} ${s.walletsCount === 1 ? 'wallet' : 'wallets'}` : undefined}
+      />
+      <StatCard
+        label="Expected Next Split Run"
+        value={s?.nextSplitDate ? formatDate(s.nextSplitDate) : 'Not scheduled'}
+        hint={
+          <span className="inline-flex items-center gap-2">
+            Fund status <Badge tone={fund.tone}>{fund.label}</Badge>
+          </span>
+        }
+      />
+    </div>
+  )
+}

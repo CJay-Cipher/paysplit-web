@@ -20,6 +20,7 @@ interface SelectProps {
   disabled?: boolean
   'aria-describedby'?: string
   'aria-invalid'?: boolean
+  'aria-label'?: string
 }
 
 export function Select({ id, value, onValueChange, options, placeholder = 'Select…', disabled, ...aria }: SelectProps) {

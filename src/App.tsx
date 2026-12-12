@@ -16,6 +16,7 @@ const WalletDetailPage = lazy(() => import('@/features/destinations/WalletDetail
 const BeneficiaryDetailPage = lazy(() => import('@/features/destinations/BeneficiaryDetailPage'))
 const RulesPage = lazy(() => import('@/features/rules/RulesPage'))
 const NotFound = lazy(() => import('@/pages/NotFound'))
+const DashboardPage = lazy(() => import('@/features/dashboard/DashboardPage'))
 const ComingSoon = lazy(() => import('@/pages/ComingSoon'))
 
 export function App() {
@@ -39,7 +40,7 @@ export function App() {
           <Route path="/welcome" element={<WelcomePage />} />
           <Route element={<AppShell />}>
             <Route path="/kyc" element={<KycPage />} />
-            <Route path="/dashboard" element={<ComingSoon name="Dashboard" />} />
+            <Route path="/dashboard" element={<DashboardPage />} />
             <Route path="/destinations" element={<DestinationsPage />} />
             <Route path="/destinations/wallets/:id" element={<WalletDetailPage />} />
             <Route path="/destinations/beneficiaries/:id" element={<BeneficiaryDetailPage />} />

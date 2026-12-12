@@ -46,3 +46,14 @@ export function percentOfKobo(kobo: number, percent: number): number {
   const basisPoints = Math.round(percent * 100)
   return Math.floor((kobo * basisPoints) / 10000)
 }
+
+/** 1250000000 -> "₦12.5M"; 450000 -> "₦4.5K"; 99900 -> "₦999". For chart axes only. */
+export function formatCompactKobo(kobo: number): string {
+  const naira = Math.abs(kobo) / 100
+  const sign = kobo < 0 ? '-' : ''
+  const compact = (value: number, suffix: string) => `${sign}₦${Number(value.toFixed(1))}${suffix}`
+  if (naira >= 1_000_000_000) return compact(naira / 1_000_000_000, 'B')
+  if (naira >= 1_000_000) return compact(naira / 1_000_000, 'M')
+  if (naira >= 1_000) return compact(naira / 1_000, 'K')
+  return `${sign}₦${Math.round(naira)}`
+}

@@ -59,3 +59,10 @@ export function toApiDate(date: Date): string {
 export function initials(first?: string | null, last?: string | null): string {
   return `${first?.[0] ?? ''}${last?.[0] ?? ''}`.toUpperCase() || '?'
 }
+
+/** Today's calendar date in Lagos, as a Date at local noon (safe to feed to date-fns). */
+export function lagosToday(now: Date = new Date()): Date {
+  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: LAGOS, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now)
+  const [y, m, d] = parts.split('-').map(Number)
+  return new Date(y, m - 1, d, 12)
+}

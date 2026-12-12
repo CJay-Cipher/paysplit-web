@@ -2,7 +2,7 @@ import { forwardRef, type ButtonHTMLAttributes } from 'react'
 import { Loader2 } from 'lucide-react'
 import { cn } from '@/lib/cn'
 
-type Variant = 'primary' | 'outline' | 'ghost' | 'danger' | 'soft'
+type Variant = 'primary' | 'outline' | 'ghost' | 'danger' | 'soft' | 'light' | 'onDark'
 type Size = 'sm' | 'md' | 'lg'
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -18,6 +18,9 @@ const variants: Record<Variant, string> = {
   outline: 'border border-line bg-surface text-ink hover:bg-gray-50 disabled:text-muted',
   ghost: 'text-action hover:bg-primary-50 disabled:text-muted',
   danger: 'bg-danger-ink text-white hover:bg-[#a31f1f] disabled:opacity-60',
+  /** On dark surfaces (the dashboard balance card): solid white, and a transparent outlined one */
+  light: 'bg-white text-ink hover:bg-primary-50 disabled:opacity-60',
+  onDark: 'border border-white/35 bg-transparent text-white hover:bg-white/10 disabled:opacity-60',
 }
 const sizes: Record<Size, string> = {
   sm: 'h-9 px-3.5 text-[13px] gap-1.5',

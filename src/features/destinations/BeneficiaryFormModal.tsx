@@ -35,9 +35,11 @@ interface Props {
   onOpenChange: (open: boolean) => void
   /** Pass a beneficiary to edit it; leave out to add one */
   beneficiary?: Beneficiary
+  /** Show a single "Save" button (no "Create Rule" shortcut). Used inside the setup wizard. */
+  saveOnly?: boolean
 }
 
-export function BeneficiaryFormModal({ open, onOpenChange, beneficiary }: Props) {
+export function BeneficiaryFormModal({ open, onOpenChange, beneficiary, saveOnly }: Props) {
   return (
     <Modal
       open={open}
@@ -47,12 +49,12 @@ export function BeneficiaryFormModal({ open, onOpenChange, beneficiary }: Props)
       title={beneficiary ? 'Edit Recipient' : 'Add Recipient'}
       description={beneficiary ? 'Bank details cannot be changed. Add a new recipient if the account changed.' : 'Choose where a share of your salary should be sent.'}
     >
-      {open && (beneficiary ? <EditForm beneficiary={beneficiary} onClose={() => onOpenChange(false)} /> : <CreateForm onClose={() => onOpenChange(false)} />)}
+      {open && (beneficiary ? <EditForm beneficiary={beneficiary} onClose={() => onOpenChange(false)} /> : <CreateForm saveOnly={saveOnly} onClose={() => onOpenChange(false)} />)}
     </Modal>
   )
 }
 
-function CreateForm({ onClose }: { onClose: () => void }) {
+function CreateForm({ saveOnly, onClose }: { saveOnly?: boolean; onClose: () => void }) {
   const toast = useToast()
   const navigate = useNavigate()
   const banks = useBanks()
@@ -154,12 +156,20 @@ function CreateForm({ onClose }: { onClose: () => void }) {
         <Input maxLength={100} placeholder="What is this for?" {...register('narration')} />
       </Field>
       <div className="mt-2 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-        <Button type="submit" variant="outline" size="lg" disabled={!verified || isSubmitting} loading={isSubmitting && after === 'save'} onClick={() => setAfter('save')}>
-          Save
-        </Button>
-        <Button type="submit" size="lg" disabled={!verified || isSubmitting} loading={isSubmitting && after === 'rule'} onClick={() => setAfter('rule')}>
-          Create Rule
-        </Button>
+        {saveOnly ? (
+          <Button type="submit" size="lg" disabled={!verified || isSubmitting} loading={isSubmitting}>
+            Save recipient
+          </Button>
+        ) : (
+          <>
+            <Button type="submit" variant="outline" size="lg" disabled={!verified || isSubmitting} loading={isSubmitting && after === 'save'} onClick={() => setAfter('save')}>
+              Save
+            </Button>
+            <Button type="submit" size="lg" disabled={!verified || isSubmitting} loading={isSubmitting && after === 'rule'} onClick={() => setAfter('rule')}>
+              Create Rule
+            </Button>
+          </>
+        )}
       </div>
     </form>
   )
