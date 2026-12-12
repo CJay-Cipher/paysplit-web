@@ -10,6 +10,7 @@ const VerifyEmailPage = lazy(() => import('@/features/auth/VerifyEmailPage'))
 const SetPasswordPage = lazy(() => import('@/features/auth/SetPasswordPage'))
 const ForgotPasswordPage = lazy(() => import('@/features/auth/ForgotPasswordPage'))
 const WelcomePage = lazy(() => import('@/features/auth/WelcomePage'))
+const KycPage = lazy(() => import('@/features/kyc/KycPage'))
 const NotFound = lazy(() => import('@/pages/NotFound'))
 const ComingSoon = lazy(() => import('@/pages/ComingSoon'))
 
@@ -33,6 +34,7 @@ export function App() {
         <Route element={<RequireAuth />}>
           <Route path="/welcome" element={<WelcomePage />} />
           <Route element={<AppShell />}>
+            <Route path="/kyc" element={<KycPage />} />
             <Route path="/dashboard" element={<ComingSoon name="Dashboard" />} />
           </Route>
         </Route>
