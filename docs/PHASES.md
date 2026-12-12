@@ -1,0 +1,248 @@
+# PaySplit Web: Delivery Phases
+
+This is the build plan for the PaySplit **web app** (frontend only). It shows the order of work, what each phase delivers, how we know it is done, and the commit that goes with it.
+
+- **Role:** Frontend Engineer (Talent Nation assessment, 2-day timebox)
+- **Principle:** a smaller, polished, correct slice beats a large, rough one
+- **Out of scope:** admin app, mobile app, landing page, backend, analytics section
+- **Region:** Nigeria only (BVN/NIN). International ID is shown as "coming soon".
+
+## Status at a glance
+
+| # | Phase | Status |
+|---|-------|--------|
+| 0 | Project setup and documentation | Done |
+| 1 | Design system and core library | Done |
+| 2 | Authentication and app shell | Done |
+| 3 | KYC (Nigeria) | Done |
+| 4 | Destinations: wallets and beneficiaries | Next |
+| 5 | Split rules | Planned |
+| 6 | Dashboard and setup checklist | Planned |
+| 7 | Transactions, receipts and statements | Planned |
+| 8 | Settings and notifications | Planned |
+| 9 | Polish, accessibility and testing | Planned |
+| 10 | Documentation, deployment and demo | Planned |
+
+## Stack (and why)
+
+| Need | Choice | Reason |
+|------|--------|--------|
+| UI | React 19 + TypeScript (strict) | Most widely known, easy for others to join |
+| Build | Vite | Fast dev loop, simple config |
+| Server data | TanStack Query | Caching, loading and error states for free |
+| Forms | React Hook Form + Zod | Clear validation, one schema for types and checks |
+| Styling | Tailwind CSS v4 | Design tokens in one file, consistent spacing |
+| Accessible parts | Radix UI primitives | Dialog, select, tabs, switch with correct keyboard and ARIA behaviour |
+| Routing | React Router | Standard |
+| Charts | Recharts | Cash-flow chart and partition donut |
+| Tests | Vitest + Testing Library | Same toolchain as Vite |
+| Hosting | Vercel | Free, SPA rewrite in `vercel.json` |
+
+No state library beyond TanStack Query and React context. No UI kit beyond small Radix primitives. This keeps the codebase easy to read and to explain.
+
+## Rules that apply to every phase
+
+1. **Money** is stored and calculated as integer kobo. No floating-point arithmetic. Percentages allow up to 2 decimals.
+2. **Dates** are shown in Lagos time (UTC+1).
+3. **Every screen** has loading, empty, error and success states, and handles network failure.
+4. **Responsive** at desktop (1440), tablet (about 820) and mobile (about 390): font sizes, padding and margins all adapt.
+5. **Accessibility (WCAG 2.2 AA):** keyboard operable, labelled fields, visible focus, contrast of at least 4.5:1 for text.
+6. **Security:** bearer token cleared on logout and on any 401, no `dangerouslySetInnerHTML`, no secrets in the repo.
+7. **Check before commit:** `npm run typecheck`, `npm run lint`, `npm test` and `npm run build` all pass.
+8. **Figma is the reference, not a cage.** Where it fails accessibility or looks weak, we correct it and note why (see "Deliberate design corrections").
+
+---
+
+## Phase 0: Project setup and documentation (Done)
+
+**Goal:** a clean project with tooling and written notes before any feature work.
+
+**Delivers**
+- Tooling on top of the `create-vite` scaffold: path alias, Tailwind v4, Vitest (jsdom), scripts.
+- `vercel.json` (SPA rewrite), `.env.example` for the API base URL, `.gitignore`.
+- `docs/figma-and-api-notes.md`: design tokens, screen inventory, API contract, PRD-vs-API differences.
+
+**Commit:** `chore: configure project tooling on top of the Vite scaffold`
+
+## Phase 1: Design system and core library (Done)
+
+**Goal:** the shared foundations every screen is built from.
+
+**Delivers**
+- Design tokens (colour, radius, shadow, type) with accessibility corrections.
+- API client: typed errors, 20 s timeout, central 401 handling, Zod response checks.
+- Money helpers (integer kobo) and Lagos-timezone date helpers.
+- Session storage for the token (memory, plus session or local storage when "Remember" is ticked).
+- UI kit: Button, Field, Input, Password input, Select, Modal (bottom sheet on phones), Segmented tabs, Switch, Badge, Card, Pagination, Toast, Skeleton, Empty and Error states.
+- Tests: money maths and design-token contrast.
+
+**Done when:** components are keyboard operable and tests pass.
+
+**Commit:** `feat: add design tokens, core library and shared UI kit`
+
+## Phase 2: Authentication and app shell (Done)
+
+**Goal:** a person can create an account, sign in and move around the app.
+
+**Delivers**
+- Sign-up in three steps: details, 6-digit email code (with resend countdown), set password (with live rule checklist).
+- Login with "Remember for 30 days", forgot and reset password (email, code, new password).
+- Auth provider that restores the session and signs out on any 401.
+- Route guards, top navigation (mobile menu), notification bell with unread dot, account menu, sign-out dialog.
+- Welcome screen: Go to Dashboard or Continue to KYC.
+- Tests: password rules.
+
+**Not in Figma (designed to match):** set password, forgot and reset password.
+
+**Commit:** `feat(auth): sign-up, login, password reset and app shell`
+
+## Phase 3: KYC, Nigeria (Done)
+
+**Goal:** a new user can get verified.
+
+**Delivers**
+- Stepper: Profile Basics (country, phone), Identity (BVN or NIN, 11 digits), Biometrics (selfie).
+- Camera capture with upload fallback (PNG/JPG, max 2 MB).
+- Handles the error cases the API defines (422, 429, 503, 409) and shows attempts remaining.
+- International ID shown disabled with "Coming soon".
+- "Identity Approved" modal.
+
+**API note:** there is no OTP step in the API, so the "Verify BVN" OTP frame in Figma is skipped.
+
+**Commit:** `feat(kyc): Nigeria KYC with profile, BVN/NIN and selfie steps`
+
+---
+
+## Phase 4: Destinations: wallets and beneficiaries (Next)
+
+**Goal:** people can create and manage the places their salary is split into.
+
+**Delivers**
+- **Destinations page** with Wallets and Beneficiaries tabs.
+- **Wallets:** list cards (tinted, progress to target), create and edit modal (name, category, optional target, accent colour, "No targeted amount"), delete, wallet detail page (balance, total allocated, moved back, goal progress, linked rule, history), **Move money** back to the salary account.
+- **Beneficiaries:** table with search and All / Active / Paused filter, add and edit modal (bank, 10-digit account number, name resolved automatically on the 10th digit, category, narration), detail page with transfer history, delete.
+- Empty states with a clear next action.
+
+**API:** `wallets`, `wallets/accent-colors`, `wallets/{id}/move`, `wallets/activity`, `beneficiaries`, `beneficiaries/resolve`, `banks`, `categories`.
+
+**Done when:** create, edit and delete work against the live API; invalid input and API errors (for example `INSUFFICIENT_BALANCE`) show clear messages; layouts hold at all three widths.
+
+**Planned commit:** `feat(destinations): wallets and beneficiaries management`
+
+## Phase 5: Split rules
+
+**Goal:** people can define how a salary is divided, and never over-allocate.
+
+**Delivers**
+- Split Rules page: baseline card (monthly salary, total allocated, remainder, segmented allocation bar), rules table with search and status filter.
+- Create and edit modal: name, priority (1 to 100, lower runs first), destination (wallet or beneficiary), method (fixed amount or percentage), value.
+- Pause, activate and delete a rule.
+- **Validation:** fixed amounts in naira with up to 2 decimals; percentages 0 to 100 with up to 2 decimals; a live check that the new rule does not push the total above the salary (integer maths). The server errors are also handled: `ALLOCATION_EXCEEDS_SALARY`, `DESTINATION_HAS_RULE`, `DESTINATION_NOT_FOUND`, `INVALID_RULE_VALUE`.
+- "Create rule" from the wallet and beneficiary modals.
+
+**API:** `split-rules`, `split-rules/summary`.
+
+**Done when:** an over-allocating rule cannot be saved and the message explains how much is left.
+
+**Planned commit:** `feat(rules): split rule builder with allocation validation`
+
+## Phase 6: Dashboard and setup checklist
+
+**Goal:** the home screen, and a guided path for new users.
+
+**Delivers**
+- **Dashboard:** greeting and date, salary account balance (with hide or show), account details modal (number, bank, copy), stat cards (split allocation, total in wallets, expected next split run with fund status), cash-flow chart, salary partition donut, recent activity table, wallets list.
+- **Run split now** (`split-runs`) with the API's error cases handled.
+- **Onboarding:** progress banner ("Complete onboarding"), "Complete your account setup" modal, and the **Setup Checklist wizard**: Income, Wallets, Recipients, Rules, reusing the phase 4 and 5 forms.
+- **Demo mode:** a "Simulate salary credit" button (shown only when `VITE_ENABLE_DEMO=true`) so the live deployment can be shown end to end. It needs KYC approved.
+- Empty dashboard state for new users.
+
+**API:** `dashboard/summary`, `dashboard/cash-flow`, `salary-account`, `setup/income`, `setup/progress`, `split-runs`, `salary-account/simulate-credit`.
+
+**Done when:** a new user can go from sign-up to a populated dashboard without leaving the app.
+
+**Planned commit:** `feat(dashboard): dashboard, setup checklist and demo salary credit`
+
+## Phase 7: Transactions, receipts and statements
+
+**Goal:** a trustworthy record of everything that moved.
+
+**Delivers**
+- Transactions page: search, type and status filters, date range, pagination ("Showing 10 of N").
+- Transaction details modal (amount, status, recipient, type, timestamp, settlement reference).
+- **Receipt:** a print-friendly page (print or save as PDF from the browser), because the API only offers CSV.
+- **Statement:** CSV export of the current filters (API limit: 5,000 rows).
+- Split run history and detail.
+
+**API:** `transactions`, `transactions/{id}`, `transactions/export`, `split-runs`.
+
+**Planned commit:** `feat(transactions): history, details, receipts and CSV statement`
+
+## Phase 8: Settings and notifications
+
+**Goal:** account control and visibility of what happened.
+
+**Delivers**
+- **Profile and settings:** personal details (names locked after KYC), salary income source, profile photo, change password.
+- **Notification preferences:** Push / SMS / Email tabs with toggles per event. Only email is delivered by the API today, and the UI says so.
+- **Notifications page:** unread highlighting, mark one as read, mark all as read, empty state.
+
+**Not in Figma (designed to match):** notifications view and the bell's behaviour.
+
+**API:** `users/me/profile`, `PATCH users/me`, `users/me/notification-preferences`, `users/me/profile-image`, `auth/password/change`, `notifications`.
+
+**Planned commit:** `feat(settings): profile, preferences and notifications`
+
+## Phase 9: Polish, accessibility and testing
+
+**Goal:** make the slice feel finished and prove it works.
+
+**Delivers**
+- Responsive review of every screen at 1440, 820 and 390 widths against Figma.
+- Accessibility pass: keyboard-only walk-through, focus order, screen-reader labels, automated check with axe.
+- Network failure and slow-connection behaviour reviewed everywhere.
+- Performance: route-level code splitting, skeletons that match the final layout, no layout jump.
+- Tests for the main flows (forms, rule validation, money maths, API error mapping).
+
+**Done when:** no console errors, lint and tests pass, and there is no horizontal scroll on mobile.
+
+**Planned commit:** `chore: responsive, accessibility and test polish`
+
+## Phase 10: Documentation, deployment and demo
+
+**Goal:** make it easy to run, review and show.
+
+**Delivers**
+- **README:** setup, scripts, environment variables, project structure, approach overview.
+- **Tool-choice writeup** (required): framework, libraries and tools, and why.
+- **Deploy** to Vercel pointing at the provided API, with the demo flag set.
+- **Demo video script** (3 to 5 minutes): sign-up, KYC, setup, split, dashboard, history, receipt.
+- Final checklist against the role brief.
+
+**Planned commit:** `docs: README, tool-choice writeup and deployment notes`
+
+---
+
+## Deliberate design corrections to Figma
+
+| Figma | Problem | What we use |
+|-------|---------|-------------|
+| White text on `#33A7F5` buttons | Contrast 2.63:1 (needs 4.5:1) | Buttons and links use `#2279B5` (4.70:1); `#33A7F5` stays for icons, progress and active underlines |
+| Grey helper text | Too light on white | `#626a78` |
+| Status colours on tinted pills | Too light | Darker ink colours for success, danger, warning |
+| Desktop only (1440) | No tablet or mobile layouts | Derived tablet and mobile layouts in the same style |
+| Nav label "Destination" or "My Wallet" | Inconsistent | "Destinations" |
+
+## Where the API and PRD differ (we follow the API)
+
+- Password is set after email verification, not at registration.
+- Rule status is only active or paused (no draft). Priority is 1 to 100.
+- Percentage rules apply to the current balance when a split is run.
+- Only a CSV statement exists, so receipts are a print-friendly page.
+
+## How each phase is delivered
+
+1. Build and check locally: typecheck, lint, tests, build.
+2. Send a zip containing **only the files that changed**, plus `COMMIT_MESSAGE.txt`.
+3. Commit with `git commit -F COMMIT_MESSAGE.txt` and push.
+4. Update the status table at the top of this file.

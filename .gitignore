@@ -32,3 +32,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Private working notes and commit helper files (never committed)
+docs/private/
+COMMIT_MESSAGE.txt
+DELETE.txt
