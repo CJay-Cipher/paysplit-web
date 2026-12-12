@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Bell, LogOut, Menu, Settings, User, X } from 'lucide-react'
 import * as Dropdown from '@radix-ui/react-dropdown-menu'
-import { Link, NavLink, Outlet } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { Avatar } from '@/components/ui/Avatar'
 import { Logo } from '@/components/ui/Logo'
 import { cn } from '@/lib/cn'
@@ -21,6 +21,7 @@ export function AppShell() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [signOutOpen, setSignOutOpen] = useState(false)
   const unread = useUnreadCount().data ?? 0
+  const { pathname } = useLocation()
 
   // Escape closes the mobile menu
   useEffect(() => {
@@ -43,7 +44,7 @@ export function AppShell() {
       <a href="#main" className="skip-link">
         Skip to main content
       </a>
-      <header className="sticky top-0 z-30 border-b border-line bg-surface/90 backdrop-blur">
+      <header className="sticky top-0 z-30 border-b border-line bg-surface/85 shadow-[0_8px_24px_-18px_rgb(16_40_80/0.35)] backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-[1400px] items-center justify-between gap-4 px-3 sm:px-6 md:grid md:grid-cols-[1fr_auto_1fr] lg:px-10">
           <Link to="/dashboard" aria-label="Paysplit dashboard" className="justify-self-start">
             <Logo />
@@ -149,7 +150,9 @@ export function AppShell() {
         </nav>
       </header>
       <main id="main" className="mx-auto w-full max-w-[1400px] px-3 pb-16 pt-5 sm:px-6 sm:pt-6 lg:px-10">
-        <Outlet />
+        <div key={pathname} className="page-enter">
+          <Outlet />
+        </div>
       </main>
       <SignOutDialog open={signOutOpen} onOpenChange={setSignOutOpen} />
     </div>

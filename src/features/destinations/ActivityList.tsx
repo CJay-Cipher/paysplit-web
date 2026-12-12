@@ -64,7 +64,7 @@ export function ActivityList({ query, onPageChange, emptyTitle, emptyDescription
         </thead>
         <tbody>
           {items.map((item) => (
-            <tr key={item.id} className="border-b border-line/70 last:border-0">
+            <tr key={item.id} className="border-b border-line/70 transition-colors last:border-0 hover:bg-primary-50/60">
               <td className="px-3 py-3.5">
                 <div className="flex items-center gap-3">
                   <DirectionIcon direction={item.direction} />
@@ -96,7 +96,7 @@ export function ActivityList({ query, onPageChange, emptyTitle, emptyDescription
       {/* Phone: stacked cards */}
       <ul className="flex flex-col divide-y divide-line md:hidden">
         {items.map((item) => (
-          <li key={item.id} className="flex items-start gap-3 py-3.5">
+          <li key={item.id} className="flex items-start gap-3 py-3.5 transition-colors">
             <DirectionIcon direction={item.direction} />
             <div className="min-w-0 flex-1">
               <div className="flex items-start justify-between gap-3">

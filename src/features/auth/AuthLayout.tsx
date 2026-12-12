@@ -24,7 +24,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
       </header>
       <div className="mx-auto grid max-w-[1440px] items-center gap-10 px-4 pb-16 pt-4 sm:px-10 lg:min-h-[calc(100dvh-88px)] lg:grid-cols-[1fr_540px] lg:gap-16 lg:pb-10">
         <div className="hidden lg:block" aria-hidden>
-          <p className="max-w-[12ch] text-[64px] font-medium leading-[1.02] tracking-tight text-white/90">
+          <p className="max-w-[12ch] font-display text-[64px] font-bold leading-[1.02] tracking-tight text-white/90">
             We automate salary partitions that ignite financial clarity.
           </p>
         </div>
@@ -40,7 +40,7 @@ export function AuthCard({ title, subtitle, children, footer }: AuthCardProps) {
   return (
     <section
       aria-labelledby="auth-title"
-      className="rounded-modal bg-surface text-ink shadow-modal"
+      className="rounded-modal bg-surface text-ink shadow-[0_32px_64px_-24px_rgb(0_0_0/0.7)] ring-1 ring-white/20"
     >
       <div className="px-4 pb-6 pt-8 sm:px-8">
         <div className="mb-6 flex flex-col items-center gap-2 text-center">

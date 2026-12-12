@@ -75,7 +75,7 @@ export default function DashboardPage() {
           <p className="text-sm text-muted">
             {date.weekday}, {date.rest}
           </p>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-ink sm:text-[32px] sm:leading-10">
+          <h1 className="mt-1 font-display text-2xl font-bold tracking-tight text-ink sm:text-[32px] sm:leading-10">
             {greeting()}
             {name && `, ${name}`}
           </h1>

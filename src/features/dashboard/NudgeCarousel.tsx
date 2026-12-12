@@ -61,7 +61,7 @@ export function NudgeCarousel(props: NudgeCarouselProps) {
     <section
       aria-roledescription="carousel"
       aria-label="Next steps"
-      className="flex h-full flex-col justify-between gap-5 rounded-[1.5rem] border border-line bg-primary-50 p-5 sm:rounded-card sm:p-6"
+      className="flex h-full flex-col justify-between gap-5 rounded-[1.5rem] border border-primary-100 bg-gradient-to-br from-primary-50 via-white to-primary-100/70 p-5 shadow-card sm:rounded-card sm:p-6"
     >
       <div role="group" aria-roledescription="slide" aria-label={`${index + 1} of ${slides.length}`} aria-live="polite" className="flex flex-col gap-3">
         <span className="grid size-11 place-items-center rounded-full bg-surface text-action-ink shadow-card">
@@ -70,7 +70,7 @@ export function NudgeCarousel(props: NudgeCarouselProps) {
         <h2 className="text-lg font-semibold leading-snug text-ink">{slide.title}</h2>
         <p className="text-sm leading-5 text-ink-soft">{slide.body}</p>
         {slide.to ? (
-          <Link to={slide.to} className="inline-flex w-fit items-center gap-1.5 rounded-control bg-action px-4 py-2.5 text-sm font-medium text-white hover:bg-action-hover">
+          <Link to={slide.to} className="inline-flex w-fit items-center gap-1.5 rounded-control bg-action px-4 py-2.5 text-sm font-medium text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.2),0_8px_16px_-8px_rgb(10_122_197/0.6)] transition-[background-color,transform] hover:bg-action-hover active:scale-[0.98]">
             {slide.cta} <ArrowRight className="size-4" aria-hidden />
           </Link>
         ) : (

@@ -30,7 +30,7 @@ export function PageHeader({ title, crumbs, actions }: PageHeaderProps) {
             </ol>
           </nav>
         )}
-        <h1 className="text-2xl font-semibold tracking-tight text-ink sm:text-[32px] sm:leading-10">{title}</h1>
+        <h1 className="font-display text-2xl font-bold tracking-tight text-ink sm:text-[32px] sm:leading-10">{title}</h1>
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2 sm:gap-3">{actions}</div>}
     </div>

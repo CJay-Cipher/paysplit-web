@@ -14,7 +14,7 @@ export function Spinner({ label = 'Loading' }: { label?: string }) {
 }
 
 export function Skeleton({ className }: { className?: string }) {
-  return <div aria-hidden className={cn('animate-pulse rounded-lg bg-gray-100', className)} />
+  return <div aria-hidden className={cn('relative overflow-hidden rounded-lg bg-gray-100 before:absolute before:inset-0 before:-translate-x-full before:animate-[shimmer_1.5s_ease-in-out_infinite] before:bg-gradient-to-r before:from-transparent before:via-white/60 before:to-transparent', className)} />
 }
 
 /** Full-area loading state with skeleton rows */

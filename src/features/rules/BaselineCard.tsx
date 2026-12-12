@@ -71,7 +71,7 @@ export function BaselineCard({ query }: { query: UseQueryResult<RuleSummary> }) 
 
       <div className="mt-5">
         <div role="img" aria-label={summary} className="flex h-3.5 overflow-hidden rounded-full bg-gray-100">
-          <div className="h-full bg-primary-500" style={{ width: `${walletsPct}%` }} />
+          <div className="h-full bg-gradient-to-r from-primary-400 to-primary-500 transition-[width] duration-700 ease-out" style={{ width: `${walletsPct}%` }} />
           <div className="h-full bg-[#8B3DF5]" style={{ width: `${beneficiariesPct}%` }} />
           <div className="h-full" style={{ width: `${freePct}%` }} />
         </div>

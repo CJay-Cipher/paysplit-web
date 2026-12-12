@@ -1,4 +1,5 @@
 import type { UseQueryResult } from '@tanstack/react-query'
+import { CalendarClock, PieChart, Wallet } from 'lucide-react'
 import { Badge } from '@/components/ui/Badge'
 import { Skeleton } from '@/components/ui/Feedback'
 import { StatCard } from '@/components/ui/StatCard'
@@ -24,17 +25,20 @@ export function StatCards({ query }: { query: UseQueryResult<DashboardSummary> }
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
       <StatCard
         label="Split Allocation"
+        icon={PieChart}
         value={s ? formatKobo(s.allocation) : '-'}
         hint={s ? `${Math.round(s.allocationPercent)}% of salary · ${s.activeRules} active ${s.activeRules === 1 ? 'rule' : 'rules'}` : undefined}
       />
       <StatCard
         label="Total in Wallets"
+        icon={Wallet}
         value={s ? formatKobo(s.walletsTotal) : '-'}
         hint={s ? `${s.walletsCount} ${s.walletsCount === 1 ? 'wallet' : 'wallets'}` : undefined}
       />
       <StatCard
         className="col-span-2 sm:col-span-1"
         label="Expected Next Split Run"
+        icon={CalendarClock}
         value={s?.nextSplitDate ? formatDate(s.nextSplitDate) : 'Not scheduled'}
         hint={
           <span className="inline-flex items-center gap-2">
