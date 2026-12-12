@@ -42,6 +42,8 @@ export interface RequestOptions<T> {
   schema?: ZodType<T>
   signal?: AbortSignal
   timeoutMs?: number
+  /** A 401 here means "wrong input" (e.g. wrong current password), not "session expired": do not sign the user out. */
+  keepSessionOn401?: boolean
 }
 
 let onUnauthorized: (() => void) | null = null
@@ -122,7 +124,7 @@ function defaultMessage(status: number): string {
 
 export async function request<T = unknown>(path: string, opts: RequestOptions<T> = {}): Promise<T> {
   const response = await send(path, opts)
-  if (!response.ok) throw await toApiError(response, (opts.auth ?? 'session') === 'session')
+  if (!response.ok) throw await toApiError(response, (opts.auth ?? 'session') === 'session' && !opts.keepSessionOn401)
   if (response.status === 204) return undefined as T
   const text = await response.text()
   const json = text ? JSON.parse(text) : undefined

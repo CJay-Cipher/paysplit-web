@@ -19,8 +19,8 @@ This is the build plan for the PaySplit **web app** (frontend only). It shows th
 | 5 | Split rules | Done |
 | 6 | Dashboard and setup checklist | Done |
 | 7 | Transactions, receipts and statements | Done |
-| 8 | Settings and notifications | Next |
-| 9 | Polish, accessibility and testing | Planned |
+| 8 | Settings and notifications | Done |
+| 9 | Polish, accessibility and testing | Next |
 | 10 | Documentation, deployment and demo | Planned |
 
 ## Stack (and why)
@@ -200,7 +200,7 @@ No state library beyond TanStack Query and React context. No UI kit beyond small
 
 **Commit:** `feat(transactions): history, details, receipts and CSV statement`
 
-## Phase 8: Settings and notifications
+## Phase 8: Settings and notifications (Done)
 
 **Goal:** account control and visibility of what happened.
 
@@ -213,7 +213,13 @@ No state library beyond TanStack Query and React context. No UI kit beyond small
 
 **API:** `users/me/profile`, `PATCH users/me`, `users/me/notification-preferences`, `users/me/profile-image`, `auth/password/change`, `notifications`.
 
-**Planned commit:** `feat(settings): profile, preferences and notifications`
+**Notes**
+- Notification preferences are one table (events down, Email / Push / SMS across) instead of three tabs, so the whole picture is visible at once. Channels the API does not deliver are locked and marked "Coming soon" (hidden on phones to save space).
+- A 401 from "change password" means a wrong current password, so it no longer signs the user out (`keepSessionOn401`).
+- `/settings#income` and `/settings#notifications` scroll to their section; the header avatar shows the uploaded photo.
+- The old `ComingSoon` placeholder page is removed (nothing uses it any more).
+
+**Commit:** `feat(settings): profile, preferences and notifications`
 
 ## Phase 9: Polish, accessibility and testing
 

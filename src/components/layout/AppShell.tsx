@@ -2,9 +2,9 @@ import { useState } from 'react'
 import { Bell, LogOut, Menu, Settings, User, X } from 'lucide-react'
 import * as Dropdown from '@radix-ui/react-dropdown-menu'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
+import { Avatar } from '@/components/ui/Avatar'
 import { Logo } from '@/components/ui/Logo'
 import { cn } from '@/lib/cn'
-import { initials } from '@/lib/format'
 import { useAuth } from '@/features/auth/auth-context'
 import { useUnreadCount } from './useUnreadCount'
 import { SignOutDialog } from './SignOutDialog'
@@ -62,9 +62,7 @@ export function AppShell() {
                 aria-label="Account menu"
                 className="flex h-10 items-center gap-2 rounded-full border border-line bg-surface py-1 pl-1 pr-3 hover:bg-gray-50"
               >
-                <span className="grid size-8 place-items-center rounded-full bg-primary-100 text-xs font-semibold text-primary-800">
-                  {user ? initials(user.firstName, user.lastName) : '…'}
-                </span>
+                <Avatar src={user?.profileImageUrl} firstName={user?.firstName} lastName={user?.lastName} className="size-8 text-xs" />
                 <span className="hidden max-w-[10ch] truncate text-sm font-medium sm:block">{user?.firstName}</span>
               </Dropdown.Trigger>
               <Dropdown.Portal>

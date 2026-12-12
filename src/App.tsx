@@ -19,7 +19,8 @@ const NotFound = lazy(() => import('@/pages/NotFound'))
 const DashboardPage = lazy(() => import('@/features/dashboard/DashboardPage'))
 const TransactionsPage = lazy(() => import('@/features/transactions/TransactionsPage'))
 const ReceiptPage = lazy(() => import('@/features/transactions/ReceiptPage'))
-const ComingSoon = lazy(() => import('@/pages/ComingSoon'))
+const SettingsPage = lazy(() => import('@/features/settings/SettingsPage'))
+const NotificationsPage = lazy(() => import('@/features/notifications/NotificationsPage'))
 
 export function App() {
   return (
@@ -49,8 +50,8 @@ export function App() {
             <Route path="/destinations/beneficiaries/:id" element={<BeneficiaryDetailPage />} />
             <Route path="/transactions" element={<TransactionsPage />} />
             <Route path="/split-rules" element={<RulesPage />} />
-            <Route path="/settings" element={<ComingSoon name="Settings" />} />
-            <Route path="/notifications" element={<ComingSoon name="Notifications" />} />
+            <Route path="/settings" element={<SettingsPage />} />
+            <Route path="/notifications" element={<NotificationsPage />} />
           </Route>
         </Route>
         <Route path="/" element={<Navigate to="/dashboard" replace />} />
