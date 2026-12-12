@@ -60,7 +60,7 @@ No state library beyond TanStack Query and React context. No UI kit beyond small
 **Delivers**
 - Tooling on top of the `create-vite` scaffold: path alias, Tailwind v4, Vitest (jsdom), scripts.
 - `vercel.json` (SPA rewrite), `.env.example` for the API base URL, `.gitignore`.
-- `docs/figma-and-api-notes.md`: design tokens, screen inventory, API contract, PRD-vs-API differences.
+- Private working notes (kept in the git-ignored `docs/private/` folder): design tokens, screen inventory, API contract, PRD-vs-API differences. The public version of this lives in the README.
 
 **Commit:** `chore: configure project tooling on top of the Vite scaffold`
 
