@@ -12,6 +12,7 @@ import { Select } from '@/components/ui/Select'
 import { useToast } from '@/components/ui/toast-context'
 import { errorMessage } from '@/lib/api'
 import { koboToNairaInput, nairaToKobo } from '@/lib/money'
+import { Checkbox } from '@/components/ui/Checkbox'
 import { useAccentColors, useCategories, useCreateWallet, useUpdateWallet, type WalletInput } from './api'
 import type { Wallet } from './types'
 
@@ -152,10 +153,7 @@ function WalletForm({ wallet, saveOnly, onClose }: { wallet?: Wallet; saveOnly?:
           <Controller control={control} name="target" render={({ field }) => <MoneyInput {...a11y} value={field.value} onValueChange={field.onChange} disabled={noTarget} />} />
         )}
       </Field>
-      <label className="flex cursor-pointer items-center gap-2.5 text-sm text-ink-soft">
-        <input type="checkbox" className="size-4 rounded accent-action" {...register('noTarget')} />
-        No targeted amount
-      </label>
+      <Checkbox label="No targeted amount" {...register('noTarget')} />
 
       <div className="mt-2 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
         {wallet ? (
@@ -174,10 +172,10 @@ function WalletForm({ wallet, saveOnly, onClose }: { wallet?: Wallet; saveOnly?:
         ) : (
           <>
             <Button type="submit" variant="outline" size="lg" loading={isSubmitting && after === 'save'} disabled={isSubmitting} onClick={() => setAfter('save')}>
-              Save
+              Save wallet
             </Button>
             <Button type="submit" size="lg" loading={isSubmitting && after === 'rule'} disabled={isSubmitting} onClick={() => setAfter('rule')}>
-              Create Rule
+              Save and add rule
             </Button>
           </>
         )}

@@ -8,6 +8,7 @@ import { Field, Input, PasswordInput } from '@/components/ui/Field'
 import { FormError } from '@/components/ui/Feedback'
 import { ApiError, errorMessage } from '@/lib/api'
 import { authApi } from './api'
+import { Checkbox } from '@/components/ui/Checkbox'
 import { useAuth } from './auth-context'
 import { AuthCard, AuthLayout } from './AuthLayout'
 import { signupFlow } from './flow'
@@ -57,7 +58,7 @@ export default function LoginPage() {
           <>
             Don&apos;t have an account?{' '}
             <Link to="/signup" className="font-medium text-action-ink underline-offset-2 hover:underline">
-              Create One
+              Create one
             </Link>
           </>
         }
@@ -72,10 +73,7 @@ export default function LoginPage() {
             <PasswordInput autoComplete="current-password" placeholder="Enter your password" {...register('password')} />
           </Field>
           <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-            <label className="flex cursor-pointer items-center gap-2 text-ink-soft">
-              <input type="checkbox" className="size-4 rounded accent-action" {...register('rememberMe')} />
-              Remember for 30 days
-            </label>
+            <Checkbox label="Remember for 30 days" {...register('rememberMe')} />
             <Link to="/forgot-password" className="font-medium text-action-ink hover:underline">
               Forgot password
             </Link>

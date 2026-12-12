@@ -11,6 +11,7 @@ import { useToast } from '@/components/ui/toast-context'
 import { errorMessage } from '@/lib/api'
 import { ActivityList } from '@/features/destinations/ActivityList'
 import { SplitRunsPanel } from '@/features/splits/SplitRunsPanel'
+import { DatePicker } from '@/components/ui/DatePicker'
 import { exportStatement, useTransactions, type TransactionParams } from './api'
 import { TransactionDetailModal } from './TransactionDetailModal'
 
@@ -24,9 +25,6 @@ const STATUS_OPTIONS = [
   { value: 'failed', label: 'Failed' },
   { value: 'reversed', label: 'Reversed' },
 ]
-
-const dateInput =
-  'h-10 rounded-control border border-line bg-surface px-3 text-sm text-ink outline-none hover:border-gray-300 focus:border-primary-600 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-primary-700'
 
 export default function TransactionsPage() {
   const toast = useToast()
@@ -114,14 +112,14 @@ export default function TransactionsPage() {
                 <div className="sm:w-44">
                   <Select aria-label="Status" value={status} onValueChange={reset(setStatus)} options={STATUS_OPTIONS} />
                 </div>
-                <label className="flex flex-col gap-1 text-[13px] text-muted">
-                  From
-                  <input type="date" value={from} max={to || undefined} onChange={(e) => reset(setFrom)(e.target.value)} className={dateInput} />
-                </label>
-                <label className="flex flex-col gap-1 text-[13px] text-muted">
-                  To
-                  <input type="date" value={to} min={from || undefined} onChange={(e) => reset(setTo)(e.target.value)} className={dateInput} />
-                </label>
+                <div className="flex flex-col gap-1 text-[13px] text-muted sm:w-44">
+                  <span aria-hidden>From</span>
+                  <DatePicker size="sm" label="From" value={from} max={to || undefined} rangeFrom={from} rangeTo={to} onChange={reset(setFrom)} />
+                </div>
+                <div className="flex flex-col gap-1 text-[13px] text-muted sm:w-44">
+                  <span aria-hidden>To</span>
+                  <DatePicker size="sm" label="To" value={to} min={from || undefined} rangeFrom={from} rangeTo={to} onChange={reset(setTo)} />
+                </div>
                 {filtered && (
                   <Button
                     variant="ghost"
