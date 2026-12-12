@@ -40,7 +40,7 @@ interface EmptyProps {
 export function EmptyState({ icon: Icon = Inbox, title, description, action, className }: EmptyProps) {
   return (
     <div className={cn('flex flex-col items-center gap-3 px-6 py-12 text-center', className)}>
-      <span className="grid size-12 place-items-center rounded-full bg-primary-50 text-action">
+      <span className="grid size-12 place-items-center rounded-full bg-primary-50 text-action-ink">
         <Icon className="size-6" aria-hidden />
       </span>
       <h2 className="text-base font-semibold text-ink">{title}</h2>

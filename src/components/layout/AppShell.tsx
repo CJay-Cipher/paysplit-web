@@ -1,7 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Bell, LogOut, Menu, Settings, User, X } from 'lucide-react'
 import * as Dropdown from '@radix-ui/react-dropdown-menu'
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
+import { Link, NavLink, Outlet } from 'react-router-dom'
 import { Avatar } from '@/components/ui/Avatar'
 import { Logo } from '@/components/ui/Logo'
 import { cn } from '@/lib/cn'
@@ -21,12 +21,21 @@ export function AppShell() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [signOutOpen, setSignOutOpen] = useState(false)
   const unread = useUnreadCount().data ?? 0
-  const location = useLocation()
+
+  // Escape closes the mobile menu
+  useEffect(() => {
+    if (!menuOpen) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setMenuOpen(false)
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [menuOpen])
 
   const navClass = ({ isActive }: { isActive: boolean }) =>
     cn(
       'relative flex h-10 items-center whitespace-nowrap rounded-full px-3 text-sm font-medium transition-colors lg:px-4',
-      isActive ? 'text-ink after:absolute after:inset-x-3 after:-bottom-[17px] lg:after:inset-x-4 after:h-0.5 after:rounded-full after:bg-primary-500' : 'text-muted hover:text-ink',
+      isActive
+        ? 'text-ink after:absolute after:inset-x-3 after:-bottom-[13px] after:h-0.5 after:rounded-full after:bg-action lg:after:inset-x-4'
+        : 'text-muted hover:bg-gray-50 hover:text-ink',
     )
 
   return (
@@ -35,20 +44,18 @@ export function AppShell() {
         Skip to main content
       </a>
       <header className="sticky top-0 z-30 border-b border-line bg-surface/90 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-[1400px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
-          <div className="flex items-center gap-4 lg:gap-10">
-            <Link to="/dashboard" aria-label="Paysplit dashboard">
-              <Logo />
-            </Link>
-            <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
-              {links.map((l) => (
-                <NavLink key={l.to} to={l.to} className={navClass}>
-                  {l.label}
-                </NavLink>
-              ))}
-            </nav>
-          </div>
-          <div className="flex items-center gap-1.5 sm:gap-2">
+        <div className="mx-auto flex h-16 max-w-[1400px] items-center justify-between gap-4 px-3 sm:px-6 md:grid md:grid-cols-[1fr_auto_1fr] lg:px-10">
+          <Link to="/dashboard" aria-label="Paysplit dashboard" className="justify-self-start">
+            <Logo />
+          </Link>
+          <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
+            {links.map((l) => (
+              <NavLink key={l.to} to={l.to} className={navClass}>
+                {l.label}
+              </NavLink>
+            ))}
+          </nav>
+          <div className="flex items-center gap-1.5 sm:gap-2 md:justify-self-end">
             <Link
               to="/notifications"
               aria-label={unread ? `Notifications, ${unread} unread` : 'Notifications'}
@@ -104,27 +111,44 @@ export function AppShell() {
             </button>
           </div>
         </div>
-        {menuOpen && (
-          <nav id="mobile-nav" aria-label="Main" className="border-t border-line bg-surface px-4 pb-3 pt-2 md:hidden" key={location.pathname}>
-            <ul className="flex flex-col">
-              {links.map((l) => (
-                <li key={l.to}>
-                  <NavLink
-                    to={l.to}
-                    onClick={() => setMenuOpen(false)}
-                    className={({ isActive }) =>
-                      cn('flex h-12 items-center rounded-control px-3 text-[15px] font-medium', isActive ? 'bg-primary-50 text-ink' : 'text-ink-soft')
-                    }
-                  >
-                    {l.label}
-                  </NavLink>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        )}
+        {/* Mobile menu: floats over the page (does not push it down) and fades and slides in and out. */}
+        <div
+          aria-hidden
+          onClick={() => setMenuOpen(false)}
+          className={cn(
+            'absolute inset-x-0 top-full h-dvh touch-none bg-primary-850/40 transition-opacity duration-200 md:hidden',
+            menuOpen ? 'opacity-100' : 'pointer-events-none opacity-0',
+          )}
+        />
+        <nav
+          id="mobile-nav"
+          aria-label="Main"
+          className={cn(
+            'absolute inset-x-0 top-full border-b border-line bg-surface px-3 pb-3 pt-2 shadow-modal transition-[opacity,transform,visibility] duration-200 ease-out md:hidden',
+            menuOpen ? 'visible translate-y-0 opacity-100' : 'invisible -translate-y-2 opacity-0',
+          )}
+        >
+          <ul className="flex flex-col gap-0.5">
+            {links.map((l) => (
+              <li key={l.to}>
+                <NavLink
+                  to={l.to}
+                  onClick={() => setMenuOpen(false)}
+                  className={({ isActive }) =>
+                    cn(
+                      'flex h-12 items-center rounded-control px-3 text-[15px] font-medium transition-colors',
+                      isActive ? 'bg-primary-50 text-ink shadow-[inset_3px_0_0_var(--color-action)]' : 'text-ink-soft active:bg-gray-50',
+                    )
+                  }
+                >
+                  {l.label}
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+        </nav>
       </header>
-      <main id="main" className="mx-auto w-full max-w-[1400px] px-4 pb-16 pt-6 sm:px-6 lg:px-10">
+      <main id="main" className="mx-auto w-full max-w-[1400px] px-3 pb-16 pt-5 sm:px-6 sm:pt-6 lg:px-10">
         <Outlet />
       </main>
       <SignOutDialog open={signOutOpen} onOpenChange={setSignOutOpen} />

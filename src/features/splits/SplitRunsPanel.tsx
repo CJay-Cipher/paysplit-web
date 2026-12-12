@@ -43,7 +43,7 @@ export function SplitRunsPanel() {
           {items.map((r) => (
             <tr key={r.id} className="border-b border-line/70 last:border-0">
               <td className="px-3 py-3.5">
-                <button type="button" onClick={() => setOpenId(r.id)} aria-label={`View ${triggerLabel(r.trigger)} from ${formatDateTime(r.createdAt)}`} className="rounded font-medium text-ink hover:text-action hover:underline">
+                <button type="button" onClick={() => setOpenId(r.id)} aria-label={`View ${triggerLabel(r.trigger)} from ${formatDateTime(r.createdAt)}`} className="rounded font-medium text-ink hover:text-action-ink hover:underline">
                   {triggerLabel(r.trigger)}
                 </button>
               </td>

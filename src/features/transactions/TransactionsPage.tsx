@@ -89,7 +89,7 @@ export default function TransactionsPage() {
         />
       </div>
 
-      <Card className="p-4 sm:p-6">
+      <Card className="p-3.5 sm:p-6">
         {view === 'runs' ? (
           <SplitRunsPanel />
         ) : (

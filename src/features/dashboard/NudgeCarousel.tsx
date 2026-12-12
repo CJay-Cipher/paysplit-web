@@ -64,7 +64,7 @@ export function NudgeCarousel(props: NudgeCarouselProps) {
       className="flex h-full flex-col justify-between gap-5 rounded-[1.5rem] border border-line bg-primary-50 p-5 sm:rounded-card sm:p-6"
     >
       <div role="group" aria-roledescription="slide" aria-label={`${index + 1} of ${slides.length}`} aria-live="polite" className="flex flex-col gap-3">
-        <span className="grid size-11 place-items-center rounded-full bg-surface text-action shadow-card">
+        <span className="grid size-11 place-items-center rounded-full bg-surface text-action-ink shadow-card">
           <Icon className="size-5" aria-hidden />
         </span>
         <h2 className="text-lg font-semibold leading-snug text-ink">{slide.title}</h2>

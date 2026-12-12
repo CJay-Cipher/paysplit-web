@@ -70,7 +70,7 @@ export function ActivityList({ query, onPageChange, emptyTitle, emptyDescription
                   <DirectionIcon direction={item.direction} />
                   <div className="min-w-0">
                     {onSelect ? (
-                      <button type="button" onClick={() => onSelect(item)} aria-label={`View details: ${item.title}`} className="block max-w-full truncate rounded text-left font-medium text-ink hover:text-action hover:underline">
+                      <button type="button" onClick={() => onSelect(item)} aria-label={`View details: ${item.title}`} className="block max-w-full truncate rounded text-left font-medium text-ink hover:text-action-ink hover:underline">
                         {item.title}
                       </button>
                     ) : (
@@ -101,7 +101,7 @@ export function ActivityList({ query, onPageChange, emptyTitle, emptyDescription
             <div className="min-w-0 flex-1">
               <div className="flex items-start justify-between gap-3">
                 {onSelect ? (
-                  <button type="button" onClick={() => onSelect(item)} aria-label={`View details: ${item.title}`} className="min-w-0 truncate rounded text-left text-sm font-medium text-ink hover:text-action">
+                  <button type="button" onClick={() => onSelect(item)} aria-label={`View details: ${item.title}`} className="min-w-0 truncate rounded text-left text-sm font-medium text-ink hover:text-action-ink">
                     {item.title}
                   </button>
                 ) : (

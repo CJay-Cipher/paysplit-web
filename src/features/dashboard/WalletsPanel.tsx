@@ -10,10 +10,10 @@ import { useWallets } from '@/features/destinations/api'
 export function WalletsPanel({ onCreate }: { onCreate: () => void }) {
   const query = useWallets()
   return (
-    <Card className="flex flex-col p-4 sm:p-6">
+    <Card className="flex flex-col p-3.5 sm:p-6">
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-base font-semibold text-ink">Wallets</h2>
-        <Link to="/destinations" className="inline-flex items-center gap-1 text-sm font-medium text-action hover:underline">
+        <Link to="/destinations" className="inline-flex items-center gap-1 text-sm font-medium text-action-ink hover:underline">
           View all <ArrowRight className="size-3.5" aria-hidden />
         </Link>
       </div>

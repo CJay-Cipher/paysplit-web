@@ -53,7 +53,7 @@ export function RunSplitDialog({ open, onOpenChange }: { open: boolean; onOpenCh
         <div className="mt-4">
           <FormError message={error.message} />
           {error.action && (
-            <Link to={error.action === 'kyc' ? '/kyc' : '/split-rules'} onClick={() => onOpenChange(false)} className="mt-2 inline-block text-sm font-medium text-action hover:underline">
+            <Link to={error.action === 'kyc' ? '/kyc' : '/split-rules'} onClick={() => onOpenChange(false)} className="mt-2 inline-block text-sm font-medium text-action-ink hover:underline">
               {error.action === 'kyc' ? 'Go to verification' : 'Go to split rules'}
             </Link>
           )}

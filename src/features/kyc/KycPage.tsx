@@ -95,7 +95,7 @@ export default function KycPage() {
           </ol>
         </Card>
 
-        <Card className="p-4 sm:p-6">
+        <Card className="p-3.5 sm:p-6">
           {allDone ? (
             <div className="flex flex-col items-center gap-3 py-10 text-center">
               <span className="grid size-14 place-items-center rounded-full bg-success-tint text-success-ink">

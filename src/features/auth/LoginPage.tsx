@@ -56,7 +56,7 @@ export default function LoginPage() {
         footer={
           <>
             Don&apos;t have an account?{' '}
-            <Link to="/signup" className="font-medium text-action underline-offset-2 hover:underline">
+            <Link to="/signup" className="font-medium text-action-ink underline-offset-2 hover:underline">
               Create One
             </Link>
           </>
@@ -76,7 +76,7 @@ export default function LoginPage() {
               <input type="checkbox" className="size-4 rounded accent-action" {...register('rememberMe')} />
               Remember for 30 days
             </label>
-            <Link to="/forgot-password" className="font-medium text-action hover:underline">
+            <Link to="/forgot-password" className="font-medium text-action-ink hover:underline">
               Forgot password
             </Link>
           </div>

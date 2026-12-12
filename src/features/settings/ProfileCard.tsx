@@ -48,7 +48,7 @@ export function ProfileCard({ profile }: { profile: Profile }) {
   }
 
   return (
-    <Card className="p-5 sm:p-6">
+    <Card className="p-4 sm:p-6">
       <div className="flex flex-col items-center gap-4 text-center">
         <Avatar src={profile.profileImageUrl} firstName={profile.firstName} lastName={profile.lastName} className="size-24 text-3xl" />
         <div>

@@ -105,7 +105,7 @@ export function SearchSelect({ id, value, onValueChange, options, placeholder = 
               className={cn('flex min-h-10 cursor-pointer items-center justify-between gap-2 rounded-lg px-3 text-[15px]', i === active && 'bg-primary-50')}
             >
               {option.label}
-              {option.value === value && <Check className="size-4 text-action" aria-hidden />}
+              {option.value === value && <Check className="size-4 text-action-ink" aria-hidden />}
             </li>
           ))}
         </ul>

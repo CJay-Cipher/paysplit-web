@@ -10,7 +10,7 @@ export function WalletCard({ wallet }: { wallet: Wallet }) {
   const hex = wallet.accentHex ?? DEFAULT_ACCENT
   return (
     <article
-      className="flex flex-col gap-4 rounded-[1.5rem] border p-4 sm:p-5"
+      className="flex flex-col gap-4 rounded-[1.5rem] border p-3.5 sm:p-5"
       style={{ backgroundColor: `${hex}14`, borderColor: `${hex}40` }}
     >
       <div className="flex items-center gap-3">

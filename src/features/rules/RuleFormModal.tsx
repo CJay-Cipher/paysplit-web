@@ -224,7 +224,7 @@ function RuleForm({
             <label key={val} className="cursor-pointer">
               <input type="radio" value={val} className="peer sr-only" {...register('destinationType', { onChange: () => setValue('destinationId', '') })} />
               <span className="flex items-start gap-3 rounded-control border border-line p-3.5 transition-colors hover:bg-gray-50 peer-checked:border-action peer-checked:bg-primary-50 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary-700">
-                <Icon className="mt-0.5 size-5 shrink-0 text-action" aria-hidden />
+                <Icon className="mt-0.5 size-5 shrink-0 text-action-ink" aria-hidden />
                 <span>
                   <span className="block text-sm font-semibold text-ink">{title}</span>
                   <span className="block text-[13px] text-muted">{body}</span>

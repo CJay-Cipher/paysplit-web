@@ -21,7 +21,7 @@ import { ProfileCard } from './ProfileCard'
 function Section({ id, title, description, children, className }: { id: string; title: string; description?: string; children: ReactNode; className?: string }) {
   return (
     <section id={id} aria-labelledby={`${id}-title`} className={cn('scroll-mt-24', className)}>
-      <Card className="p-5 sm:p-6">
+      <Card className="p-4 sm:p-6">
         <h2 id={`${id}-title`} className="text-lg font-semibold text-ink">
           {title}
         </h2>
@@ -44,7 +44,7 @@ function SalaryAccountSection() {
       <div className="rounded-[1rem] bg-panel p-4 text-sm text-ink-soft">
         <p className="font-medium text-ink">Your salary account is not active yet.</p>
         <p className="mt-1">Finish identity verification and we will open it for you.</p>
-        <Link to="/kyc" className="mt-3 inline-flex items-center gap-1 font-medium text-action hover:underline">
+        <Link to="/kyc" className="mt-3 inline-flex items-center gap-1 font-medium text-action-ink hover:underline">
           Go to verification <ArrowRight className="size-3.5" aria-hidden />
         </Link>
       </div>
@@ -75,7 +75,7 @@ function SalaryAccountSection() {
         <dt className="text-[13px] text-muted">Account number</dt>
         <dd className="mt-0.5 flex items-center gap-1.5 text-sm font-medium text-ink">
           <span className="tabular-nums tracking-wide">{accountNumber}</span>
-          <button type="button" onClick={() => void copy()} aria-label="Copy account number" className="grid size-8 place-items-center rounded-full text-action hover:bg-primary-50">
+          <button type="button" onClick={() => void copy()} aria-label="Copy account number" className="grid size-8 place-items-center rounded-full text-action-ink hover:bg-primary-50">
             {copied ? <Check className="size-4" aria-hidden /> : <Copy className="size-4" aria-hidden />}
           </button>
         </dd>
@@ -100,14 +100,14 @@ function WalletsSection() {
   if (wallets.isPending) return <Skeleton className="h-24 w-full rounded-[1rem]" />
   if (wallets.isError) return <ErrorState error={wallets.error} onRetry={() => void wallets.refetch()} className="py-6" />
   if (wallets.data.length === 0) {
-    return <EmptyState title="No wallets yet" description="Create a wallet to start saving on payday." className="py-8" action={<Link to="/destinations" className="text-sm font-medium text-action hover:underline">Go to Destinations</Link>} />
+    return <EmptyState title="No wallets yet" description="Create a wallet to start saving on payday." className="py-8" action={<Link to="/destinations" className="text-sm font-medium text-action-ink hover:underline">Go to Destinations</Link>} />
   }
   return (
     <>
       <ul className="divide-y divide-line">
         {wallets.data.map((w) => (
           <li key={w.id}>
-            <Link to={`/destinations/wallets/${w.id}`} className="flex items-center justify-between gap-3 py-3 hover:text-action">
+            <Link to={`/destinations/wallets/${w.id}`} className="flex items-center justify-between gap-3 py-3 hover:text-action-ink">
               <span className="min-w-0">
                 <span className="block truncate text-sm font-medium">{w.name}</span>
                 <span className="block truncate text-[13px] text-muted">{w.categoryName ?? 'Uncategorised'}</span>
@@ -117,7 +117,7 @@ function WalletsSection() {
           </li>
         ))}
       </ul>
-      <Link to="/destinations" className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-action hover:underline">
+      <Link to="/destinations" className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-action-ink hover:underline">
         Manage wallets <ArrowRight className="size-3.5" aria-hidden />
       </Link>
     </>
@@ -155,7 +155,7 @@ export default function SettingsPage() {
         <div className="grid items-start gap-4 sm:gap-5 lg:grid-cols-[340px_minmax(0,1fr)]">
           <div className="flex flex-col gap-4 sm:gap-5 lg:sticky lg:top-24">
             <ProfileCard profile={profile.data} />
-            <Card className="p-5 sm:p-6">
+            <Card className="p-4 sm:p-6">
               <h2 className="text-base font-semibold text-ink">Account</h2>
               <dl className="mt-3 divide-y divide-line text-sm">
                 <div className="flex justify-between gap-3 py-2.5">
@@ -174,7 +174,7 @@ export default function SettingsPage() {
                 </div>
               </dl>
               {profile.data.kycStatus !== 'approved' && (
-                <Link to="/kyc" className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-action hover:underline">
+                <Link to="/kyc" className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-action-ink hover:underline">
                   Verify your identity <ArrowRight className="size-3.5" aria-hidden />
                 </Link>
               )}

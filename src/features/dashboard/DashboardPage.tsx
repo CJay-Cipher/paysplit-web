@@ -29,7 +29,7 @@ const PartitionCard = lazy(() => import('./PartitionCard').then((m) => ({ defaul
 
 function ChartFallback({ label }: { label: string }) {
   return (
-    <Card className="p-4 sm:p-6">
+    <Card className="p-3.5 sm:p-6">
       <div role="status" aria-label={label}>
         <Skeleton className="h-6 w-40" />
         <Skeleton className="mt-6 h-[260px] rounded-[1rem]" />

@@ -46,7 +46,7 @@ export function RulesTable({ onAdd, onEdit }: RulesTableProps) {
 
   const destination = (r: SplitRule) => (
     <span className="inline-flex items-center gap-2">
-      {r.destinationType === 'wallet' ? <WalletIcon className="size-4 shrink-0 text-action" aria-hidden /> : <Landmark className="size-4 shrink-0 text-action" aria-hidden />}
+      {r.destinationType === 'wallet' ? <WalletIcon className="size-4 shrink-0 text-action-ink" aria-hidden /> : <Landmark className="size-4 shrink-0 text-action-ink" aria-hidden />}
       <span className="truncate">{r.destinationName ?? (r.destinationType === 'wallet' ? 'Wallet' : 'Beneficiary')}</span>
     </span>
   )

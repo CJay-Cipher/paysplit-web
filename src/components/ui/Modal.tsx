@@ -70,7 +70,7 @@ export function Modal({
               <X className="size-5" aria-hidden />
             </Dialog.Close>
           )}
-          <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-5 pt-6 sm:px-6">
+          <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-5 pt-6 sm:px-6">
             <header className={cn('mb-5 flex flex-col gap-1.5', align === 'center' ? 'items-center text-center' : 'items-start pr-8')}>
               <Dialog.Title className={cn('font-display text-[22px] font-bold leading-tight text-ink sm:text-2xl', hideTitle && 'sr-only')}>
                 {title}
@@ -83,7 +83,7 @@ export function Modal({
             </header>
             {children}
           </div>
-          {footer && <footer className="border-t border-line bg-surface px-5 py-4 sm:px-6">{footer}</footer>}
+          {footer && <footer className="border-t border-line bg-surface px-4 py-4 sm:px-6">{footer}</footer>}
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

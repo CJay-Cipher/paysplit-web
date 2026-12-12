@@ -14,9 +14,9 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variants: Record<Variant, string> = {
   primary: 'bg-action text-white hover:bg-action-hover disabled:bg-primary-100 disabled:text-primary-700',
-  soft: 'bg-primary-50 text-action hover:bg-primary-100 disabled:opacity-60',
+  soft: 'bg-primary-50 text-action-ink hover:bg-primary-100 disabled:opacity-60',
   outline: 'border border-line bg-surface text-ink hover:bg-gray-50 disabled:text-muted',
-  ghost: 'text-action hover:bg-primary-50 disabled:text-muted',
+  ghost: 'text-action-ink hover:bg-primary-50 disabled:text-muted',
   danger: 'bg-danger-ink text-white hover:bg-[#a31f1f] disabled:opacity-60',
   /** On dark surfaces (the dashboard balance card): solid white, and a transparent outlined one */
   light: 'bg-white text-ink hover:bg-primary-50 disabled:opacity-60',

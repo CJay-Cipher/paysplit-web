@@ -49,7 +49,7 @@ export function Select({ id, value, onValueChange, options, placeholder = 'Selec
                 {option.swatch && <span aria-hidden className="size-3.5 rounded-full" style={{ background: option.swatch }} />}
                 <RadixSelect.ItemText>{option.label}</RadixSelect.ItemText>
                 <RadixSelect.ItemIndicator className="ml-auto">
-                  <Check className="size-4 text-action" aria-hidden />
+                  <Check className="size-4 text-action-ink" aria-hidden />
                 </RadixSelect.ItemIndicator>
               </RadixSelect.Item>
             ))}

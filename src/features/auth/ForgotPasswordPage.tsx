@@ -80,7 +80,7 @@ export default function ForgotPasswordPage() {
         title={titles[step][0]}
         subtitle={titles[step][1]}
         footer={
-          <Link to="/login" className="font-medium text-action hover:underline">
+          <Link to="/login" className="font-medium text-action-ink hover:underline">
             Back to log in
           </Link>
         }
@@ -112,7 +112,7 @@ export default function ForgotPasswordPage() {
                   if (v.length === 6) submitCode(v)
                 }}
               />
-              <button type="button" className="text-sm font-medium text-action hover:underline" onClick={() => void run(async () => {
+              <button type="button" className="text-sm font-medium text-action-ink hover:underline" onClick={() => void run(async () => {
                 await authApi.forgotPassword({ email: email.trim() })
                 toast.success('A new code is on its way.')
               })}>

@@ -20,10 +20,10 @@ interface Props {
 
 export function LinkedRuleCard({ rule, kind, destinationId }: Props) {
   return (
-    <Card className="p-4 sm:p-5">
+    <Card className="p-3.5 sm:p-5">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-3">
-          <span className="grid size-11 shrink-0 place-items-center rounded-full bg-primary-50 text-action">
+          <span className="grid size-11 shrink-0 place-items-center rounded-full bg-primary-50 text-action-ink">
             <Workflow className="size-5" aria-hidden />
           </span>
           <div>

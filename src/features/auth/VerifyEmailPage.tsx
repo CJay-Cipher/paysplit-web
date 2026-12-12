@@ -68,7 +68,7 @@ export default function VerifyEmailPage() {
           </>
         }
         footer={
-          <Link to="/signup" className="font-medium text-action hover:underline">
+          <Link to="/signup" className="font-medium text-action-ink hover:underline">
             Use a different email
           </Link>
         }
@@ -95,7 +95,7 @@ export default function VerifyEmailPage() {
             {cooldown > 0 ? (
               <span aria-live="polite">Resend in {cooldown}s</span>
             ) : (
-              <button type="button" onClick={resend} disabled={resending} className="font-medium text-action hover:underline disabled:opacity-60">
+              <button type="button" onClick={resend} disabled={resending} className="font-medium text-action-ink hover:underline disabled:opacity-60">
                 Click to resend
               </button>
             )}

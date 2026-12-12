@@ -83,7 +83,7 @@ export default function NotificationsPage() {
                       onClick={() => open(n)}
                       className={cn('flex w-full items-start gap-3.5 rounded-control px-3 py-4 text-left transition-colors sm:px-4', n.read ? 'cursor-default' : 'hover:bg-primary-50/60')}
                     >
-                      <span className={cn('grid size-10 shrink-0 place-items-center rounded-full', n.read ? 'bg-gray-50 text-muted' : 'bg-primary-50 text-action')}>
+                      <span className={cn('grid size-10 shrink-0 place-items-center rounded-full', n.read ? 'bg-gray-50 text-muted' : 'bg-primary-50 text-action-ink')}>
                         <Icon className="size-[18px]" aria-hidden />
                       </span>
                       <span className="min-w-0 flex-1">

@@ -46,7 +46,7 @@ export default function BeneficiaryDetailPage() {
       <Card>
         <ErrorState error={beneficiary.error} title="We couldn't load this recipient" onRetry={() => void beneficiary.refetch()} />
         <p className="pb-6 text-center text-sm">
-          <Link to="/destinations?tab=beneficiaries" className="font-medium text-action hover:underline">
+          <Link to="/destinations?tab=beneficiaries" className="font-medium text-action-ink hover:underline">
             Back to beneficiaries
           </Link>
         </p>
@@ -89,7 +89,7 @@ export default function BeneficiaryDetailPage() {
 
         <LinkedRuleCard rule={b.rule} kind="beneficiary" destinationId={b.id} />
 
-        <Card className="p-4 sm:p-5">
+        <Card className="p-3.5 sm:p-5">
           <h2 className="mb-3 text-base font-semibold">Account details</h2>
           <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
             {details.map(([label, value]) => (

@@ -46,7 +46,7 @@ export default function SignupPage() {
         footer={
           <>
             Already have an account?{' '}
-            <Link to="/login" className="font-medium text-action hover:underline">
+            <Link to="/login" className="font-medium text-action-ink hover:underline">
               Log in
             </Link>
           </>

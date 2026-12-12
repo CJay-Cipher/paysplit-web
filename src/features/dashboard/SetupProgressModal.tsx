@@ -43,7 +43,7 @@ export function SetupProgressModal({ open, onOpenChange, onboarding, onOpenWizar
             progress?.kycCompleted ? (
               <span className="text-[13px] text-success-ink">Done</span>
             ) : (
-              <Link to="/kyc" onClick={() => onOpenChange(false)} className="rounded-full bg-primary-50 px-3.5 py-1.5 text-[13px] font-medium text-action hover:bg-primary-100">
+              <Link to="/kyc" onClick={() => onOpenChange(false)} className="rounded-full bg-primary-50 px-3.5 py-1.5 text-[13px] font-medium text-action-ink hover:bg-primary-100">
                 Start
               </Link>
             )

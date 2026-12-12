@@ -17,7 +17,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
         aria-hidden
         className="absolute inset-0 -z-10 bg-[radial-gradient(60%_55%_at_80%_85%,rgba(51,167,245,0.38),transparent_70%),radial-gradient(45%_40%_at_10%_0%,rgba(51,167,245,0.16),transparent_70%),linear-gradient(180deg,#000_0%,#121212_100%)]"
       />
-      <header className="mx-auto flex max-w-[1440px] items-center justify-between px-5 py-5 sm:px-10">
+      <header className="mx-auto flex max-w-[1440px] items-center justify-between px-4 py-5 sm:px-10">
         <Link to="/" aria-label="Paysplit home">
           <Logo dark />
         </Link>
@@ -42,7 +42,7 @@ export function AuthCard({ title, subtitle, children, footer }: AuthCardProps) {
       aria-labelledby="auth-title"
       className="rounded-modal bg-surface text-ink shadow-modal"
     >
-      <div className="px-5 pb-6 pt-8 sm:px-8">
+      <div className="px-4 pb-6 pt-8 sm:px-8">
         <div className="mb-6 flex flex-col items-center gap-2 text-center">
           <LogoMark className="mb-2 size-12" />
           <h1 id="auth-title" className="font-display text-2xl font-bold sm:text-[28px]">
@@ -52,7 +52,7 @@ export function AuthCard({ title, subtitle, children, footer }: AuthCardProps) {
         </div>
         {children}
       </div>
-      {footer && <div className="border-t border-line px-5 py-4 text-center text-sm text-ink-soft sm:px-8">{footer}</div>}
+      {footer && <div className="border-t border-line px-4 py-4 text-center text-sm text-ink-soft sm:px-8">{footer}</div>}
     </section>
   )
 }

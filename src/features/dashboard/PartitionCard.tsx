@@ -12,7 +12,7 @@ const pct = (part: number, whole: number) => (whole > 0 ? Math.round((part / who
 
 export function PartitionCard({ query, onAddSalary }: { query: UseQueryResult<DashboardSummary>; onAddSalary: () => void }) {
   return (
-    <Card className="flex flex-col p-4 sm:p-6">
+    <Card className="flex flex-col p-3.5 sm:p-6">
       <h2 className="text-base font-semibold text-ink">Salary Partition</h2>
       <p className="mt-0.5 text-[13px] text-muted">How each salary is shared out</p>
       <div className="mt-4 flex flex-1 flex-col justify-center">

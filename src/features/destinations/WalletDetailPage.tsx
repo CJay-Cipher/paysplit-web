@@ -51,7 +51,7 @@ export default function WalletDetailPage() {
       <Card>
         <ErrorState error={wallet.error} title="We couldn't load this wallet" onRetry={() => void wallet.refetch()} />
         <p className="pb-6 text-center text-sm">
-          <Link to="/destinations" className="font-medium text-action hover:underline">
+          <Link to="/destinations" className="font-medium text-action-ink hover:underline">
             Back to destinations
           </Link>
         </p>

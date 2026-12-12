@@ -83,7 +83,7 @@ export function AccountDetailsModal({ open, onOpenChange, account, onSignOut }: 
                 type="button"
                 onClick={() => void copy()}
                 aria-label="Copy account number"
-                className="grid size-8 place-items-center rounded-full text-action hover:bg-primary-50 focus-visible:outline-2"
+                className="grid size-8 place-items-center rounded-full text-action-ink hover:bg-primary-50 focus-visible:outline-2"
               >
                 {copied ? <Check className="size-4" aria-hidden /> : <Copy className="size-4" aria-hidden />}
               </button>
@@ -103,7 +103,7 @@ export function AccountDetailsModal({ open, onOpenChange, account, onSignOut }: 
                 ? 'It is being set up and usually takes a few minutes.'
                 : 'Finish identity verification and we will open it for you.'}
           </p>
-          <Link to="/kyc" onClick={() => onOpenChange(false)} className="mt-3 inline-block font-medium text-action hover:underline">
+          <Link to="/kyc" onClick={() => onOpenChange(false)} className="mt-3 inline-block font-medium text-action-ink hover:underline">
             Go to verification
           </Link>
         </div>

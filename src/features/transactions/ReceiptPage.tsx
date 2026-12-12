@@ -17,7 +17,7 @@ export default function ReceiptPage() {
   return (
     <div className="min-h-dvh bg-page px-4 py-6 sm:py-10 print:bg-white print:p-0">
       <nav aria-label="Receipt actions" className="mx-auto mb-5 flex max-w-[560px] items-center justify-between gap-3 print:hidden">
-        <Link to="/transactions" className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-sm font-medium text-action hover:bg-primary-50">
+        <Link to="/transactions" className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-sm font-medium text-action-ink hover:bg-primary-50">
           <ArrowLeft className="size-4" aria-hidden /> Transactions
         </Link>
         <Button onClick={() => window.print()} disabled={!query.data}>

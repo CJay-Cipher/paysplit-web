@@ -73,7 +73,7 @@ function MoveForm({ wallet, onClose }: { wallet: Wallet; onClose: () => void }) 
         <MoneyInput value={amount} onValueChange={setAmount} autoFocus />
       </Field>
       {wallet.balance > 0 && (
-        <button type="button" className="self-start text-sm font-medium text-action hover:underline" onClick={() => setAmount(koboToNairaInput(wallet.balance))}>
+        <button type="button" className="self-start text-sm font-medium text-action-ink hover:underline" onClick={() => setAmount(koboToNairaInput(wallet.balance))}>
           Move everything
         </button>
       )}

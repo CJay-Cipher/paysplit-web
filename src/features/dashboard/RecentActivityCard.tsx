@@ -16,7 +16,7 @@ export function RecentActivityCard() {
   const searching = search.length > 0
 
   return (
-    <Card className="p-4 sm:p-6">
+    <Card className="p-3.5 sm:p-6">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <h2 className="text-base font-semibold text-ink">Recent Activity &amp; Splits</h2>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -44,7 +44,7 @@ export function RecentActivityCard() {
         />
       </div>
       <div className="mt-2 flex justify-end border-t border-line pt-3">
-        <Link to="/transactions" className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-sm font-medium text-action hover:bg-primary-50">
+        <Link to="/transactions" className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-sm font-medium text-action-ink hover:bg-primary-50">
           View Full Ledger <ArrowRight className="size-4" aria-hidden />
         </Link>
       </div>

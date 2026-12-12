@@ -13,7 +13,7 @@ const pct = (part: number, whole: number) => (whole > 0 ? Math.min(100, (part / 
 export function BaselineCard({ query }: { query: UseQueryResult<RuleSummary> }) {
   if (query.isPending) {
     return (
-      <Card className="p-4 sm:p-6" role="status" aria-label="Loading salary baseline">
+      <Card className="p-3.5 sm:p-6" role="status" aria-label="Loading salary baseline">
         <Skeleton className="mb-4 h-6 w-48" />
         <Skeleton className="h-3 w-full" />
       </Card>
@@ -30,10 +30,10 @@ export function BaselineCard({ query }: { query: UseQueryResult<RuleSummary> }) 
 
   if (s.baselineSalary <= 0) {
     return (
-      <Card className="p-4 sm:p-6">
+      <Card className="p-3.5 sm:p-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-3">
-            <span className="grid size-11 shrink-0 place-items-center rounded-full bg-primary-50 text-action">
+            <span className="grid size-11 shrink-0 place-items-center rounded-full bg-primary-50 text-action-ink">
               <Settings2 className="size-5" aria-hidden />
             </span>
             <div>
@@ -57,7 +57,7 @@ export function BaselineCard({ query }: { query: UseQueryResult<RuleSummary> }) 
   const summary = `${Math.round(s.allocatedPercent)}% of your salary is allocated: ${formatKobo(s.toWallets)} to wallets, ${formatKobo(s.toBeneficiaries)} to beneficiaries, ${formatKobo(Math.max(0, s.remainder))} unallocated.`
 
   return (
-    <Card className="p-4 sm:p-6">
+    <Card className="p-3.5 sm:p-6">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-6">
         <Figure label="Monthly Salary Baseline" value={formatKobo(s.baselineSalary)} />
         <Figure label="Total Allocated" value={formatKobo(s.totalAllocated)} hint={`${Math.round(s.allocatedPercent)}% of Salary`} />
