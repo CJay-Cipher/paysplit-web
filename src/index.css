@@ -147,3 +147,10 @@
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: none; }
 }
+
+/* Receipts: clean margins when printed or saved as PDF */
+@media print {
+  @page {
+    margin: 18mm;
+  }
+}

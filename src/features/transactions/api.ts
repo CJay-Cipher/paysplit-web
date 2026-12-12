@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { download, request } from '@/lib/api'
 import { listOf } from '@/features/destinations/normalize'
 import type { Paged } from '@/features/destinations/api'
-import { toTransaction, type Transaction } from './normalize'
+import { toTransaction, toTransactionDetailResponse, type Transaction, type TransactionDetail } from './normalize'
 
 const pagination = z.object({ total: z.number(), page: z.number(), limit: z.number(), pages: z.number() })
 const page = z.object({ data: z.array(z.unknown()), pagination }).passthrough()
@@ -38,6 +38,13 @@ export const useTransactions = (p: TransactionParams) =>
       const res = await request('/transactions', { query: query(p), schema: page })
       return { items: listOf(res.data).map(toTransaction), pagination: res.pagination }
     },
+  })
+
+export const useTransaction = (id: string | null) =>
+  useQuery({
+    queryKey: ['transactions', 'one', id],
+    enabled: Boolean(id),
+    queryFn: async (): Promise<TransactionDetail> => toTransactionDetailResponse(await request('/transactions/' + id, { schema: z.unknown() })),
   })
 
 /** CSV statement for the same filters (the API caps it at 5,000 rows). */

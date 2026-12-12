@@ -18,6 +18,9 @@ interface ActivityListProps {
   showSubtitle?: boolean
   /** Dashboard preview: no pagination footer */
   compact?: boolean
+  /** Makes each row open something (e.g. a detail modal) */
+  onSelect?: (item: ActivityItem) => void
+  noun?: string
 }
 
 function Amount({ item }: { item: ActivityItem }) {
@@ -39,7 +42,7 @@ function DirectionIcon({ direction }: { direction: ActivityItem['direction'] }) 
   )
 }
 
-export function ActivityList({ query, onPageChange, emptyTitle, emptyDescription, showSubtitle = true, compact = false }: ActivityListProps) {
+export function ActivityList({ query, onPageChange, emptyTitle, emptyDescription, showSubtitle = true, compact = false, onSelect, noun = 'activity entries' }: ActivityListProps) {
   if (query.isPending) return <ListSkeleton label="Loading activity" />
   if (query.isError) return <ErrorState error={query.error} onRetry={() => void query.refetch()} />
   const { items, pagination } = query.data
@@ -66,7 +69,13 @@ export function ActivityList({ query, onPageChange, emptyTitle, emptyDescription
                 <div className="flex items-center gap-3">
                   <DirectionIcon direction={item.direction} />
                   <div className="min-w-0">
-                    <p className="truncate font-medium text-ink">{item.title}</p>
+                    {onSelect ? (
+                      <button type="button" onClick={() => onSelect(item)} aria-label={`View details: ${item.title}`} className="block max-w-full truncate rounded text-left font-medium text-ink hover:text-action hover:underline">
+                        {item.title}
+                      </button>
+                    ) : (
+                      <p className="truncate font-medium text-ink">{item.title}</p>
+                    )}
                     {showSubtitle && item.subtitle && <p className="truncate text-[13px] text-muted">{item.subtitle}</p>}
                   </div>
                 </div>
@@ -91,7 +100,13 @@ export function ActivityList({ query, onPageChange, emptyTitle, emptyDescription
             <DirectionIcon direction={item.direction} />
             <div className="min-w-0 flex-1">
               <div className="flex items-start justify-between gap-3">
-                <p className="truncate text-sm font-medium text-ink">{item.title}</p>
+                {onSelect ? (
+                  <button type="button" onClick={() => onSelect(item)} aria-label={`View details: ${item.title}`} className="min-w-0 truncate rounded text-left text-sm font-medium text-ink hover:text-action">
+                    {item.title}
+                  </button>
+                ) : (
+                  <p className="truncate text-sm font-medium text-ink">{item.title}</p>
+                )}
                 <Amount item={item} />
               </div>
               {showSubtitle && item.subtitle && <p className="truncate text-[13px] text-muted">{item.subtitle}</p>}
@@ -103,7 +118,7 @@ export function ActivityList({ query, onPageChange, emptyTitle, emptyDescription
           </li>
         ))}
       </ul>
-      {!compact && <Pagination info={pagination} onPageChange={onPageChange} noun="activity entries" />}
+      {!compact && <Pagination info={pagination} onPageChange={onPageChange} noun={noun} />}
     </div>
   )
 }

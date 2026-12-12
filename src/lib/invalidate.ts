@@ -15,6 +15,7 @@ export function useRefreshAfterChange() {
       qc.invalidateQueries({ queryKey: ['beneficiaries'] }),
       qc.invalidateQueries({ queryKey: ['rules'] }),
       qc.invalidateQueries({ queryKey: ['dashboard'] }),
+      qc.invalidateQueries({ queryKey: ['transactions'] }),
       qc.invalidateQueries({ queryKey: ME_KEY }),
     ])
 }

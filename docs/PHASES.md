@@ -18,8 +18,8 @@ This is the build plan for the PaySplit **web app** (frontend only). It shows th
 | 4 | Destinations: wallets and beneficiaries | Done |
 | 5 | Split rules | Done |
 | 6 | Dashboard and setup checklist | Done |
-| 7 | Transactions, receipts and statements | Next |
-| 8 | Settings and notifications | Planned |
+| 7 | Transactions, receipts and statements | Done |
+| 8 | Settings and notifications | Next |
 | 9 | Polish, accessibility and testing | Planned |
 | 10 | Documentation, deployment and demo | Planned |
 
@@ -179,7 +179,7 @@ No state library beyond TanStack Query and React context. No UI kit beyond small
 
 **Commit:** `feat(dashboard): dashboard, setup checklist and demo salary credit`
 
-## Phase 7: Transactions, receipts and statements
+## Phase 7: Transactions, receipts and statements (Done)
 
 **Goal:** a trustworthy record of everything that moved.
 
@@ -192,7 +192,13 @@ No state library beyond TanStack Query and React context. No UI kit beyond small
 
 **API:** `transactions`, `transactions/{id}`, `transactions/export`, `split-runs`.
 
-**Planned commit:** `feat(transactions): history, details, receipts and CSV statement`
+**Notes**
+- Split run history lives on the same page behind a "Transactions / Split runs" switch (`?view=runs`).
+- The receipt route (`/transactions/:id/receipt`) sits outside the app shell so printing gives a clean page; print margins are set in `index.css`.
+- Transaction and split-run objects are read through tolerant normalizers (shapes are not in the OpenAPI file).
+- Fixed: money changes now also refresh transaction queries, so the dashboard's recent activity updates after a split.
+
+**Commit:** `feat(transactions): history, details, receipts and CSV statement`
 
 ## Phase 8: Settings and notifications
 

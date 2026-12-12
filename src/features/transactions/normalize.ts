@@ -1,4 +1,4 @@
-import { num, obj, str, type Raw } from '@/lib/loose'
+import { isRaw, num, obj, str, type Raw } from '@/lib/loose'
 import type { ActivityItem } from '@/features/destinations/types'
 
 /**
@@ -45,4 +45,49 @@ export function toTransaction(raw: Raw): Transaction {
     createdAt: str(raw, 'createdAt', 'timestamp', 'date'),
     type,
   }
+}
+
+export interface TransactionDetail extends Transaction {
+  /** Kobo, null when the API sends no fee */
+  fee: number | null
+  description: string | null
+  from: string | null
+  to: string | null
+  toBank: string | null
+  toAccount: string | null
+  ruleName: string | null
+  splitRunId: string | null
+  failureReason: string | null
+  completedAt: string | null
+}
+
+export function toTransactionDetail(raw: Raw): TransactionDetail {
+  const base = toTransaction(raw)
+  const wallet = obj(raw, 'wallet')
+  const beneficiary = obj(raw, 'beneficiary')
+  const rule = obj(raw, 'splitRule', 'rule')
+  const bank = beneficiary ? obj(beneficiary, 'bank') : null
+  return {
+    ...base,
+    fee: num(raw, 'fee', 'feeAmount'),
+    description: str(raw, 'description', 'narration', 'title'),
+    from: str(raw, 'sourceName', 'source', 'from', 'fromName') ?? (base.direction === 'in' ? str(raw, 'senderName') : 'Salary account'),
+    to:
+      str(raw, 'destinationName', 'to', 'toName', 'recipientName') ??
+      (wallet ? str(wallet, 'name') : null) ??
+      (beneficiary ? str(beneficiary, 'accountName', 'name') : null) ??
+      (base.direction === 'in' ? 'Salary account' : null),
+    toBank: str(raw, 'bankName', 'destinationBank') ?? (beneficiary ? (str(beneficiary, 'bankName') ?? (bank ? str(bank, 'name') : null)) : null),
+    toAccount: str(raw, 'maskedAccountNumber', 'destinationAccount') ?? (beneficiary ? str(beneficiary, 'maskedAccountNumber', 'accountNumber') : null),
+    ruleName: str(raw, 'ruleName') ?? (rule ? str(rule, 'name') : null),
+    splitRunId: str(raw, 'splitRunId', 'runId'),
+    failureReason: str(raw, 'failureReason', 'failureMessage', 'reason'),
+    completedAt: str(raw, 'completedAt', 'settledAt'),
+  }
+}
+
+/** The detail endpoint may wrap the transaction: `{ transaction: {...} }`. */
+export function toTransactionDetailResponse(payload: unknown): TransactionDetail {
+  const raw = isRaw(payload) ? (isRaw(payload.transaction) ? payload.transaction : isRaw(payload.data) ? payload.data : payload) : {}
+  return toTransactionDetail(raw)
 }
