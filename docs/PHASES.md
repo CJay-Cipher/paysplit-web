@@ -15,8 +15,8 @@ This is the build plan for the PaySplit **web app** (frontend only). It shows th
 | 1 | Design system and core library | Done |
 | 2 | Authentication and app shell | Done |
 | 3 | KYC (Nigeria) | Done |
-| 4 | Destinations: wallets and beneficiaries | Next |
-| 5 | Split rules | Planned |
+| 4 | Destinations: wallets and beneficiaries | Done |
+| 5 | Split rules | Next |
 | 6 | Dashboard and setup checklist | Planned |
 | 7 | Transactions, receipts and statements | Planned |
 | 8 | Settings and notifications | Planned |
@@ -113,7 +113,7 @@ No state library beyond TanStack Query and React context. No UI kit beyond small
 
 ---
 
-## Phase 4: Destinations: wallets and beneficiaries (Next)
+## Phase 4: Destinations: wallets and beneficiaries (Done)
 
 **Goal:** people can create and manage the places their salary is split into.
 
@@ -127,9 +127,14 @@ No state library beyond TanStack Query and React context. No UI kit beyond small
 
 **Done when:** create, edit and delete work against the live API; invalid input and API errors (for example `INSUFFICIENT_BALANCE`) show clear messages; layouts hold at all three widths.
 
-**Planned commit:** `feat(destinations): wallets and beneficiaries management`
+**Notes**
+- Response shapes for wallets, beneficiaries and activity rows are not documented in the OpenAPI file. They are read through one tolerant layer (`normalize.ts`), so a wrong field name is a one-word fix in one file.
+- "Create Rule" in the wallet and beneficiary forms opens `/split-rules?new=wallet|beneficiary&id=...`. Phase 5 handles that link.
+- Beneficiary bank and account number cannot be edited (the API only allows category, narration and status).
 
-## Phase 5: Split rules
+**Commit:** `feat(destinations): wallets and beneficiaries management`
+
+## Phase 5: Split rules (Next)
 
 **Goal:** people can define how a salary is divided, and never over-allocate.
 

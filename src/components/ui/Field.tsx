@@ -2,6 +2,12 @@ import { cloneElement, forwardRef, useId, useState, type InputHTMLAttributes, ty
 import { Eye, EyeOff } from 'lucide-react'
 import { cn } from '@/lib/cn'
 
+export interface ControlProps {
+  id: string
+  'aria-describedby'?: string
+  'aria-invalid'?: boolean
+}
+
 interface FieldProps {
   label: string
   error?: string
@@ -9,7 +15,11 @@ interface FieldProps {
   required?: boolean
   optionalLabel?: boolean
   className?: string
-  children: ReactElement<{ id?: string; 'aria-describedby'?: string; 'aria-invalid'?: boolean }>
+  /**
+   * The control. Either an element (it receives id / aria props automatically) or a function
+   * that gets those props, for controls wrapped in something else (e.g. react-hook-form's Controller).
+   */
+  children: ReactElement<Partial<ControlProps>> | ((props: ControlProps) => ReactElement)
 }
 
 /** Label + control + hint/error, wired up with the right ARIA attributes. */
@@ -23,7 +33,9 @@ export function Field({ label, error, hint, required, optionalLabel, className, 
         {required && <span aria-hidden className="ml-0.5 text-danger-ink">*</span>}
         {optionalLabel && <span className="ml-1 font-normal text-muted">(optional)</span>}
       </label>
-      {cloneElement(children, { id, 'aria-describedby': describedBy, 'aria-invalid': error ? true : undefined })}
+      {typeof children === 'function'
+        ? children({ id, 'aria-describedby': describedBy, 'aria-invalid': error ? true : undefined })
+        : cloneElement(children, { id, 'aria-describedby': describedBy, 'aria-invalid': error ? true : undefined })}
       {hint && !error && (
         <p id={`${id}-hint`} className="text-[13px] leading-5 text-muted">
           {hint}
