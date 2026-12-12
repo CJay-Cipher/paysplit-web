@@ -47,7 +47,9 @@ export default function DestinationsPage() {
         />
       </div>
       {tab === 'beneficiaries' && <KycNotice className="mb-5" restricted="You can save recipients now, but payments to them stay on hold until then." />}
-      {tab === 'wallets' ? <WalletsTab onCreate={() => setWalletOpen(true)} /> : <BeneficiariesTab onAdd={() => setBeneficiaryOpen(true)} />}
+      <div key={tab} className="tab-enter">
+        {tab === 'wallets' ? <WalletsTab onCreate={() => setWalletOpen(true)} /> : <BeneficiariesTab onAdd={() => setBeneficiaryOpen(true)} />}
+      </div>
       <WalletFormModal open={walletOpen} onOpenChange={setWalletOpen} />
       <BeneficiaryFormModal open={beneficiaryOpen} onOpenChange={setBeneficiaryOpen} />
     </>

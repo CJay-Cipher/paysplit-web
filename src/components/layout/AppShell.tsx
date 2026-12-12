@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { Bell, LogOut, Menu, Settings, User, X } from 'lucide-react'
+import { useState } from 'react'
+import { Bell, LogOut, Settings, User } from 'lucide-react'
 import * as Dropdown from '@radix-ui/react-dropdown-menu'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { Avatar } from '@/components/ui/Avatar'
@@ -7,29 +7,15 @@ import { Logo } from '@/components/ui/Logo'
 import { cn } from '@/lib/cn'
 import { useAuth } from '@/features/auth/auth-context'
 import { useUnreadCount } from './useUnreadCount'
+import { MobileNav } from './MobileNav'
+import { navLinks } from './nav-links'
 import { SignOutDialog } from './SignOutDialog'
-
-const links = [
-  { to: '/dashboard', label: 'Dashboard' },
-  { to: '/transactions', label: 'Transactions' },
-  { to: '/destinations', label: 'Destinations' },
-  { to: '/split-rules', label: 'Split Rules' },
-]
 
 export function AppShell() {
   const { user } = useAuth()
-  const [menuOpen, setMenuOpen] = useState(false)
   const [signOutOpen, setSignOutOpen] = useState(false)
   const unread = useUnreadCount().data ?? 0
   const { pathname } = useLocation()
-
-  // Escape closes the mobile menu
-  useEffect(() => {
-    if (!menuOpen) return
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setMenuOpen(false)
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [menuOpen])
 
   const navClass = ({ isActive }: { isActive: boolean }) =>
     cn(
@@ -50,7 +36,7 @@ export function AppShell() {
             <Logo />
           </Link>
           <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
-            {links.map((l) => (
+            {navLinks.map((l) => (
               <NavLink key={l.to} to={l.to} className={navClass}>
                 {l.label}
               </NavLink>
@@ -100,54 +86,9 @@ export function AppShell() {
                 </Dropdown.Content>
               </Dropdown.Portal>
             </Dropdown.Root>
-            <button
-              type="button"
-              className="grid size-10 place-items-center rounded-full hover:bg-gray-50 md:hidden"
-              aria-expanded={menuOpen}
-              aria-controls="mobile-nav"
-              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-              onClick={() => setMenuOpen((o) => !o)}
-            >
-              {menuOpen ? <X className="size-5" aria-hidden /> : <Menu className="size-5" aria-hidden />}
-            </button>
+            <MobileNav unread={unread} onSignOut={() => setSignOutOpen(true)} />
           </div>
         </div>
-        {/* Mobile menu: floats over the page (does not push it down) and fades and slides in and out. */}
-        <div
-          aria-hidden
-          onClick={() => setMenuOpen(false)}
-          className={cn(
-            'absolute inset-x-0 top-full h-dvh touch-none bg-primary-850/40 transition-opacity duration-200 md:hidden',
-            menuOpen ? 'opacity-100' : 'pointer-events-none opacity-0',
-          )}
-        />
-        <nav
-          id="mobile-nav"
-          aria-label="Main"
-          className={cn(
-            'absolute inset-x-0 top-full border-b border-line bg-surface px-3 pb-3 pt-2 shadow-modal transition-[opacity,transform,visibility] duration-200 ease-out md:hidden',
-            menuOpen ? 'visible translate-y-0 opacity-100' : 'invisible -translate-y-2 opacity-0',
-          )}
-        >
-          <ul className="flex flex-col gap-0.5">
-            {links.map((l) => (
-              <li key={l.to}>
-                <NavLink
-                  to={l.to}
-                  onClick={() => setMenuOpen(false)}
-                  className={({ isActive }) =>
-                    cn(
-                      'flex h-12 items-center rounded-control px-3 text-[15px] font-medium transition-colors',
-                      isActive ? 'bg-primary-50 text-ink shadow-[inset_3px_0_0_var(--color-action)]' : 'text-ink-soft active:bg-gray-50',
-                    )
-                  }
-                >
-                  {l.label}
-                </NavLink>
-              </li>
-            ))}
-          </ul>
-        </nav>
       </header>
       <main id="main" className="mx-auto w-full max-w-[1400px] px-3 pb-16 pt-5 sm:px-6 sm:pt-6 lg:px-10">
         <div key={pathname} className="page-enter">

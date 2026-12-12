@@ -95,6 +95,7 @@ export default function TransactionsPage() {
       </div>
 
       <Card className="p-3.5 sm:p-6">
+        <div key={view} className="tab-enter">
         {view === 'runs' ? (
           <SplitRunsPanel />
         ) : (
@@ -161,6 +162,7 @@ export default function TransactionsPage() {
             </div>
           </>
         )}
+        </div>
       </Card>
       <TransactionDetailModal id={openId} onClose={() => setOpenId(null)} />
     </>

@@ -273,6 +273,17 @@ No state library beyond TanStack Query and React context. No UI kit beyond small
 
 **Planned commit:** `feat: close PRD gaps (PDF statement, KYC states and notices, Run now preview, move to salary account)`
 
+## Phase 12: Motion and navigation polish (Done)
+
+**Delivers**
+- **Segmented tabs:** one white pill slides under the selected tab (positioned directly on the DOM, so switching does not re-render for it). Content that changes with a tab fades in (`.tab-enter`): Destinations, Transactions views, Cash Flow chart or table, KYC steps.
+- **NudgeCarousel:** the next or previous step slides in from the matching side; the dots animate their width.
+- **Mobile menu:** a side panel that slides in from the right over a dimmed page (`MobileNav.tsx`), built on the dialog primitive for focus trap, Escape and focus return. Shows the person, the main links with icons, notifications with unread count, profile and settings, and sign out. Closes on link tap, backdrop tap, Escape, or when the window grows to the desktop layout.
+- Tests for Segmented and MobileNav; test setup stubs `matchMedia`.
+- All motion is switched off by the global reduced-motion rule.
+
+**Planned commit:** `feat: sliding tab indicator, tab and carousel transitions, side menu drawer`
+
 ---
 
 ## Deliberate design corrections to Figma

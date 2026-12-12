@@ -132,7 +132,7 @@ export function CashFlowCard() {
         </li>
       </ul>
 
-      <div className={cn('mt-4 transition-opacity', query.isPlaceholderData && 'opacity-60')} aria-busy={query.isPlaceholderData}>
+      <div key={view} className={cn('tab-enter mt-4 transition-opacity', query.isPlaceholderData && 'opacity-60')} aria-busy={query.isPlaceholderData}>
         {query.isPending ? (
           <div role="status" aria-label="Loading cash flow">
             <Skeleton className="h-[260px] rounded-[1rem]" />

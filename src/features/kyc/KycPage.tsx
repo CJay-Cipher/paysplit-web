@@ -115,6 +115,7 @@ export default function KycPage() {
         </Card>
 
         <Card className="p-3.5 sm:p-6">
+          <div key={allDone ? 'done' : activeState === 'pending_review' ? 'pending' : active} className="tab-enter">
           {allDone ? (
             <div className="flex flex-col items-center gap-3 py-10 text-center">
               <span className="grid size-14 place-items-center rounded-full bg-success-tint text-success-ink">
@@ -163,6 +164,7 @@ export default function KycPage() {
               }}
             />
           )}
+          </div>
         </Card>
       </div>
 

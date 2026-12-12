@@ -52,18 +52,30 @@ function buildSlides({ onboarding, unread, onOpenWizard }: NudgeCarouselProps): 
 export function NudgeCarousel(props: NudgeCarouselProps) {
   const slides = buildSlides(props)
   const [requested, setRequested] = useState(0)
+  // Which way the last move went, so the new slide enters from that side.
+  const [direction, setDirection] = useState<'next' | 'prev'>('next')
   const index = Math.min(requested, slides.length - 1)
   const slide = slides[index]
   const Icon = slide.icon
-  const go = (next: number) => setRequested((next + slides.length) % slides.length)
+  const go = (next: number, dir: 'next' | 'prev') => {
+    setDirection(dir)
+    setRequested((next + slides.length) % slides.length)
+  }
 
   return (
     <section
       aria-roledescription="carousel"
       aria-label="Next steps"
-      className="flex h-full flex-col justify-between gap-5 rounded-[1.5rem] border border-primary-100 bg-gradient-to-br from-primary-50 via-white to-primary-100/70 p-5 shadow-card sm:rounded-card sm:p-6"
+      className="flex h-full flex-col justify-between gap-5 overflow-hidden rounded-[1.5rem] border border-primary-100 bg-gradient-to-br from-primary-50 via-white to-primary-100/70 p-5 shadow-card sm:rounded-card sm:p-6"
     >
-      <div role="group" aria-roledescription="slide" aria-label={`${index + 1} of ${slides.length}`} aria-live="polite" className="flex flex-col gap-3">
+      <div
+        key={slide.id}
+        role="group"
+        aria-roledescription="slide"
+        aria-label={`${index + 1} of ${slides.length}`}
+        aria-live="polite"
+        className={cn('flex flex-col gap-3', direction === 'next' ? 'animate-[nudge-next_320ms_cubic-bezier(0.2,0.7,0.2,1)_backwards]' : 'animate-[nudge-prev_320ms_cubic-bezier(0.2,0.7,0.2,1)_backwards]')}
+      >
         <span className="grid size-11 place-items-center rounded-full bg-surface text-action-ink shadow-card">
           <Icon className="size-5" aria-hidden />
         </span>
@@ -87,20 +99,20 @@ export function NudgeCarousel(props: NudgeCarouselProps) {
               <button
                 key={s.id}
                 type="button"
-                onClick={() => go(i)}
+                onClick={() => go(i, i >= index ? 'next' : 'prev')}
                 aria-label={`Show step ${i + 1}: ${s.title}`}
                 aria-current={i === index}
                 className="grid size-6 place-items-center rounded-full focus-visible:outline-2"
               >
-                <span className={cn('h-2 rounded-full transition-all', i === index ? 'w-5 bg-action' : 'w-2 bg-primary-300')} />
+                <span className={cn('h-2 rounded-full transition-[width,background-color] duration-300 ease-out', i === index ? 'w-5 bg-action' : 'w-2 bg-primary-300')} />
               </button>
             ))}
           </div>
           <div className="flex gap-1">
-            <button type="button" onClick={() => go(index - 1)} aria-label="Previous step" className="grid size-9 place-items-center rounded-full text-ink-soft hover:bg-surface">
+            <button type="button" onClick={() => go(index - 1, 'prev')} aria-label="Previous step" className="grid size-9 place-items-center rounded-full text-ink-soft hover:bg-surface">
               <ChevronLeft className="size-5" aria-hidden />
             </button>
-            <button type="button" onClick={() => go(index + 1)} aria-label="Next step" className="grid size-9 place-items-center rounded-full text-ink-soft hover:bg-surface">
+            <button type="button" onClick={() => go(index + 1, 'next')} aria-label="Next step" className="grid size-9 place-items-center rounded-full text-ink-soft hover:bg-surface">
               <ChevronRight className="size-5" aria-hidden />
             </button>
           </div>
