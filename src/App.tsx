@@ -14,6 +14,7 @@ const KycPage = lazy(() => import('@/features/kyc/KycPage'))
 const DestinationsPage = lazy(() => import('@/features/destinations/DestinationsPage'))
 const WalletDetailPage = lazy(() => import('@/features/destinations/WalletDetailPage'))
 const BeneficiaryDetailPage = lazy(() => import('@/features/destinations/BeneficiaryDetailPage'))
+const RulesPage = lazy(() => import('@/features/rules/RulesPage'))
 const NotFound = lazy(() => import('@/pages/NotFound'))
 const ComingSoon = lazy(() => import('@/pages/ComingSoon'))
 
@@ -43,7 +44,9 @@ export function App() {
             <Route path="/destinations/wallets/:id" element={<WalletDetailPage />} />
             <Route path="/destinations/beneficiaries/:id" element={<BeneficiaryDetailPage />} />
             <Route path="/transactions" element={<ComingSoon name="Transactions" />} />
-            <Route path="/split-rules" element={<ComingSoon name="Split Rules" />} />
+            <Route path="/split-rules" element={<RulesPage />} />
+            <Route path="/settings" element={<ComingSoon name="Settings" />} />
+            <Route path="/notifications" element={<ComingSoon name="Notifications" />} />
           </Route>
         </Route>
         <Route path="/" element={<Navigate to="/dashboard" replace />} />

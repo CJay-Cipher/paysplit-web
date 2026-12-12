@@ -8,6 +8,7 @@ export interface Option {
   label: string
   /** Small coloured dot (e.g. wallet accent colours) */
   swatch?: string
+  disabled?: boolean
 }
 
 interface SelectProps {
@@ -41,7 +42,8 @@ export function Select({ id, value, onValueChange, options, placeholder = 'Selec
               <RadixSelect.Item
                 key={option.value}
                 value={option.value}
-                className="flex min-h-10 cursor-pointer select-none items-center gap-2.5 rounded-lg px-3 text-[15px] outline-none data-[highlighted]:bg-primary-50 data-[state=checked]:font-medium"
+                disabled={option.disabled}
+                className="flex min-h-10 cursor-pointer select-none items-center gap-2.5 rounded-lg px-3 text-[15px] outline-none data-[highlighted]:bg-primary-50 data-[disabled]:cursor-not-allowed data-[disabled]:text-muted data-[state=checked]:font-medium"
               >
                 {option.swatch && <span aria-hidden className="size-3.5 rounded-full" style={{ background: option.swatch }} />}
                 <RadixSelect.ItemText>{option.label}</RadixSelect.ItemText>

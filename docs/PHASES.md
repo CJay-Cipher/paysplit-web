@@ -16,8 +16,8 @@ This is the build plan for the PaySplit **web app** (frontend only). It shows th
 | 2 | Authentication and app shell | Done |
 | 3 | KYC (Nigeria) | Done |
 | 4 | Destinations: wallets and beneficiaries | Done |
-| 5 | Split rules | Next |
-| 6 | Dashboard and setup checklist | Planned |
+| 5 | Split rules | Done |
+| 6 | Dashboard and setup checklist | Next |
 | 7 | Transactions, receipts and statements | Planned |
 | 8 | Settings and notifications | Planned |
 | 9 | Polish, accessibility and testing | Planned |
@@ -134,7 +134,7 @@ No state library beyond TanStack Query and React context. No UI kit beyond small
 
 **Commit:** `feat(destinations): wallets and beneficiaries management`
 
-## Phase 5: Split rules (Next)
+## Phase 5: Split rules (Done)
 
 **Goal:** people can define how a salary is divided, and never over-allocate.
 
@@ -149,9 +149,15 @@ No state library beyond TanStack Query and React context. No UI kit beyond small
 
 **Done when:** an over-allocating rule cannot be saved and the message explains how much is left.
 
-**Planned commit:** `feat(rules): split rule builder with allocation validation`
+**Notes**
+- The form waits for the salary baseline, existing rules, wallets and beneficiaries before it opens, so priority defaults and the over-allocation check are right from the first render.
+- Destinations that already have a rule are disabled in the picker (the API would answer `DESTINATION_HAS_RULE`).
+- Deep links: `/split-rules?new=wallet|beneficiary&id=...` (from "Create Rule") and `/split-rules?edit=<ruleId>` (from "Reconfigure Rule").
+- Rule item fields are read through a tolerant layer (`rules/normalize.ts`) because response shapes are not in the OpenAPI document.
 
-## Phase 6: Dashboard and setup checklist
+**Commit:** `feat(rules): split rule builder with allocation validation`
+
+## Phase 6: Dashboard and setup checklist (Next)
 
 **Goal:** the home screen, and a guided path for new users.
 

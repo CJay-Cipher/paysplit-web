@@ -1,7 +1,7 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query'
 import { z } from 'zod'
 import { request } from '@/lib/api'
-import { ME_KEY } from '@/features/auth/auth-context'
+import { useRefreshAfterChange } from '@/lib/invalidate'
 import { isRaw, str } from '@/lib/loose'
 import { listOf, toActivity, toBeneficiary, toWallet } from './normalize'
 import { FALLBACK_ACCENTS, type AccentColor, type ActivityItem, type Bank, type Beneficiary, type Category, type Wallet } from './types'
@@ -125,19 +125,6 @@ export interface WalletInput {
   targetAmount: number | null
 }
 
-/** Anything that changes money or destinations can change dashboard figures and onboarding progress. */
-function useRefreshAfterChange() {
-  const qc = useQueryClient()
-  return () =>
-    Promise.all([
-      qc.invalidateQueries({ queryKey: ['wallets'] }),
-      qc.invalidateQueries({ queryKey: ['wallet-activity'] }),
-      qc.invalidateQueries({ queryKey: ['beneficiaries'] }),
-      qc.invalidateQueries({ queryKey: ['dashboard'] }),
-      qc.invalidateQueries({ queryKey: ME_KEY }),
-    ])
-}
-
 export const useCreateWallet = () => {
   const refresh = useRefreshAfterChange()
   return useMutation({
@@ -185,6 +172,16 @@ export const useBeneficiaries = (p: BeneficiaryParams) =>
     queryFn: async (): Promise<Paged<Beneficiary>> => {
       const res = await request('/beneficiaries', { query: { page: p.page, limit: 8, status: p.status, search: p.search || undefined }, schema: page })
       return { items: listOf(res.data).map(toBeneficiary), pagination: res.pagination }
+    },
+  })
+
+/** Every beneficiary (up to 100) for pickers such as the split-rule destination select. */
+export const useBeneficiaryOptions = () =>
+  useQuery({
+    queryKey: ['beneficiaries', 'options'],
+    queryFn: async (): Promise<Beneficiary[]> => {
+      const res = await request('/beneficiaries', { query: { page: 1, limit: 100, status: 'all' }, schema: page })
+      return listOf(res.data).map(toBeneficiary)
     },
   })
 

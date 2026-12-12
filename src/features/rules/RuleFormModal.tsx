@@ -1,0 +1,368 @@
+import { useState } from 'react'
+import { Controller, useForm, useWatch } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { z } from 'zod'
+import { AlertTriangle, Info, Landmark, Wallet as WalletIcon } from 'lucide-react'
+import { Button } from '@/components/ui/Button'
+import { ErrorState, FormError, ListSkeleton } from '@/components/ui/Feedback'
+import { Field, Input } from '@/components/ui/Field'
+import { Modal } from '@/components/ui/Modal'
+import { MoneyInput } from '@/components/ui/MoneyInput'
+import { PercentInput } from '@/components/ui/PercentInput'
+import { Select } from '@/components/ui/Select'
+import { Switch } from '@/components/ui/Switch'
+import { Segmented } from '@/components/ui/Tabs'
+import { useToast } from '@/components/ui/toast-context'
+import { cn } from '@/lib/cn'
+import { formatKobo, koboToNairaInput, nairaToKobo, parsePercent } from '@/lib/money'
+import { useBeneficiaryOptions, useWallets } from '@/features/destinations/api'
+import { useAllRules, useCreateRule, useRuleSummary, useUpdateRule, type RuleInput } from './api'
+import { allocationOf, checkAllocation } from './allocation'
+import { ruleErrorMessage } from './errors'
+import type { DestinationKind, RuleMethod, RuleSummary, SplitRule } from './types'
+
+const schema = z
+  .object({
+    name: z.string().trim().min(1, 'Enter a rule name').max(80, 'Use 80 characters or fewer'),
+    priority: z
+      .string()
+      .regex(/^\d+$/, 'Enter a whole number')
+      .refine((v) => Number(v) >= 1 && Number(v) <= 100, 'Priority must be between 1 and 100'),
+    destinationType: z.enum(['wallet', 'beneficiary']),
+    destinationId: z.string().min(1, 'Choose a destination'),
+    method: z.enum(['fixed', 'percentage']),
+    value: z.string(),
+    active: z.boolean(),
+  })
+  .superRefine((v, ctx) => {
+    if (v.method === 'fixed') {
+      const kobo = nairaToKobo(v.value)
+      if (kobo === null || kobo <= 0) ctx.addIssue({ code: 'custom', path: ['value'], message: 'Enter an amount greater than ₦0' })
+    } else {
+      const pct = parsePercent(v.value)
+      if (pct === null || pct <= 0) ctx.addIssue({ code: 'custom', path: ['value'], message: 'Enter a percentage between 0.01 and 100' })
+    }
+  })
+type Values = z.infer<typeof schema>
+
+export interface RulePreset {
+  kind: DestinationKind
+  id: string
+}
+
+interface RuleFormModalProps {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  /** Pass a rule to edit it; leave out to create */
+  rule?: SplitRule
+  /** Pre-select a destination (used by "Create Rule" on wallets and beneficiaries) */
+  preset?: RulePreset
+}
+
+export function RuleFormModal({ open, onOpenChange, rule, preset }: RuleFormModalProps) {
+  return (
+    <Modal
+      open={open}
+      onOpenChange={onOpenChange}
+      size="xl"
+      align="left"
+      title={rule ? 'Edit Split Rule' : 'Create Split Rule'}
+      description="Tell Paysplit how much of each salary goes where. Rules run in priority order."
+    >
+      {open && <RuleFormLoader rule={rule} preset={preset} onClose={() => onOpenChange(false)} />}
+    </Modal>
+  )
+}
+
+/** Waits for everything the form needs (salary, existing rules, destinations) so defaults and checks are right from the first render. */
+function RuleFormLoader({ rule, preset, onClose }: { rule?: SplitRule; preset?: RulePreset; onClose: () => void }) {
+  const summary = useRuleSummary()
+  const allRules = useAllRules()
+  const wallets = useWallets()
+  const beneficiaries = useBeneficiaryOptions()
+  const queries = [summary, allRules, wallets, beneficiaries]
+  const failed = queries.find((q) => q.isError)
+
+  if (failed) return <ErrorState error={failed.error} onRetry={() => queries.forEach((q) => q.isError && void q.refetch())} />
+  if (!summary.data || !allRules.data || !wallets.data || !beneficiaries.data) return <ListSkeleton rows={4} label="Loading rule form" />
+
+  return (
+    <RuleForm
+      rule={rule}
+      preset={preset}
+      summary={summary.data}
+      rules={allRules.data}
+      wallets={wallets.data.map((w) => ({ id: w.id, name: w.name }))}
+      beneficiaries={beneficiaries.data.map((b) => ({ id: b.id, name: b.name }))}
+      onClose={onClose}
+    />
+  )
+}
+
+interface Dest {
+  id: string
+  name: string
+}
+
+function RuleForm({
+  rule,
+  preset,
+  summary,
+  rules,
+  wallets,
+  beneficiaries,
+  onClose,
+}: {
+  rule?: SplitRule
+  preset?: RulePreset
+  summary: RuleSummary
+  rules: SplitRule[]
+  wallets: Dest[]
+  beneficiaries: Dest[]
+  onClose: () => void
+}) {
+  const toast = useToast()
+  const create = useCreateRule()
+  const update = useUpdateRule(rule?.id ?? '')
+  const [formError, setFormError] = useState<string | null>(null)
+  const baseline = summary.baselineSalary
+
+  const nextPriority = Math.min(100, rules.reduce((max, r) => Math.max(max, r.priority), 0) + 1)
+  const initialType: DestinationKind = rule?.destinationType ?? preset?.kind ?? 'wallet'
+  const initialId = rule ? (rule.destinationType === 'wallet' ? rule.walletId : rule.beneficiaryId) : (preset?.id ?? '')
+
+  const {
+    register,
+    control,
+    setValue,
+    setError,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<Values>({
+    resolver: zodResolver(schema),
+    defaultValues: {
+      name: rule?.name ?? '',
+      priority: String(rule?.priority ?? nextPriority),
+      destinationType: initialType,
+      destinationId: initialId ?? '',
+      method: rule?.method ?? 'percentage',
+      value: rule ? (rule.method === 'fixed' ? koboToNairaInput(rule.value) : String(rule.value)) : '',
+      active: rule ? rule.status === 'active' : true,
+    },
+  })
+
+  const [type, method, value, active, destinationId] = useWatch({ control, name: ['destinationType', 'method', 'value', 'active', 'destinationId'] })
+
+  // Destinations that already have a (different) rule cannot take a second one.
+  const taken = new Set(rules.filter((r) => r.id !== rule?.id).flatMap((r) => [r.walletId, r.beneficiaryId].filter(Boolean) as string[]))
+  const destinations = type === 'wallet' ? wallets : beneficiaries
+  const options = destinations.map((d) => ({ value: d.id, label: taken.has(d.id) ? `${d.name} (already has a rule)` : d.name, disabled: taken.has(d.id) }))
+
+  // Live check against the salary.
+  const parsed = method === 'fixed' ? nairaToKobo(value) : parsePercent(value)
+  const allocation = parsed && parsed > 0 && baseline > 0 ? allocationOf(method, parsed, baseline) : null
+  const ownCurrent = rule && rule.status === 'active' ? allocationOf(rule.method, rule.value, baseline) : 0
+  const check = allocation === null ? null : checkAllocation({ baseline, totalAllocated: summary.totalAllocated, ownCurrent, allocation })
+  const blocked = active && check !== null && !check.ok
+
+  const onSubmit = handleSubmit(async (values) => {
+    setFormError(null)
+    const amount = values.method === 'fixed' ? nairaToKobo(values.value) : parsePercent(values.value)
+    if (amount === null) return
+    if (values.active && baseline > 0) {
+      const c = checkAllocation({ baseline, totalAllocated: summary.totalAllocated, ownCurrent, allocation: allocationOf(values.method, amount, baseline) })
+      if (!c.ok) {
+        setError('value', { message: `That is ${formatKobo(c.exceedsBy)} more than you have left to allocate.` })
+        return
+      }
+    }
+    const input: RuleInput = {
+      name: values.name.trim(),
+      priority: Number(values.priority),
+      destinationType: values.destinationType,
+      ...(values.destinationType === 'wallet' ? { walletId: values.destinationId } : { beneficiaryId: values.destinationId }),
+      method: values.method,
+      value: amount,
+      status: values.active ? 'active' : 'paused',
+    }
+    try {
+      if (rule) {
+        await update.mutateAsync(input)
+        toast.success('Rule updated.')
+      } else {
+        await create.mutateAsync(input)
+        toast.success('Split rule activated.')
+      }
+      onClose()
+    } catch (e) {
+      setFormError(ruleErrorMessage(e))
+    }
+  })
+
+  return (
+    <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+      <FormError message={formError} />
+
+      <div className="grid gap-4 sm:grid-cols-[1fr_160px]">
+        <Field label="Rule name" error={errors.name?.message} required>
+          <Input placeholder="e.g. Rent savings" maxLength={80} autoFocus={!preset} {...register('name')} />
+        </Field>
+        <Field label="Priority" error={errors.priority?.message} hint="1 runs first">
+          <Input inputMode="numeric" maxLength={3} {...register('priority')} />
+        </Field>
+      </div>
+
+      <fieldset>
+        <legend className="mb-1.5 text-sm font-medium text-ink-soft">Where should the money go?</legend>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {(
+            [
+              ['wallet', 'Move to Wallet', 'Set money aside for a goal', WalletIcon],
+              ['beneficiary', 'Send to Beneficiary', 'Pay a person or account', Landmark],
+            ] as const
+          ).map(([val, title, body, Icon]) => (
+            <label key={val} className="cursor-pointer">
+              <input type="radio" value={val} className="peer sr-only" {...register('destinationType', { onChange: () => setValue('destinationId', '') })} />
+              <span className="flex items-start gap-3 rounded-control border border-line p-3.5 transition-colors hover:bg-gray-50 peer-checked:border-action peer-checked:bg-primary-50 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary-700">
+                <Icon className="mt-0.5 size-5 shrink-0 text-action" aria-hidden />
+                <span>
+                  <span className="block text-sm font-semibold text-ink">{title}</span>
+                  <span className="block text-[13px] text-muted">{body}</span>
+                </span>
+              </span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <Field label={type === 'wallet' ? 'Wallet' : 'Beneficiary'} error={errors.destinationId?.message} required>
+        {(a11y) => (
+          <Controller
+            control={control}
+            name="destinationId"
+            render={({ field }) => (
+              <Select
+                {...a11y}
+                value={field.value}
+                onValueChange={field.onChange}
+                placeholder={options.length ? `Select ${type}` : `No ${type === 'wallet' ? 'wallets' : 'beneficiaries'} yet`}
+                options={options}
+              />
+            )}
+          />
+        )}
+      </Field>
+      {options.length === 0 && (
+        <p className="-mt-2 text-[13px] text-muted">Create a {type === 'wallet' ? 'wallet' : 'beneficiary'} on the Destinations page first.</p>
+      )}
+      {destinationId && taken.has(destinationId) && <p className="-mt-2 text-[13px] text-danger-ink">This destination already has a rule. Edit that rule instead.</p>}
+
+      <div className="flex flex-col gap-1.5">
+        <span className="text-sm font-medium text-ink-soft" id="method-label">
+          How much?
+        </span>
+        <Controller
+          control={control}
+          name="method"
+          render={({ field }) => (
+            <Segmented<RuleMethod>
+              label="Allocation method"
+              value={field.value}
+              onValueChange={(v) => {
+                field.onChange(v)
+                setValue('value', '')
+              }}
+              items={[
+                { value: 'fixed', label: 'Fix Amount (₦)' },
+                { value: 'percentage', label: 'Percentage (%)' },
+              ]}
+              className="w-full sm:w-auto [&>button]:flex-1"
+            />
+          )}
+        />
+      </div>
+
+      <Field label={method === 'fixed' ? 'Amount per salary' : 'Percentage of salary'} error={errors.value?.message} required>
+        {(a11y) => (
+          <Controller
+            control={control}
+            name="value"
+            render={({ field }) =>
+              method === 'fixed' ? (
+                <MoneyInput {...a11y} value={field.value} onValueChange={field.onChange} />
+              ) : (
+                <PercentInput {...a11y} value={field.value} onValueChange={field.onChange} />
+              )
+            }
+          />
+        )}
+      </Field>
+
+      <Preview baseline={baseline} allocation={allocation} check={check} active={active} method={method} value={parsed} />
+
+      {rule && (
+        <div className="flex items-center justify-between gap-4 rounded-control border border-line p-4">
+          <div>
+            <p className="text-sm font-medium">Rule is active</p>
+            <p className="text-[13px] text-muted">Paused rules are skipped when your salary is split.</p>
+          </div>
+          <Controller control={control} name="active" render={({ field }) => <Switch checked={field.value} onCheckedChange={field.onChange} label="Rule is active" />} />
+        </div>
+      )}
+
+      <div className="mt-2 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+        <Button variant="outline" size="lg" onClick={onClose}>
+          Cancel
+        </Button>
+        <Button type="submit" size="lg" loading={isSubmitting} disabled={blocked}>
+          {rule ? 'Save changes' : 'Activate Split Rule'}
+        </Button>
+      </div>
+    </form>
+  )
+}
+
+function Preview({
+  baseline,
+  allocation,
+  check,
+  active,
+  method,
+  value,
+}: {
+  baseline: number
+  allocation: number | null
+  check: ReturnType<typeof checkAllocation> | null
+  active: boolean
+  method: RuleMethod
+  value: number | null
+}) {
+  let tone: 'info' | 'ok' | 'bad' = 'info'
+  let text: string
+  if (baseline <= 0) {
+    text = 'Add your monthly salary in settings to see how much this rule would move and what is left.'
+  } else if (allocation === null || check === null) {
+    text = `Your monthly salary baseline is ${formatKobo(baseline)}.`
+  } else if (!active) {
+    text = 'This rule is paused, so it does not count towards your salary until you activate it.'
+  } else if (!check.ok) {
+    tone = 'bad'
+    text = `This is ${formatKobo(check.exceedsBy)} more than you have left to allocate (${formatKobo(Math.max(0, check.available))} available). Lower the value, or pause or edit another rule.`
+  } else {
+    tone = 'ok'
+    text = `${method === 'percentage' && value !== null ? `${value}% is ` : 'This rule moves '}${formatKobo(allocation)} of each ${formatKobo(baseline)} salary. ${formatKobo(check.remainingAfter)} stays unallocated afterwards.`
+  }
+  const Icon = tone === 'bad' ? AlertTriangle : Info
+  return (
+    <p
+      aria-live="polite"
+      className={cn(
+        'flex items-start gap-2.5 rounded-control px-3.5 py-3 text-sm',
+        tone === 'bad' ? 'bg-danger-tint text-danger-ink' : tone === 'ok' ? 'bg-success-tint text-success-ink' : 'bg-panel text-ink-soft',
+      )}
+    >
+      <Icon className="mt-0.5 size-4 shrink-0" aria-hidden />
+      <span>{text}</span>
+    </p>
+  )
+}

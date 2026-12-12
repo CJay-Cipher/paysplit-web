@@ -28,7 +28,7 @@ export function Segmented<T extends string>({ value, onValueChange, items, label
             key={item.value}
             value={item.value}
             className={cn(
-              'rounded-full font-medium text-muted transition-colors hover:text-ink',
+              'whitespace-nowrap rounded-full font-medium text-muted transition-colors hover:text-ink',
               'data-[state=active]:bg-surface data-[state=active]:text-ink data-[state=active]:shadow-sm',
               size === 'sm' ? 'h-8 px-3.5 text-[13px]' : 'h-10 px-4 text-sm',
             )}
