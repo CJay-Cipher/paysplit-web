@@ -25,7 +25,7 @@ export function SearchBox({ label, placeholder = 'Search', onSearch, className }
         placeholder={placeholder}
         value={value}
         onChange={(e) => setValue(e.target.value)}
-        className="h-10 w-full rounded-full border border-line bg-surface pl-10 pr-4 text-sm outline-none transition-colors placeholder:text-muted hover:border-gray-300 focus:border-primary-600 focus-visible:outline-2 focus-visible:outline-primary-700"
+        className="h-10 w-full rounded-full border border-line bg-surface pl-10 pr-4 text-sm outline-none transition-colors placeholder:text-muted hover:border-gray-300 focus:border-primary-600 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-primary-700"
       />
     </div>
   )

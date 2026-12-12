@@ -16,14 +16,14 @@ export default function ReceiptPage() {
 
   return (
     <div className="min-h-dvh bg-page px-4 py-6 sm:py-10 print:bg-white print:p-0">
-      <div className="mx-auto mb-5 flex max-w-[560px] items-center justify-between gap-3 print:hidden">
+      <nav aria-label="Receipt actions" className="mx-auto mb-5 flex max-w-[560px] items-center justify-between gap-3 print:hidden">
         <Link to="/transactions" className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-sm font-medium text-action hover:bg-primary-50">
           <ArrowLeft className="size-4" aria-hidden /> Transactions
         </Link>
         <Button onClick={() => window.print()} disabled={!query.data}>
           <Printer className="size-4" aria-hidden /> Print or save PDF
         </Button>
-      </div>
+      </nav>
 
       <main id="main" className="mx-auto max-w-[560px] rounded-[1.25rem] border border-line bg-surface p-6 shadow-card sm:p-8 print:max-w-none print:rounded-none print:border-0 print:p-0 print:shadow-none">
         <header className="flex items-center justify-between border-b border-line pb-5 print:border-gray-300">

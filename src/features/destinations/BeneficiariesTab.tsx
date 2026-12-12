@@ -39,7 +39,7 @@ export function BeneficiariesTab({ onAdd }: { onAdd: () => void }) {
 
   const actions = (b: Beneficiary) => (
     <div className="flex items-center justify-end gap-1">
-      <Link to={`/destinations/beneficiaries/${b.id}`} aria-label={`View ${b.name}`} className="grid size-9 place-items-center rounded-full text-ink-soft hover:bg-gray-50">
+      <Link to={`/destinations/beneficiaries/${b.id}`} aria-label={`View recipient, ${b.name}`} className="grid size-9 place-items-center rounded-full text-ink-soft hover:bg-gray-50">
         <Eye className="size-4" aria-hidden />
       </Link>
       <button type="button" aria-label={`Edit ${b.name}`} onClick={() => setEditing(b)} className="grid size-9 place-items-center rounded-full text-ink-soft hover:bg-gray-50">

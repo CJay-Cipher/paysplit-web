@@ -20,8 +20,8 @@ This is the build plan for the PaySplit **web app** (frontend only). It shows th
 | 6 | Dashboard and setup checklist | Done |
 | 7 | Transactions, receipts and statements | Done |
 | 8 | Settings and notifications | Done |
-| 9 | Polish, accessibility and testing | Next |
-| 10 | Documentation, deployment and demo | Planned |
+| 9 | Polish, accessibility and testing | Done |
+| 10 | Documentation, deployment and demo | Next |
 
 ## Stack (and why)
 
@@ -221,7 +221,7 @@ No state library beyond TanStack Query and React context. No UI kit beyond small
 
 **Commit:** `feat(settings): profile, preferences and notifications`
 
-## Phase 9: Polish, accessibility and testing
+## Phase 9: Polish, accessibility and testing (Done)
 
 **Goal:** make the slice feel finished and prove it works.
 
@@ -233,6 +233,15 @@ No state library beyond TanStack Query and React context. No UI kit beyond small
 - Tests for the main flows (forms, rule validation, money maths, API error mapping).
 
 **Done when:** no console errors, lint and tests pass, and there is no horizontal scroll on mobile.
+
+**What the pass found and fixed**
+- An axe scan of every page, the main modals and the public pages now reports zero violations (wcag2a, wcag2aa, wcag21, wcag22aa and best-practice rules).
+- Fixed: tab triggers pointing at panels that do not exist, accessible names that did not contain their visible text, low contrast on the wallet card link, skipped heading levels, a missing page heading on KYC, and a missing landmark on the receipt page.
+- Focus rings were invisible on inputs and selects (the `outline-none` plus `outline-2` combination never draws in Tailwind 4). They now show.
+- Closing a dialog now returns focus to the button that opened it.
+- The Recharts library (the heaviest dependency) loads only when the dashboard charts are needed, behind a skeleton.
+- Every page shows a retry state when the network fails, with no horizontal scroll.
+- New tests: change password (mismatch, same password, wrong current password keeps the session, request payload) and salary form (validation, API error, payload in kobo).
 
 **Planned commit:** `chore: responsive, accessibility and test polish`
 

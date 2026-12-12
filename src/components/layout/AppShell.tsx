@@ -59,11 +59,13 @@ export function AppShell() {
             </Link>
             <Dropdown.Root>
               <Dropdown.Trigger
-                aria-label="Account menu"
                 className="flex h-10 items-center gap-2 rounded-full border border-line bg-surface py-1 pl-1 pr-3 hover:bg-gray-50"
               >
                 <Avatar src={user?.profileImageUrl} firstName={user?.firstName} lastName={user?.lastName} className="size-8 text-xs" />
-                <span className="hidden max-w-[10ch] truncate text-sm font-medium sm:block">{user?.firstName}</span>
+                <span aria-hidden className="hidden max-w-[10ch] truncate text-sm font-medium sm:block">
+                  {user?.firstName}
+                </span>
+                <span className="sr-only">{user ? `${user.firstName}, account menu` : 'Account menu'}</span>
               </Dropdown.Trigger>
               <Dropdown.Portal>
                 <Dropdown.Content

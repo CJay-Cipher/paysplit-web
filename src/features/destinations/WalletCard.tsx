@@ -18,7 +18,7 @@ export function WalletCard({ wallet }: { wallet: Wallet }) {
           <WalletIcon className="size-5" aria-hidden />
         </span>
         <div className="min-w-0">
-          <h3 className="truncate text-base font-semibold text-ink">{wallet.name}</h3>
+          <h2 className="truncate text-base font-semibold text-ink">{wallet.name}</h2>
           <p className="truncate text-[13px] text-ink-soft">{wallet.categoryName ?? 'Uncategorised'}</p>
         </div>
       </div>
@@ -53,8 +53,8 @@ export function WalletCard({ wallet }: { wallet: Wallet }) {
         <span className="text-ink-soft">{wallet.createdAt ? `Created ${formatDate(wallet.createdAt)}` : ''}</span>
         <Link
           to={`/destinations/wallets/${wallet.id}`}
-          aria-label={`View ${wallet.name} wallet`}
-          className="inline-flex items-center gap-1 font-medium text-action hover:underline"
+          aria-label={`View wallet, ${wallet.name}`}
+          className="inline-flex items-center gap-1 font-medium text-ink underline-offset-2 hover:underline"
         >
           View wallet <ArrowRight className="size-3.5" aria-hidden />
         </Link>

@@ -1,6 +1,6 @@
 import * as Dialog from '@radix-ui/react-dialog'
 import { X } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { useRef, type ReactNode } from 'react'
 import { cn } from '@/lib/cn'
 
 const widths = { sm: 'sm:max-w-[400px]', md: 'sm:max-w-[480px]', lg: 'sm:max-w-[540px]', xl: 'sm:max-w-[678px]' }
@@ -37,6 +37,8 @@ export function Modal({
   className,
   dismissible = true,
 }: ModalProps) {
+  // These dialogs are opened by plain buttons (no Dialog.Trigger), so Radix does not know where to send focus on close.
+  const opener = useRef<HTMLElement | null>(null)
   return (
     <Dialog.Root open={open} onOpenChange={(next) => (dismissible || next) && onOpenChange(next)}>
       <Dialog.Portal>
@@ -49,6 +51,13 @@ export function Modal({
             widths[size],
             className,
           )}
+          onOpenAutoFocus={() => {
+            opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
+          }}
+          onCloseAutoFocus={(e) => {
+            e.preventDefault()
+            opener.current?.focus()
+          }}
           onEscapeKeyDown={(e) => !dismissible && e.preventDefault()}
           onPointerDownOutside={(e) => !dismissible && e.preventDefault()}
           onInteractOutside={(e) => !dismissible && e.preventDefault()}

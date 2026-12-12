@@ -26,7 +26,7 @@ const STATUS_OPTIONS = [
 ]
 
 const dateInput =
-  'h-10 rounded-control border border-line bg-surface px-3 text-sm text-ink outline-none hover:border-gray-300 focus:border-primary-600 focus-visible:outline-2 focus-visible:outline-primary-700'
+  'h-10 rounded-control border border-line bg-surface px-3 text-sm text-ink outline-none hover:border-gray-300 focus:border-primary-600 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-primary-700'
 
 export default function TransactionsPage() {
   const toast = useToast()

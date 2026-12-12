@@ -48,8 +48,14 @@ export default function KycPage() {
     await Promise.all([qc.invalidateQueries({ queryKey: KYC_KEY }), qc.invalidateQueries({ queryKey: ME_KEY })])
   }
 
-  if (status.isPending) return <ListSkeleton label="Loading verification status" />
-  if (status.isError) return <ErrorState error={status.error} onRetry={() => void status.refetch()} />
+  if (status.isPending || status.isError) {
+    return (
+      <>
+        <PageHeader title="Complete KYC" crumbs={[{ label: 'Dashboard', to: '/dashboard' }, { label: 'Onboarding' }]} />
+        {status.isPending ? <ListSkeleton label="Loading verification status" /> : <ErrorState error={status.error} onRetry={() => void status.refetch()} />}
+      </>
+    )
+  }
 
   const allDone = status.data.kycStatus === 'approved' || (done.profile && done.identity && done.liveness)
 

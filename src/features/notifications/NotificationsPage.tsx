@@ -81,14 +81,16 @@ export default function NotificationsPage() {
                     <button
                       type="button"
                       onClick={() => open(n)}
-                      aria-label={`${n.read ? '' : 'Unread: '}${n.title}${n.read ? '' : '. Mark as read'}`}
                       className={cn('flex w-full items-start gap-3.5 rounded-control px-3 py-4 text-left transition-colors sm:px-4', n.read ? 'cursor-default' : 'hover:bg-primary-50/60')}
                     >
                       <span className={cn('grid size-10 shrink-0 place-items-center rounded-full', n.read ? 'bg-gray-50 text-muted' : 'bg-primary-50 text-action')}>
                         <Icon className="size-[18px]" aria-hidden />
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className={cn('block text-sm text-ink', n.read ? 'font-medium' : 'font-semibold')}>{n.title}</span>
+                        <span className={cn('block text-sm text-ink', n.read ? 'font-medium' : 'font-semibold')}>
+                          {!n.read && <span className="sr-only">Unread: </span>}
+                          {n.title}
+                        </span>
                         {n.message && <span className="mt-0.5 block text-sm leading-5 text-ink-soft">{n.message}</span>}
                         <span className="mt-1 block text-[13px] text-muted">{formatDateTime(n.createdAt)}</span>
                       </span>

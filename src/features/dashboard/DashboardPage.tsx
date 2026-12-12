@@ -1,6 +1,8 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { Download, Plus } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
+import { Card } from '@/components/ui/Card'
+import { Skeleton } from '@/components/ui/Feedback'
 import { useToast } from '@/components/ui/toast-context'
 import { SignOutDialog } from '@/components/layout/SignOutDialog'
 import { errorMessage } from '@/lib/api'
@@ -11,10 +13,8 @@ import { exportStatement } from '@/features/transactions/api'
 import { AccountDetailsModal } from './AccountDetailsModal'
 import { useDashboardSummary, useSalaryAccount } from './api'
 import { BalanceHero } from './BalanceHero'
-import { CashFlowCard } from './CashFlowCard'
 import { NudgeCarousel } from './NudgeCarousel'
 import { OnboardingBanner } from './OnboardingBanner'
-import { PartitionCard } from './PartitionCard'
 import { RecentActivityCard } from './RecentActivityCard'
 import { RunSplitDialog } from './RunSplitDialog'
 import { SetupProgressModal } from './SetupProgressModal'
@@ -22,6 +22,21 @@ import { SetupWizard } from './SetupWizard'
 import { SimulateCreditModal } from './SimulateCreditModal'
 import { StatCards } from './StatCards'
 import { WalletsPanel } from './WalletsPanel'
+
+// The charts pull in the whole Recharts library, so they load after the rest of the dashboard is on screen.
+const CashFlowCard = lazy(() => import('./CashFlowCard').then((m) => ({ default: m.CashFlowCard })))
+const PartitionCard = lazy(() => import('./PartitionCard').then((m) => ({ default: m.PartitionCard })))
+
+function ChartFallback({ label }: { label: string }) {
+  return (
+    <Card className="p-4 sm:p-6">
+      <div role="status" aria-label={label}>
+        <Skeleton className="h-6 w-40" />
+        <Skeleton className="mt-6 h-[260px] rounded-[1rem]" />
+      </div>
+    </Card>
+  )
+}
 
 export default function DashboardPage() {
   const { user, onboarding } = useAuth()
@@ -87,8 +102,12 @@ export default function DashboardPage() {
       <StatCards query={summary} />
 
       <div className="grid gap-4 sm:gap-5 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
-        <CashFlowCard />
-        <PartitionCard query={summary} onAddSalary={() => setWizardOpen(true)} />
+        <Suspense fallback={<ChartFallback label="Loading cash flow" />}>
+          <CashFlowCard />
+        </Suspense>
+        <Suspense fallback={<ChartFallback label="Loading salary partition" />}>
+          <PartitionCard query={summary} onAddSalary={() => setWizardOpen(true)} />
+        </Suspense>
       </div>
 
       <div className="grid gap-4 sm:gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">

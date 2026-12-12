@@ -27,6 +27,8 @@ export function Segmented<T extends string>({ value, onValueChange, items, label
           <RadixTabs.Trigger
             key={item.value}
             value={item.value}
+            // These tabs are filters, there is no panel to point to (a dangling aria-controls is invalid ARIA)
+            aria-controls={undefined}
             className={cn(
               'whitespace-nowrap rounded-full font-medium text-muted transition-colors hover:text-ink',
               'data-[state=active]:bg-surface data-[state=active]:text-ink data-[state=active]:shadow-sm',

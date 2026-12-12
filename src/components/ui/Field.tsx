@@ -52,7 +52,7 @@ export function Field({ label, error, hint, required, optionalLabel, className, 
 
 export const controlClass =
   'h-12 w-full rounded-control border border-line bg-surface px-4 text-[15px] text-ink outline-none transition-colors ' +
-  'hover:border-gray-300 focus:border-primary-600 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-primary-700 ' +
+  'hover:border-gray-300 focus:border-primary-600 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-primary-700 ' +
   'aria-[invalid=true]:border-danger-ink disabled:bg-gray-50 disabled:text-muted'
 
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(function Input(

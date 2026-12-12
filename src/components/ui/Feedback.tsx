@@ -43,7 +43,7 @@ export function EmptyState({ icon: Icon = Inbox, title, description, action, cla
       <span className="grid size-12 place-items-center rounded-full bg-primary-50 text-action">
         <Icon className="size-6" aria-hidden />
       </span>
-      <h3 className="text-base font-semibold text-ink">{title}</h3>
+      <h2 className="text-base font-semibold text-ink">{title}</h2>
       {description && <p className="max-w-[42ch] text-sm text-muted">{description}</p>}
       {action}
     </div>
@@ -66,7 +66,7 @@ export function ErrorState({ error, title, onRetry, className }: ErrorProps) {
       <span className="grid size-12 place-items-center rounded-full bg-danger-tint text-danger-ink">
         <AlertTriangle className="size-6" aria-hidden />
       </span>
-      <h3 className="text-base font-semibold text-ink">{title ?? (offline ? "You're offline" : "We couldn't load this")}</h3>
+      <h2 className="text-base font-semibold text-ink">{title ?? (offline ? "You're offline" : "We couldn't load this")}</h2>
       <p className="max-w-[42ch] text-sm text-muted">{message}</p>
       {onRetry && (
         <Button variant="outline" size="sm" onClick={onRetry}>
