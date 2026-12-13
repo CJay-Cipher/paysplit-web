@@ -35,8 +35,9 @@ export default function DestinationsPage() {
           )
         }
       />
-      <div className="mb-5">
+      <div className="mb-4 sm:mb-5">
         <Segmented
+          fill
           label="Destination type"
           value={tab}
           onValueChange={(v) => setParams(v === 'wallets' ? {} : { tab: v }, { replace: true })}

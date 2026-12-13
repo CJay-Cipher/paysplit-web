@@ -2,7 +2,7 @@ import { ArrowRight, Plus, Wallet as WalletIcon } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
-import { EmptyState, ErrorState, ListSkeleton } from '@/components/ui/Feedback'
+import { EmptyState, ErrorState, Skeleton } from '@/components/ui/Feedback'
 import { formatKobo } from '@/lib/money'
 import { DEFAULT_ACCENT } from '@/features/destinations/WalletCard'
 import { useWallets } from '@/features/destinations/api'
@@ -19,7 +19,11 @@ export function WalletsPanel({ onCreate }: { onCreate: () => void }) {
       </div>
       <div className="mt-3 flex-1">
         {query.isPending ? (
-          <ListSkeleton rows={3} label="Loading wallets" />
+          <div role="status" aria-label="Loading wallets" className="flex flex-col gap-2">
+            {[0, 1, 2].map((i) => (
+              <Skeleton key={i} className="h-14 rounded-2xl sm:h-[60px]" />
+            ))}
+          </div>
         ) : query.isError ? (
           <ErrorState error={query.error} title="We couldn't load your wallets" onRetry={() => void query.refetch()} className="py-8" />
         ) : query.data.length === 0 ? (

@@ -14,8 +14,12 @@ export function BaselineCard({ query }: { query: UseQueryResult<RuleSummary> }) 
   if (query.isPending) {
     return (
       <Card className="p-3.5 sm:p-6" role="status" aria-label="Loading salary baseline">
-        <Skeleton className="mb-4 h-6 w-48" />
-        <Skeleton className="h-3 w-full" />
+        <div className="grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-3 sm:gap-6">
+          <Skeleton className="col-span-2 h-12 w-44 sm:col-span-1" />
+          <Skeleton className="h-12 w-32" />
+          <Skeleton className="h-12 w-32" />
+        </div>
+        <Skeleton className="mt-5 h-3.5 w-full rounded-full" />
       </Card>
     )
   }
@@ -58,8 +62,8 @@ export function BaselineCard({ query }: { query: UseQueryResult<RuleSummary> }) 
 
   return (
     <Card className="p-3.5 sm:p-6">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-6">
-        <Figure label="Monthly Salary Baseline" value={formatKobo(s.baselineSalary)} />
+      <div className="grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-3 sm:gap-6">
+        <Figure className="col-span-2 sm:col-span-1" label="Monthly Salary Baseline" value={formatKobo(s.baselineSalary)} />
         <Figure label="Total Allocated" value={formatKobo(s.totalAllocated)} hint={`${Math.round(s.allocatedPercent)}% of Salary`} />
         <Figure
           label="Spend Account Remainder"
@@ -92,11 +96,11 @@ export function BaselineCard({ query }: { query: UseQueryResult<RuleSummary> }) 
   )
 }
 
-function Figure({ label, value, hint, danger }: { label: string; value: string; hint?: string; danger?: boolean }) {
+function Figure({ label, value, hint, danger, className }: { label: string; value: string; hint?: string; danger?: boolean; className?: string }) {
   return (
-    <div>
+    <div className={className}>
       <p className="text-[13px] text-muted">{label}</p>
-      <p className={cn('mt-1 text-2xl font-semibold tracking-tight sm:text-[28px]', danger && 'text-danger-ink')}>{value}</p>
+      <p className={cn('mt-1 text-xl font-semibold tracking-tight sm:text-[28px]', danger && 'text-danger-ink')}>{value}</p>
       {hint && <p className="mt-0.5 text-[13px] text-muted">{hint}</p>}
     </div>
   )

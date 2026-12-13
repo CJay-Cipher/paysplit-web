@@ -23,7 +23,7 @@ function Section({ id, title, description, children, className }: { id: string; 
   return (
     <section id={id} aria-labelledby={`${id}-title`} className={cn('scroll-mt-24', className)}>
       <Card className="p-4 sm:p-6">
-        <h2 id={`${id}-title`} className="text-lg font-semibold text-ink">
+        <h2 id={`${id}-title`} className="text-[15px] font-semibold text-ink sm:text-lg">
           {title}
         </h2>
         {description && <p className="mt-1 text-sm text-muted">{description}</p>}
@@ -37,7 +37,7 @@ function SalaryAccountSection() {
   const toast = useToast()
   const query = useSalaryAccount()
   const [copied, setCopied] = useState(false)
-  if (query.isPending) return <Skeleton className="h-28 w-full rounded-[1rem]" />
+  if (query.isPending) return <Skeleton className="h-56 w-full rounded-[1rem] sm:h-28" />
   if (query.isError) return <ErrorState error={query.error} onRetry={() => void query.refetch()} className="py-6" />
   const a = query.data
   if (a.status !== 'active' || !a.accountNumber) {
@@ -91,14 +91,14 @@ function SalaryAccountSection() {
 
 function IncomeSection() {
   const income = useIncome()
-  if (income.isPending) return <Skeleton className="h-40 w-full rounded-[1rem]" />
+  if (income.isPending) return <Skeleton className="h-72 w-full rounded-[1rem] sm:h-56" />
   if (income.isError) return <ErrorState error={income.error} title="We couldn't load your salary details" onRetry={() => void income.refetch()} className="py-6" />
   return <IncomeForm key={income.data ? 'saved' : 'empty'} income={income.data} submitLabel={income.data ? 'Update salary details' : 'Save salary details'} />
 }
 
 function WalletsSection() {
   const wallets = useWallets()
-  if (wallets.isPending) return <Skeleton className="h-24 w-full rounded-[1rem]" />
+  if (wallets.isPending) return <Skeleton className="h-40 w-full rounded-[1rem]" />
   if (wallets.isError) return <ErrorState error={wallets.error} onRetry={() => void wallets.refetch()} className="py-6" />
   if (wallets.data.length === 0) {
     return <EmptyState title="No wallets yet" description="Create a wallet to start saving on payday." className="py-8" action={<Link to="/destinations" className="text-sm font-medium text-action-ink hover:underline">Go to Destinations</Link>} />
@@ -142,10 +142,21 @@ export default function SettingsPage() {
       <PageHeader title="Profile & Settings" crumbs={[{ label: 'Dashboard', to: '/dashboard' }, { label: 'Settings' }]} />
       {profile.isPending ? (
         <div role="status" aria-label="Loading settings" className="grid gap-5 lg:grid-cols-[340px_minmax(0,1fr)]">
-          <Skeleton className="h-80 rounded-card" />
-          <div className="flex flex-col gap-5">
-            <Skeleton className="h-64 rounded-card" />
-            <Skeleton className="h-48 rounded-card" />
+          <Card className="flex flex-col items-center gap-3 self-start p-4 sm:p-6 lg:w-full">
+            <Skeleton className="size-20 rounded-full sm:size-24" />
+            <Skeleton className="h-5 w-36" />
+            <Skeleton className="h-3.5 w-48" />
+            <Skeleton className="h-9 w-full" />
+          </Card>
+          <div className="flex flex-col gap-4 sm:gap-5">
+            {[0, 1].map((i) => (
+              <Card key={i} className="flex flex-col gap-4 p-4 sm:p-6">
+                <Skeleton className="h-5 w-40" />
+                <Skeleton className="h-11 w-full rounded-control sm:h-12" />
+                <Skeleton className="h-11 w-full rounded-control sm:h-12" />
+                <Skeleton className="h-11 w-full rounded-control sm:h-12" />
+              </Card>
+            ))}
           </div>
         </div>
       ) : profile.isError ? (

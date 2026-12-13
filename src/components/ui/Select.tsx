@@ -2,7 +2,7 @@ import * as Popover from '@radix-ui/react-popover'
 import { Check, ChevronDown } from 'lucide-react'
 import { useId, useRef, useState, type KeyboardEvent } from 'react'
 import { cn } from '@/lib/cn'
-import { controlClass } from './Field'
+import { compactClass, controlClass } from './Field'
 
 export interface Option {
   value: string
@@ -25,10 +25,6 @@ interface SelectProps {
   'aria-invalid'?: boolean
   'aria-label'?: string
 }
-
-const compactClass =
-  'h-10 w-full rounded-full border border-line bg-surface pl-3.5 pr-3 text-[13px] font-medium text-ink transition-[border-color,box-shadow] duration-150 hover:border-gray-300 ' +
-  'focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-primary-700 disabled:bg-gray-50 disabled:text-muted'
 
 const enabledOptions = '[role="option"]:not([aria-disabled="true"])'
 

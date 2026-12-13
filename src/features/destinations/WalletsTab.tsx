@@ -23,7 +23,18 @@ export function WalletsTab({ onCreate }: { onCreate: () => void }) {
       {wallets.isPending ? (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" role="status" aria-label="Loading wallets">
           {[0, 1, 2].map((i) => (
-            <Skeleton key={i} className="h-[220px] rounded-[1.5rem]" />
+            <div key={i} className="flex flex-col gap-4 rounded-[1.5rem] border border-line bg-surface p-3.5 shadow-card sm:p-5">
+              <div className="flex items-center gap-3">
+                <Skeleton className="size-9 shrink-0 rounded-full sm:size-11" />
+                <div className="flex flex-1 flex-col gap-2">
+                  <Skeleton className="h-3.5 w-2/5" />
+                  <Skeleton className="h-3 w-1/4" />
+                </div>
+              </div>
+              <Skeleton className="h-10 w-32 sm:h-11" />
+              <Skeleton className="h-2 w-full rounded-full" />
+              <Skeleton className="h-3 w-1/2" />
+            </div>
           ))}
         </div>
       ) : wallets.isError ? (
@@ -55,11 +66,12 @@ export function WalletsTab({ onCreate }: { onCreate: () => void }) {
 
       <Card className="p-3 sm:p-5">
         <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-          <h2 className="text-lg font-semibold">All Wallet Activity</h2>
+          <h2 className="text-[15px] font-semibold sm:text-lg">All Wallet Activity</h2>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <Segmented
               label="Filter activity"
               size="sm"
+              fill
               value={direction}
               onValueChange={(v) => {
                 setDirection(v)

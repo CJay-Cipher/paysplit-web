@@ -54,7 +54,7 @@ export default function StatementPage() {
 
         {query.isPending ? (
           <div role="status" aria-label="Loading statement" className="mt-6 flex flex-col gap-3">
-            <Skeleton className="h-20 w-full rounded-[1rem]" />
+            <Skeleton className="h-28 w-full rounded-[1rem] sm:h-20" />
             <Skeleton className="h-64 w-full rounded-[1rem]" />
           </div>
         ) : query.isError ? (
@@ -95,7 +95,7 @@ export default function StatementPage() {
                   <th scope="col" className="py-2 pr-3 font-medium">Date</th>
                   <th scope="col" className="py-2 pr-3 font-medium">Description</th>
                   <th scope="col" className="hidden py-2 pr-3 font-medium sm:table-cell print:table-cell">Reference</th>
-                  <th scope="col" className="py-2 pr-3 font-medium">Status</th>
+                  <th scope="col" className="hidden py-2 pr-3 font-medium sm:table-cell print:table-cell">Status</th>
                   <th scope="col" className="py-2 text-right font-medium">Amount</th>
                 </tr>
               </thead>
@@ -106,9 +106,13 @@ export default function StatementPage() {
                     <td className="py-2 pr-3 text-ink">
                       {t.title}
                       {t.subtitle && t.subtitle !== t.title && <span className="block text-muted print:text-gray-700">{t.subtitle}</span>}
+                      {/* On a phone the status sits here, so the table has room to breathe. */}
+                      <span className="mt-1 block sm:hidden print:hidden">
+                        <StatusBadge status={t.status} />
+                      </span>
                     </td>
                     <td className="hidden break-all py-2 pr-3 text-muted sm:table-cell print:table-cell print:text-gray-800">{t.reference ?? '-'}</td>
-                    <td className="py-2 pr-3">
+                    <td className="hidden py-2 pr-3 sm:table-cell print:table-cell">
                       <StatusBadge status={t.status} />
                     </td>
                     <td className="whitespace-nowrap py-2 text-right font-medium tabular-nums text-ink">

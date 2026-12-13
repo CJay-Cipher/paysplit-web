@@ -13,17 +13,43 @@ export function Spinner({ label = 'Loading' }: { label?: string }) {
   )
 }
 
+/**
+ * Content that stays on screen while fresh data loads (a new filter, search or page): it dims, with a spinner over it.
+ * The spinner waits a moment, so a quick reply does not flash it.
+ */
+export function Refreshing({ busy, className, children }: { busy: boolean; className?: string; children: ReactNode }) {
+  return (
+    <div className={cn('relative', className)} aria-busy={busy}>
+      <div className={cn('transition-opacity', busy && 'opacity-50')}>{children}</div>
+      {busy && (
+        <span className="pointer-events-none absolute inset-x-0 top-10 z-10 flex animate-[fade_150ms_ease-out_200ms_backwards] justify-center">
+          <span className="grid size-10 place-items-center rounded-full border border-line bg-surface shadow-card">
+            <Spinner label="Updating" />
+          </span>
+        </span>
+      )}
+    </div>
+  )
+}
+
 export function Skeleton({ className }: { className?: string }) {
   return <div aria-hidden className={cn('relative overflow-hidden rounded-lg bg-gray-100 before:absolute before:inset-0 before:-translate-x-full before:animate-[shimmer_1.5s_ease-in-out_infinite] before:bg-gradient-to-r before:from-transparent before:via-white/60 before:to-transparent', className)} />
 }
 
-/** Full-area loading state with skeleton rows */
+/** Loading state for a list: rows shaped like the ones that replace them. */
 export function ListSkeleton({ rows = 5, label = 'Loading' }: { rows?: number; label?: string }) {
   return (
-    <div role="status" aria-busy="true" className="flex flex-col gap-3 p-4">
+    <div role="status" aria-busy="true" className="flex flex-col divide-y divide-line/70">
       <span className="sr-only">{label}</span>
       {Array.from({ length: rows }, (_, i) => (
-        <Skeleton key={i} className="h-12 w-full" />
+        <div key={i} className="flex items-center gap-3 px-1 py-3">
+          <Skeleton className="size-9 shrink-0 rounded-full" />
+          <div className="flex min-w-0 flex-1 flex-col gap-2">
+            <Skeleton className="h-3.5 w-2/5" />
+            <Skeleton className="h-3 w-1/4" />
+          </div>
+          <Skeleton className="h-4 w-16 shrink-0" />
+        </div>
       ))}
     </div>
   )

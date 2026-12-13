@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
-import { Check, ChevronDown } from 'lucide-react'
+import { Check, ChevronDown, Loader2 } from 'lucide-react'
 import { cn } from '@/lib/cn'
 import { controlClass } from './Field'
 import type { Option } from './Select'
@@ -112,7 +112,11 @@ export function SearchSelect({ id, value, onValueChange, options, placeholder = 
         }}
         className="absolute inset-y-0 right-0 grid w-11 place-items-center text-muted disabled:cursor-not-allowed"
       >
-        <ChevronDown aria-hidden className={cn('size-5 transition-transform duration-150', open && 'rotate-180')} />
+        {loading ? (
+          <Loader2 aria-hidden className="size-5 animate-spin" />
+        ) : (
+          <ChevronDown aria-hidden className={cn('size-5 transition-transform duration-150', open && 'rotate-180')} />
+        )}
       </button>
       {open && (
         <div

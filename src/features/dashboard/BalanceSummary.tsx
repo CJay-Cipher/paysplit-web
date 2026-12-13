@@ -53,7 +53,7 @@ export function BalanceSummary({ query, onAccountDetails, onRunSplit, onSimulate
 
       {query.isPending ? (
         <div role="status" aria-label="Loading balance" className="mt-2 space-y-2">
-          <Skeleton className="h-10 w-52" />
+          <Skeleton className="h-9 w-44 sm:h-11 sm:w-52" />
           <Skeleton className="h-4 w-40" />
         </div>
       ) : query.isError ? (

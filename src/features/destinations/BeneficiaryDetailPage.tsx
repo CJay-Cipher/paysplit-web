@@ -33,10 +33,10 @@ export default function BeneficiaryDetailPage() {
   if (beneficiary.isPending) {
     return (
       <div role="status" aria-label="Loading recipient" className="flex flex-col gap-4">
-        <Skeleton className="h-10 w-64" />
+        <Skeleton className="h-8 w-40 sm:h-10 sm:w-64" />
         <div className="grid grid-cols-2 gap-3">
-          <Skeleton className="h-28 rounded-[1.25rem]" />
-          <Skeleton className="h-28 rounded-[1.25rem]" />
+          <Skeleton className="h-20 rounded-[1.25rem] sm:h-28" />
+          <Skeleton className="h-20 rounded-[1.25rem] sm:h-28" />
         </div>
         <Skeleton className="h-72 rounded-[1.5rem]" />
       </div>
@@ -92,7 +92,7 @@ export default function BeneficiaryDetailPage() {
         <LinkedRuleCard rule={b.rule} kind="beneficiary" destinationId={b.id} />
 
         <Card className="p-3.5 sm:p-5">
-          <h2 className="mb-3 text-base font-semibold">Account details</h2>
+          <h2 className="mb-3 text-[15px] font-semibold sm:text-base">Account details</h2>
           <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
             {details.map(([label, value]) => (
               <div key={label}>
@@ -105,7 +105,7 @@ export default function BeneficiaryDetailPage() {
 
         <Card className="p-3 sm:p-5">
           <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <h2 className="text-lg font-semibold">Transfer History</h2>
+            <h2 className="text-[15px] font-semibold sm:text-lg">Transfer History</h2>
             <SearchBox
               label="Search transfers"
               placeholder="Search transfers"

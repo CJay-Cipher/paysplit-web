@@ -3,7 +3,7 @@ import { ArrowLeftRight, Bell, CheckCheck, Landmark, Scissors, ShieldCheck, type
 import { PageHeader } from '@/components/layout/PageHeader'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
-import { EmptyState, ErrorState, ListSkeleton } from '@/components/ui/Feedback'
+import { EmptyState, ErrorState, ListSkeleton, Refreshing } from '@/components/ui/Feedback'
 import { Pagination } from '@/components/ui/Pagination'
 import { Segmented } from '@/components/ui/Tabs'
 import { useToast } from '@/components/ui/toast-context'
@@ -46,8 +46,9 @@ export default function NotificationsPage() {
           </Button>
         }
       />
-      <div className="mb-5">
+      <div className="mb-4 sm:mb-5">
         <Segmented
+          fill
           label="Filter notifications"
           value={filter}
           onValueChange={(v) => {
@@ -72,7 +73,7 @@ export default function NotificationsPage() {
             description={filter === 'unread' ? 'There is nothing new to read.' : 'Salary credits, completed splits and account updates will show up here.'}
           />
         ) : (
-          <div className={cn('transition-opacity', query.isPlaceholderData && 'opacity-60')} aria-busy={query.isPlaceholderData}>
+          <Refreshing busy={query.isPlaceholderData}>
             <ul className="divide-y divide-line">
               {query.data.items.map((n) => {
                 const Icon = ICONS[n.kind]
@@ -101,7 +102,7 @@ export default function NotificationsPage() {
               })}
             </ul>
             <Pagination info={query.data.pagination} onPageChange={setPage} noun="notifications" />
-          </div>
+          </Refreshing>
         )}
       </Card>
     </>

@@ -22,8 +22,15 @@ export function PartitionCard({ query, onAddSalary }: { query: UseQueryResult<Da
       </div>
       <div className="mt-4 flex flex-1 flex-col justify-center">
         {query.isPending ? (
-          <div role="status" aria-label="Loading salary partition" className="mx-auto">
-            <Skeleton className="size-[170px] rounded-full sm:size-[200px]" />
+          <div role="status" aria-label="Loading salary partition" className="flex flex-col items-center gap-4 sm:gap-5">
+            <div className="relative size-[180px] sm:size-[220px]">
+              <Skeleton className="size-full rounded-full" />
+              <span className="absolute inset-[9%] rounded-full bg-surface" />
+            </div>
+            <div className="grid w-full grid-cols-2 gap-3">
+              <Skeleton className="h-10" />
+              <Skeleton className="h-10" />
+            </div>
           </div>
         ) : query.isError ? (
           <ErrorState error={query.error} title="We couldn't load your partition" onRetry={() => void query.refetch()} className="py-8" />

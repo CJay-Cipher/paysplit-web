@@ -3,7 +3,7 @@ import { ArrowDownRight, ArrowUpRight, BarChart3 } from 'lucide-react'
 import { Bar, BarChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis, type BarShapeProps, type TooltipContentProps } from 'recharts'
 import { addDays, addMonths, format, parse, startOfMonth } from 'date-fns'
 import { Card } from '@/components/ui/Card'
-import { EmptyState, ErrorState, Skeleton } from '@/components/ui/Feedback'
+import { EmptyState, ErrorState, Skeleton, Refreshing } from '@/components/ui/Feedback'
 import { Segmented } from '@/components/ui/Tabs'
 import { Select } from '@/components/ui/Select'
 import { cn } from '@/lib/cn'
@@ -114,8 +114,9 @@ export function CashFlowCard() {
       <div className="mt-3 flex flex-wrap items-end gap-x-3 gap-y-3">
         <div className="w-full sm:w-auto sm:flex-1 sm:basis-36">
           <p className="text-xs text-muted">Total split</p>
-          <p className="mt-0.5 flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-            <span className="text-2xl font-semibold tracking-tight text-ink sm:text-[28px]">{formatKobo(total)}</span>
+          {query.isPending && <Skeleton className="mt-1.5 h-7 w-36 sm:h-8" />}
+          <p className={cn('mt-0.5 flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5', query.isPending && 'hidden')}>
+            <span className="text-2xl font-semibold tracking-tight text-ink sm:text-[28px]">{data ? formatKobo(total) : '—'}</span>
             {change !== null && (
               <span className={cn('inline-flex items-center gap-1 text-[13px] font-medium', change >= 0 ? 'text-success-ink' : 'text-danger-ink')}>
                 {change >= 0 ? <ArrowUpRight className="size-4" aria-hidden /> : <ArrowDownRight className="size-4" aria-hidden />}
@@ -124,6 +125,7 @@ export function CashFlowCard() {
               </span>
             )}
           </p>
+          {query.isPending && <Skeleton className="mt-2 h-3 w-40" />}
           {data && <p className="mt-0.5 text-xs text-muted">Salary received <span className="font-medium text-ink-soft">{formatKobo(received)}</span></p>}
         </div>
         <div className="w-full shrink-0 sm:w-[9.5rem]">
@@ -153,7 +155,7 @@ export function CashFlowCard() {
         </li>
       </ul>
 
-      <div key={view} className={cn('tab-enter mt-4 transition-opacity', query.isPlaceholderData && 'opacity-60')} aria-busy={query.isPlaceholderData}>
+      <Refreshing key={view} busy={query.isPlaceholderData} className="tab-enter mt-4">
         {query.isPending ? (
           <div role="status" aria-label="Loading cash flow">
             <Skeleton className="h-[220px] rounded-[1rem] sm:h-[260px]" />
@@ -215,7 +217,7 @@ export function CashFlowCard() {
             </ResponsiveContainer>
           </div>
         )}
-      </div>
+      </Refreshing>
     </Card>
   )
 }

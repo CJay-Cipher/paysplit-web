@@ -50,9 +50,9 @@ export function ProfileCard({ profile }: { profile: Profile }) {
   return (
     <Card className="p-4 sm:p-6">
       <div className="flex flex-col items-center gap-4 text-center">
-        <Avatar src={profile.profileImageUrl} firstName={profile.firstName} lastName={profile.lastName} className="size-24 text-3xl" />
+        <Avatar src={profile.profileImageUrl} firstName={profile.firstName} lastName={profile.lastName} className="size-20 text-2xl sm:size-24 sm:text-3xl" />
         <div>
-          <h2 className="text-xl font-semibold text-ink">
+          <h2 className="text-lg font-semibold text-ink sm:text-xl">
             {profile.firstName} {profile.lastName}
           </h2>
           <p className="mt-0.5 break-all text-sm text-muted">{profile.email}</p>

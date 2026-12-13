@@ -6,7 +6,7 @@ import { cn } from '@/lib/cn'
 import { lagosToday, toApiDate } from '@/lib/format'
 import { parseDay } from '@/lib/day'
 import { Calendar } from './Calendar'
-import { controlClass } from './Field'
+import { compactClass, controlClass } from './Field'
 
 interface DatePickerProps {
   /** 'yyyy-MM-dd', or '' for no date */
@@ -48,9 +48,8 @@ export function DatePicker({ value, onChange, label, placeholder = 'Select date'
         aria-label={`${label}, ${text}`}
         {...aria}
         className={cn(
-          controlClass,
-          'flex items-center gap-2.5 text-left',
-          size === 'sm' && 'h-10 px-3 text-base sm:text-sm',
+          size === 'sm' ? compactClass : controlClass,
+          'flex items-center gap-2 text-left',
           !day && 'text-muted',
           className,
         )}

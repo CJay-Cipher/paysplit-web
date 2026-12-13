@@ -10,22 +10,22 @@ export function WalletCard({ wallet }: { wallet: Wallet }) {
   const hex = wallet.accentHex ?? DEFAULT_ACCENT
   return (
     <article
-      className="flex flex-col gap-4 rounded-[1.5rem] border p-3.5 shadow-card transition-[box-shadow,transform] duration-150 hover:-translate-y-0.5 hover:shadow-lift sm:p-5"
+      className="flex flex-col gap-3 rounded-[1.5rem] border p-3.5 shadow-card transition-[box-shadow,transform] duration-150 hover:-translate-y-0.5 hover:shadow-lift sm:gap-4 sm:p-5"
       style={{ backgroundColor: `${hex}14`, borderColor: `${hex}40` }}
     >
       <div className="flex items-center gap-3">
-        <span className="grid size-11 shrink-0 place-items-center rounded-full" style={{ backgroundColor: `${hex}26`, color: hex }}>
+        <span className="grid size-9 shrink-0 place-items-center rounded-full sm:size-11" style={{ backgroundColor: `${hex}26`, color: hex }}>
           <WalletIcon className="size-5" aria-hidden />
         </span>
         <div className="min-w-0">
-          <h2 className="truncate text-base font-semibold text-ink">{wallet.name}</h2>
+          <h2 className="truncate text-[15px] font-semibold text-ink sm:text-base">{wallet.name}</h2>
           <p className="truncate text-[13px] text-ink-soft">{wallet.categoryName ?? 'Uncategorised'}</p>
         </div>
       </div>
 
       <div>
         <p className="text-[13px] text-ink-soft">Balance</p>
-        <p className="font-display text-2xl font-bold tracking-tight text-ink">{formatKobo(wallet.balance)}</p>
+        <p className="font-display text-xl font-bold tracking-tight text-ink sm:text-2xl">{formatKobo(wallet.balance)}</p>
       </div>
 
       {wallet.target !== null && wallet.progress !== null ? (

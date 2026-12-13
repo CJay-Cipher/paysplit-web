@@ -1,7 +1,7 @@
 import type { UseQueryResult } from '@tanstack/react-query'
 import { ArrowDownLeft, ArrowUpRight, ReceiptText } from 'lucide-react'
 import { StatusBadge } from '@/components/ui/Badge'
-import { EmptyState, ErrorState, ListSkeleton } from '@/components/ui/Feedback'
+import { EmptyState, ErrorState, ListSkeleton, Refreshing } from '@/components/ui/Feedback'
 import { Pagination } from '@/components/ui/Pagination'
 import { formatDate, formatDateTime } from '@/lib/format'
 import { formatKobo } from '@/lib/money'
@@ -49,7 +49,7 @@ export function ActivityList({ query, onPageChange, emptyTitle, emptyDescription
   if (items.length === 0) return <EmptyState icon={ReceiptText} title={emptyTitle} description={emptyDescription} />
 
   return (
-    <div className={cn('transition-opacity', query.isPlaceholderData && 'opacity-60')} aria-busy={query.isPlaceholderData}>
+    <Refreshing busy={query.isPlaceholderData}>
       {/* Tablet and desktop: table */}
       <table className="hidden w-full text-left text-sm md:table">
         <caption className="sr-only">Activity</caption>
@@ -93,45 +93,32 @@ export function ActivityList({ query, onPageChange, emptyTitle, emptyDescription
         </tbody>
       </table>
 
-      {/* Phone: stacked cards */}
+      {/* Phone: two lines a row, amount and status on the right */}
       <ul className="flex flex-col divide-y divide-line md:hidden">
-        {items.map((item) => compact ? (
-          // The dashboard preview: two lines a row, amount and status on the right.
-          <li key={item.id} className="flex items-center gap-3 py-3">
+        {items.map((item) => (
+          <li key={item.id} className={cn('relative flex items-center gap-3 py-3 transition-colors', onSelect && 'active:bg-gray-50')}>
             <DirectionIcon direction={item.direction} />
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium text-ink">{item.title}</p>
-              <p className="truncate text-xs text-muted">{[formatDate(item.createdAt), showSubtitle && item.subtitle].filter(Boolean).join(' · ')}</p>
+              {onSelect ? (
+                // The button stretches over the row, so a tap anywhere on it opens the details.
+                <button type="button" onClick={() => onSelect(item)} aria-label={`View details: ${item.title}`} className="block max-w-full truncate rounded text-left text-sm font-medium text-ink after:absolute after:inset-0">
+                  {item.title}
+                </button>
+              ) : (
+                <p className="truncate text-sm font-medium text-ink">{item.title}</p>
+              )}
+              <p className="truncate text-xs text-muted">
+                {showSubtitle && item.subtitle ? `${formatDate(item.createdAt)} · ${item.subtitle}` : formatDateTime(item.createdAt)}
+              </p>
             </div>
             <div className="flex shrink-0 flex-col items-end gap-1 text-sm">
               <Amount item={item} />
               <StatusBadge status={item.status} />
             </div>
           </li>
-        ) : (
-          <li key={item.id} className="flex items-start gap-3 py-3.5 transition-colors">
-            <DirectionIcon direction={item.direction} />
-            <div className="min-w-0 flex-1">
-              <div className="flex items-start justify-between gap-3">
-                {onSelect ? (
-                  <button type="button" onClick={() => onSelect(item)} aria-label={`View details: ${item.title}`} className="min-w-0 truncate rounded text-left text-sm font-medium text-ink hover:text-action-ink">
-                    {item.title}
-                  </button>
-                ) : (
-                  <p className="truncate text-sm font-medium text-ink">{item.title}</p>
-                )}
-                <Amount item={item} />
-              </div>
-              {showSubtitle && item.subtitle && <p className="truncate text-[13px] text-muted">{item.subtitle}</p>}
-              <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-muted">
-                <span>{formatDateTime(item.createdAt)}</span>
-                <StatusBadge status={item.status} />
-              </div>
-            </div>
-          </li>
         ))}
       </ul>
       {!compact && <Pagination info={pagination} onPageChange={onPageChange} noun={noun} />}
-    </div>
+    </Refreshing>
   )
 }

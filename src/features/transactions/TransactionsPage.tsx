@@ -85,8 +85,9 @@ export default function TransactionsPage() {
           )
         }
       />
-      <div className="mb-5">
+      <div className="mb-4 sm:mb-5">
         <Segmented
+          fill
           label="Ledger view"
           value={view}
           onValueChange={(v) => setParams(v === 'runs' ? { view: 'runs' } : {}, { replace: true })}
@@ -106,6 +107,7 @@ export default function TransactionsPage() {
             <div className="flex flex-col gap-4">
               <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                 <Segmented
+                  fill
                   label="Transaction type"
                   value={type}
                   onValueChange={reset(setType)}
@@ -115,13 +117,12 @@ export default function TransactionsPage() {
                     { value: 'beneficiary', label: 'Beneficiary' },
                     { value: 'salary', label: 'Salary' },
                   ]}
-                  className="max-w-full overflow-x-auto"
                 />
                 <SearchBox label="Search transactions" placeholder="Search by name or reference" onSearch={reset(setSearch)} className="lg:w-72" />
               </div>
               <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
                 <div className="sm:w-44">
-                  <Select aria-label="Status" value={status} onValueChange={reset(setStatus)} options={STATUS_OPTIONS} />
+                  <Select size="sm" aria-label="Status" value={status} onValueChange={reset(setStatus)} options={STATUS_OPTIONS} />
                 </div>
                 <div className="grid grid-cols-2 gap-3 sm:contents">
                 <div className="flex flex-col gap-1 text-[13px] text-muted sm:w-44">

@@ -4,7 +4,7 @@ import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
-import { EmptyState, ErrorState, ListSkeleton } from '@/components/ui/Feedback'
+import { EmptyState, ErrorState, ListSkeleton, Refreshing } from '@/components/ui/Feedback'
 import { Pagination } from '@/components/ui/Pagination'
 import { SearchBox } from '@/components/ui/SearchBox'
 import { Switch } from '@/components/ui/Switch'
@@ -72,11 +72,12 @@ export function RulesTable({ onAdd, onEdit }: RulesTableProps) {
   return (
     <Card className="p-3 sm:p-5">
       <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <h2 className="text-lg font-semibold">All Salary Rules</h2>
+        <h2 className="text-[15px] font-semibold sm:text-lg">All Salary Rules</h2>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <Segmented
             label="Filter rules by status"
             size="sm"
+            fill
             value={status}
             onValueChange={(v) => {
               setStatus(v)
@@ -118,7 +119,7 @@ export function RulesTable({ onAdd, onEdit }: RulesTableProps) {
           }
         />
       ) : (
-        <div className={cn('transition-opacity', list.isPlaceholderData && 'opacity-60')} aria-busy={list.isPlaceholderData}>
+        <Refreshing busy={list.isPlaceholderData}>
           <table className="hidden w-full text-left text-sm lg:table">
             <caption className="sr-only">Split rules in priority order</caption>
             <thead>
@@ -177,7 +178,7 @@ export function RulesTable({ onAdd, onEdit }: RulesTableProps) {
             ))}
           </ul>
           <Pagination info={list.data.pagination} onPageChange={setPage} noun="rules" />
-        </div>
+        </Refreshing>
       )}
 
       <ConfirmDialog

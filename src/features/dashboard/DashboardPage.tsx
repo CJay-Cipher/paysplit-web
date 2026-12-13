@@ -32,12 +32,37 @@ import { WelcomeDialog } from './WelcomeDialog'
 const CashFlowCard = lazy(() => import('./CashFlowCard').then((m) => ({ default: m.CashFlowCard })))
 const PartitionCard = lazy(() => import('./PartitionCard').then((m) => ({ default: m.PartitionCard })))
 
-function ChartFallback({ label }: { label: string }) {
+function CashFlowFallback() {
   return (
     <Card className="p-3.5 sm:p-6">
-      <div role="status" aria-label={label}>
-        <Skeleton className="h-6 w-40" />
-        <Skeleton className="mt-6 h-[220px] rounded-[1rem] sm:h-[260px]" />
+      <div role="status" aria-label="Loading cash flow">
+        <Skeleton className="h-5 w-4/5 max-w-72" />
+        <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <Skeleton className="h-14 w-40" />
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <Skeleton className="h-10 rounded-full sm:w-[9.5rem]" />
+            <Skeleton className="h-10 rounded-full sm:w-32" />
+          </div>
+        </div>
+        <Skeleton className="mt-11 h-[220px] rounded-[1rem] sm:h-[260px]" />
+      </div>
+    </Card>
+  )
+}
+
+function PartitionFallback() {
+  return (
+    <Card className="p-3.5 sm:p-6">
+      <div role="status" aria-label="Loading salary partition" className="flex flex-col items-center gap-5">
+        <Skeleton className="h-5 w-36 self-start" />
+        <div className="relative size-[180px] sm:size-[220px]">
+          <Skeleton className="size-full rounded-full" />
+          <span className="absolute inset-[9%] rounded-full bg-surface" />
+        </div>
+        <div className="grid w-full grid-cols-2 gap-3">
+          <Skeleton className="h-10" />
+          <Skeleton className="h-10" />
+        </div>
       </div>
     </Card>
   )
@@ -89,10 +114,10 @@ export default function DashboardPage() {
         date={`${date.weekday}, ${date.rest}`}
         actions={
           <>
-            <Button variant="onDark" onClick={() => void exportCsv()} loading={exporting} className="w-full whitespace-nowrap focus-visible:outline-white max-sm:h-10 max-sm:text-[13px] sm:w-auto">
+            <Button variant="onDark" onClick={() => void exportCsv()} loading={exporting} className="w-full whitespace-nowrap focus-visible:outline-white sm:w-auto">
               <Download className="size-4" aria-hidden /> Export
             </Button>
-            <Button onClick={() => setWalletOpen(true)} className="w-full whitespace-nowrap focus-visible:outline-white max-sm:h-10 max-sm:text-[13px] sm:w-auto">
+            <Button onClick={() => setWalletOpen(true)} className="w-full whitespace-nowrap focus-visible:outline-white sm:w-auto">
               <Plus className="size-4" aria-hidden /> Create Wallet
             </Button>
           </>
@@ -109,10 +134,10 @@ export default function DashboardPage() {
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <Suspense fallback={<ChartFallback label="Loading cash flow" />}>
+        <Suspense fallback={<CashFlowFallback />}>
           <CashFlowCard />
         </Suspense>
-        <Suspense fallback={<ChartFallback label="Loading salary partition" />}>
+        <Suspense fallback={<PartitionFallback />}>
           <PartitionCard query={summary} onAddSalary={() => setWizardOpen(true)} />
         </Suspense>
       </div>

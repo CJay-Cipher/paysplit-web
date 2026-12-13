@@ -93,7 +93,7 @@ export default function KycPage() {
         <div className="flex flex-col gap-3 px-1 lg:gap-7 lg:py-8">
           {/* title and count share a line on small screens to keep this part short */}
           <div className="flex items-baseline justify-between gap-3 lg:block">
-            <h1 className="font-display text-2xl font-bold tracking-tight text-ink">Complete KYC</h1>
+            <h1 className="font-display text-[22px] font-bold tracking-tight text-ink sm:text-2xl">Complete KYC</h1>
             <p className="mt-1 text-sm text-muted">
               {completed} of {steps.length} steps done
             </p>

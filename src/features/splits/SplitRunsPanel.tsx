@@ -1,9 +1,8 @@
 import { useState } from 'react'
 import { History } from 'lucide-react'
 import { Badge } from '@/components/ui/Badge'
-import { EmptyState, ErrorState, ListSkeleton } from '@/components/ui/Feedback'
+import { EmptyState, ErrorState, ListSkeleton, Refreshing } from '@/components/ui/Feedback'
 import { Pagination } from '@/components/ui/Pagination'
-import { cn } from '@/lib/cn'
 import { formatDateTime } from '@/lib/format'
 import { formatKobo } from '@/lib/money'
 import { useSplitRuns } from './api'
@@ -28,7 +27,7 @@ export function SplitRunsPanel() {
   }
 
   return (
-    <div className={cn('transition-opacity', query.isPlaceholderData && 'opacity-60')} aria-busy={query.isPlaceholderData}>
+    <Refreshing busy={query.isPlaceholderData}>
       <table className="hidden w-full text-left text-sm md:table">
         <caption className="sr-only">Split runs</caption>
         <thead>
@@ -78,6 +77,6 @@ export function SplitRunsPanel() {
       </ul>
       <Pagination info={pagination} onPageChange={setPage} noun="split runs" />
       <SplitRunDetailModal id={openId} onClose={() => setOpenId(null)} />
-    </div>
+    </Refreshing>
   )
 }

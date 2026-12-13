@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { AlertTriangle, Info, Landmark, Wallet as WalletIcon } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
-import { ErrorState, FormError, ListSkeleton } from '@/components/ui/Feedback'
+import { ErrorState, FormError, Skeleton } from '@/components/ui/Feedback'
 import { Field, Input } from '@/components/ui/Field'
 import { Modal } from '@/components/ui/Modal'
 import { MoneyInput } from '@/components/ui/MoneyInput'
@@ -84,7 +84,19 @@ function RuleFormLoader({ rule, preset, onClose }: { rule?: SplitRule; preset?: 
   const failed = queries.find((q) => q.isError)
 
   if (failed) return <ErrorState error={failed.error} onRetry={() => queries.forEach((q) => q.isError && void q.refetch())} />
-  if (!summary.data || !allRules.data || !wallets.data || !beneficiaries.data) return <ListSkeleton rows={4} label="Loading rule form" />
+  if (!summary.data || !allRules.data || !wallets.data || !beneficiaries.data) {
+    return (
+      <div role="status" aria-label="Loading rule form" className="flex flex-col gap-5">
+        {[0, 1, 2].map((i) => (
+          <div key={i} className="flex flex-col gap-2">
+            <Skeleton className="h-3.5 w-28" />
+            <Skeleton className="h-11 w-full rounded-control sm:h-12" />
+          </div>
+        ))}
+        <Skeleton className="h-11 w-full rounded-control sm:h-12" />
+      </div>
+    )
+  }
 
   return (
     <RuleForm

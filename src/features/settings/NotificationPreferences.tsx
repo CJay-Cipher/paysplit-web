@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { cn } from '@/lib/cn'
 import { Button } from '@/components/ui/Button'
-import { ErrorState, FormError, Skeleton } from '@/components/ui/Feedback'
+import { ErrorState, FormError, ListSkeleton } from '@/components/ui/Feedback'
 import { Switch } from '@/components/ui/Switch'
 import { useToast } from '@/components/ui/toast-context'
 import { errorMessage } from '@/lib/api'
@@ -29,7 +29,7 @@ export function NotificationPreferences() {
   const [draft, setDraft] = useState<Preferences | null>(null)
   const [error, setError] = useState<string | null>(null)
 
-  if (query.isPending) return <Skeleton className="h-56 w-full rounded-[1rem]" />
+  if (query.isPending) return <ListSkeleton rows={4} label="Loading notification preferences" />
   if (query.isError) return <ErrorState error={query.error} title="We couldn't load your notification settings" onRetry={() => void query.refetch()} className="py-8" />
 
   const { preferences, topics, deliveredChannels } = query.data

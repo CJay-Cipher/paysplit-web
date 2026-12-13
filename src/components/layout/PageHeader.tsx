@@ -10,9 +10,9 @@ interface PageHeaderProps {
 
 export function PageHeader({ title, crumbs, actions }: PageHeaderProps) {
   return (
-    <div className="mb-5 flex flex-col gap-4 sm:mb-6 sm:flex-row sm:items-end sm:justify-between">
+    <div className="mb-4 flex flex-col gap-3 sm:mb-6 sm:gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <h1 className="font-display text-2xl font-bold tracking-tight text-ink sm:text-[32px] sm:leading-10">{title}</h1>
+        <h1 className="font-display text-[22px] font-bold tracking-tight text-ink sm:text-[32px] sm:leading-10">{title}</h1>
         {crumbs && (
           <nav aria-label="Breadcrumb" className="mt-1.5">
             <ol className="flex flex-wrap items-center gap-1 text-[13px] text-muted">

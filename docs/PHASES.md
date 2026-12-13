@@ -356,6 +356,13 @@ No state library beyond TanStack Query and React context. No UI kit beyond small
 - Wallets card takes its own height and ends with "New wallet".
 - The logo is now `public/logo.svg`, also the tab icon.
 
+**13i. The other app pages on phones, and loading states (Done)**
+- Smaller headings, buttons and fields on phones; filter toggles fill the row; transaction filters share one pill style.
+- Activity lists take two lines a row on phones, and the whole row opens a transaction.
+- Smaller wallet, figure and profile cards; the statement table drops its status column on phones (kept in print).
+- Loading skeletons follow the shape of what replaces them. A list or chart that is refreshing shows a spinner; so does the bank field while banks load.
+- Wallet and recipient history also reads `signedAmount`, as transactions do.
+
 ---
 
 ## Deliberate design corrections to Figma

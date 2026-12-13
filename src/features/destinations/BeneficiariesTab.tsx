@@ -5,12 +5,11 @@ import { Button } from '@/components/ui/Button'
 import { StatusBadge } from '@/components/ui/Badge'
 import { Card } from '@/components/ui/Card'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
-import { EmptyState, ErrorState, ListSkeleton } from '@/components/ui/Feedback'
+import { EmptyState, ErrorState, ListSkeleton, Refreshing } from '@/components/ui/Feedback'
 import { Pagination } from '@/components/ui/Pagination'
 import { SearchBox } from '@/components/ui/SearchBox'
 import { Segmented } from '@/components/ui/Tabs'
 import { useToast } from '@/components/ui/toast-context'
-import { cn } from '@/lib/cn'
 import { formatDate, initials } from '@/lib/format'
 import { useBeneficiaries, useDeleteBeneficiary } from './api'
 import { BeneficiaryFormModal } from './BeneficiaryFormModal'
@@ -54,11 +53,12 @@ export function BeneficiariesTab({ onAdd }: { onAdd: () => void }) {
   return (
     <Card className="p-3 sm:p-5">
       <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <h2 className="text-lg font-semibold">All Beneficiaries</h2>
+        <h2 className="text-[15px] font-semibold sm:text-lg">All Beneficiaries</h2>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <Segmented
             label="Filter by status"
             size="sm"
+            fill
             value={status}
             onValueChange={(v) => {
               setStatus(v)
@@ -100,7 +100,7 @@ export function BeneficiariesTab({ onAdd }: { onAdd: () => void }) {
           }
         />
       ) : (
-        <div className={cn('transition-opacity', list.isPlaceholderData && 'opacity-60')} aria-busy={list.isPlaceholderData}>
+        <Refreshing busy={list.isPlaceholderData}>
           <table className="hidden w-full text-left text-sm lg:table">
             <caption className="sr-only">Beneficiaries</caption>
             <thead>
@@ -157,7 +157,7 @@ export function BeneficiariesTab({ onAdd }: { onAdd: () => void }) {
             ))}
           </ul>
           <Pagination info={list.data.pagination} onPageChange={setPage} noun="recipients" />
-        </div>
+        </Refreshing>
       )}
 
       {editing && <BeneficiaryFormModal open onOpenChange={(o) => !o && setEditing(null)} beneficiary={editing} />}
