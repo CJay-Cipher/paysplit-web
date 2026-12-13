@@ -163,7 +163,7 @@ export function LedgerTable({ query, onPageChange, onSelect, emptyTitle, emptyDe
                   </button>
                   <p className="truncate text-xs text-muted">{[formatDate(item.createdAt), item.category ?? typeLabel(item)].filter(Boolean).join(' · ')}</p>
                 </div>
-                <div className="flex shrink-0 flex-col items-end gap-1 text-sm">
+                <div className="flex shrink-0 flex-col items-end gap-1 text-[13px]">
                   <Amount item={item} />
                   <StatusBadge status={item.status} />
                 </div>

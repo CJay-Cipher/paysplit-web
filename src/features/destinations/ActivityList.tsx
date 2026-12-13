@@ -111,7 +111,7 @@ export function ActivityList({ query, onPageChange, emptyTitle, emptyDescription
                 {showSubtitle && item.subtitle ? `${formatDate(item.createdAt)} · ${item.subtitle}` : formatDateTime(item.createdAt)}
               </p>
             </div>
-            <div className="flex shrink-0 flex-col items-end gap-1 text-sm">
+            <div className="flex shrink-0 flex-col items-end gap-1 text-[13px]">
               <Amount item={item} />
               <StatusBadge status={item.status} />
             </div>

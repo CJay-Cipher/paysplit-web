@@ -85,7 +85,7 @@ export function SplitRunsPanel() {
               <button type="button" onClick={() => setOpenId(r.id)} aria-label={`View ${triggerLabel(r.trigger)} from ${formatDateTime(r.createdAt)}`} className="flex w-full flex-col gap-1.5 text-left">
                 <span className="flex items-start justify-between gap-3">
                   <span className="text-sm font-medium text-ink">{triggerLabel(r.trigger)}</span>
-                  <span className="text-sm font-semibold tabular-nums">{r.totalAmount === null ? '-' : formatKobo(r.totalAmount)}</span>
+                  <span className="text-[13px] font-semibold tabular-nums">{r.totalAmount === null ? '-' : formatKobo(r.totalAmount)}</span>
                 </span>
                 <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-muted">
                   <span>{formatDateTime(r.createdAt)}</span>
