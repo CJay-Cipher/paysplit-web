@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { Landmark, Pencil, Plus, Trash2, Wallet as WalletIcon, Workflow } from 'lucide-react'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
@@ -28,12 +29,24 @@ interface RulesTableProps {
 export function RulesTable({ onAdd, onEdit }: RulesTableProps) {
   const toast = useToast()
   const [status, setStatus] = useState<Status>('all')
-  const [search, setSearch] = useState('')
+  const [params] = useSearchParams()
+  const linked = params.get('search')
+  const [search, setSearch] = useState(linked ?? '')
+  const [seenLink, setSeenLink] = useState(linked)
   const [page, setPage] = useState(1)
   const list = useRules({ page, status, search })
   const setRuleStatus = useSetRuleStatus()
   const remove = useDeleteRule()
   const [deleting, setDeleting] = useState<SplitRule | null>(null)
+
+  // The header search can send a rule's name here while this page is already open.
+  if (linked !== seenLink) {
+    setSeenLink(linked)
+    if (linked !== null) {
+      setSearch(linked)
+      setPage(1)
+    }
+  }
 
   const toggle = (rule: SplitRule, on: boolean) =>
     setRuleStatus.mutate(
@@ -90,6 +103,8 @@ export function RulesTable({ onAdd, onEdit }: RulesTableProps) {
             ]}
           />
           <SearchBox
+            key={seenLink ?? ''}
+            defaultValue={search}
             label="Search rules"
             placeholder="Search rules"
             className="sm:w-64"

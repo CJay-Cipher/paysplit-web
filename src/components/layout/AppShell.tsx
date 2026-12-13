@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Bell } from 'lucide-react'
+import { lazy, Suspense, useEffect, useState } from 'react'
+import { Bell, Search } from 'lucide-react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { Avatar } from '@/components/ui/Avatar'
 import { Logo } from '@/components/ui/Logo'
@@ -11,12 +11,35 @@ import { BottomNav } from './BottomNav'
 import { navLinks } from './nav-links'
 import { SignOutDialog } from './SignOutDialog'
 
+// Loaded when first wanted: most visits never open it.
+const loadSearch = () => import('@/features/search/GlobalSearch')
+const GlobalSearch = lazy(loadSearch)
+
 export function AppShell() {
   const { user } = useAuth()
   const [signOutOpen, setSignOutOpen] = useState(false)
   const [accountOpen, setAccountOpen] = useState(false)
   const unread = useUnreadCount().data ?? 0
   const { pathname } = useLocation()
+  const [searchOpen, setSearchOpen] = useState(false)
+  const [searchUsed, setSearchUsed] = useState(false)
+
+  const openSearch = () => {
+    setSearchUsed(true)
+    setSearchOpen(true)
+  }
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      // Not on top of another dialog.
+      if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== 'k' || document.querySelector('[role="dialog"]')) return
+      e.preventDefault()
+      setSearchUsed(true)
+      setSearchOpen(true)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
 
   const navClass = ({ isActive }: { isActive: boolean }) =>
     cn(
@@ -44,6 +67,19 @@ export function AppShell() {
             ))}
           </nav>
           <div className="flex items-center gap-1.5 sm:gap-2 md:justify-self-end">
+            <button
+              type="button"
+              onClick={openSearch}
+              onPointerEnter={() => void loadSearch()}
+              onFocus={() => void loadSearch()}
+              aria-label="Search"
+              aria-haspopup="dialog"
+              aria-keyshortcuts="Control+K Meta+K"
+              title="Search (Ctrl K)"
+              className="grid size-10 place-items-center rounded-full text-ink-soft hover:bg-gray-50"
+            >
+              <Search className="size-5" aria-hidden />
+            </button>
             <Link
               to="/notifications"
               aria-label={unread ? `Notifications, ${unread} unread` : 'Notifications'}
@@ -75,6 +111,11 @@ export function AppShell() {
       <BottomNav />
       <AccountPanel open={accountOpen} onOpenChange={setAccountOpen} onSignOut={() => setSignOutOpen(true)} />
       <SignOutDialog open={signOutOpen} onOpenChange={setSignOutOpen} />
+      {searchUsed && (
+        <Suspense fallback={null}>
+          <GlobalSearch open={searchOpen} onOpenChange={setSearchOpen} />
+        </Suspense>
+      )}
     </div>
   )
 }

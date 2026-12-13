@@ -35,7 +35,9 @@ export default function TransactionsPage() {
   const view: View = params.get('view') === 'runs' ? 'runs' : 'transactions'
   const [type, setType] = useState<Type>('all')
   const [status, setStatus] = useState('all')
-  const [search, setSearch] = useState('')
+  const linked = params.get('search')
+  const [search, setSearch] = useState(linked ?? '')
+  const [seenLink, setSeenLink] = useState(linked)
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
   const [page, setPage] = useState(1)
@@ -43,6 +45,15 @@ export default function TransactionsPage() {
   const [exporting, setExporting] = useState(false)
   const [filtersOpen, setFiltersOpen] = useState(false)
   const filtersId = useId()
+
+  // The header search can send a new term here while this page is already open.
+  if (linked !== seenLink) {
+    setSeenLink(linked)
+    if (linked !== null) {
+      setSearch(linked)
+      setPage(1)
+    }
+  }
 
   const dateError = from && to && from > to ? '"From" must be on or before "To".' : null
   const filters = { type, status: status === 'all' ? undefined : status, search, from: from || undefined, to: to || undefined }
@@ -107,7 +118,7 @@ export default function TransactionsPage() {
                 <h2 className="text-[15px] font-semibold text-ink sm:text-base">Transaction &amp; Splits History</h2>
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
                   <div className="flex min-w-0 gap-2">
-                    <SearchBox label="Search transactions" placeholder="Search" defaultValue={search} onSearch={reset(setSearch)} className="min-w-0 flex-1 sm:w-56 sm:flex-none" />
+                    <SearchBox key={seenLink ?? ''} label="Search transactions" placeholder="Search" defaultValue={search} onSearch={reset(setSearch)} className="min-w-0 flex-1 sm:w-56 sm:flex-none" />
                     <button
                       type="button"
                       aria-expanded={filtersOpen}
