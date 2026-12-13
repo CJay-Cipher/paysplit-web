@@ -39,7 +39,7 @@ describe('WelcomeDialog', () => {
     const user = userEvent.setup()
     const onClose = vi.fn()
     show(onClose)
-    await user.click(screen.getByRole('button', { name: 'Go to Dashboard' }))
+    await user.click(screen.getByRole('button', { name: "I'll do this later" }))
     expect(onClose).toHaveBeenCalled()
   })
 })

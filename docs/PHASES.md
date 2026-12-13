@@ -343,7 +343,7 @@ No state library beyond TanStack Query and React context. No UI kit beyond small
 - Each landing card animates its own drawing when reached, section headings ease in once, and one question opens at a time.
 - Shorter transitions across the app; the sign-in modal opens without the pause lazy loading added.
 - The landing header stays on screen: clear at the top, then see-through glass, dark over the hero and light below it.
-- The welcome now opens over the new account's own dashboard, same layout with a softer finish.
+- The welcome now opens over the new account's own dashboard, using the app's dialog (a bottom sheet on phones).
 - Smaller logo, especially on phones.
 
 **Planned commits:** `feat(landing): landing page with sign-in modals`, `style(app): tab bar and tighter phone layouts`

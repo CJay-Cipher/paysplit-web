@@ -28,6 +28,8 @@ interface ModalProps {
   hideTitle?: boolean
   hideClose?: boolean
   footer?: ReactNode
+  /** Shown above the title, e.g. a success tick. */
+  mark?: ReactNode
   children?: ReactNode
   align?: 'left' | 'center'
   className?: string
@@ -46,6 +48,7 @@ export function Modal({
   hideTitle,
   hideClose,
   footer,
+  mark,
   children,
   align = 'center',
   className,
@@ -94,6 +97,7 @@ export function Modal({
           <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-5 pt-6 sm:px-6">
             {/* A hidden title with no description takes no room: the content brings its own heading. */}
             <header className={hideTitle && !description ? 'sr-only' : cn('mb-5 flex flex-col gap-1.5', align === 'center' ? 'items-center text-center' : 'items-start pr-8')}>
+              {mark}
               <Dialog.Title className={cn('font-display text-[22px] font-bold leading-tight text-ink sm:text-2xl', hideTitle && 'sr-only')}>
                 {title}
               </Dialog.Title>

@@ -9,13 +9,11 @@ interface AuthDialogProps {
   open: boolean
   /** Called on Escape. Without it the dialog can only be left through its own buttons. */
   onClose?: () => void
-  /** A wider card, for the welcome. */
-  wide?: boolean
   children: ReactNode
 }
 
 /** The sign-in card's place: centred over the dimmed landing page, as in the design. */
-export function AuthDialog({ open, onClose, wide = false, children }: AuthDialogProps) {
+export function AuthDialog({ open, onClose, children }: AuthDialogProps) {
   // There is no Dialog.Trigger (a route opens this), so remember what to hand focus back to.
   const opener = useRef<HTMLElement | null>(null)
   return (
@@ -40,7 +38,7 @@ export function AuthDialog({ open, onClose, wide = false, children }: AuthDialog
               onEscapeKeyDown={(event) => !onClose && event.preventDefault()}
               // A stray click beside the card must not throw away a half-filled form.
               onInteractOutside={(event) => event.preventDefault()}
-              className={cn('w-full outline-none data-[state=closed]:animate-[sink_110ms_ease-in_forwards]', wide ? 'max-w-[600px]' : 'max-w-[460px]')}
+              className="w-full max-w-[460px] outline-none data-[state=closed]:animate-[sink_110ms_ease-in_forwards]"
             >
               {children}
             </Dialog.Content>
@@ -56,18 +54,15 @@ interface AuthCardProps {
   subtitle?: ReactNode
   children: ReactNode
   footer?: ReactNode
-  /** Replaces the logo mark above the title, e.g. with a success tick. */
-  mark?: ReactNode
   /** Where this screen sits in a multi-step flow, counted from 1. */
   step?: { current: number; total: number }
   /** Shows a close button that leads here. */
   closeTo?: string
-  className?: string
 }
 
-export function AuthCard({ title, subtitle, children, footer, mark, step, closeTo, className }: AuthCardProps) {
+export function AuthCard({ title, subtitle, children, footer, step, closeTo }: AuthCardProps) {
   return (
-    <div className={cn('auth-card relative overflow-hidden rounded-[1.5rem] bg-surface text-ink shadow-[0_40px_90px_-28px_rgb(0_0_0/0.85)] ring-1 ring-white/25', className)}>
+    <div className="auth-card relative overflow-hidden rounded-[1.5rem] bg-surface text-ink shadow-[0_40px_90px_-28px_rgb(0_0_0/0.85)] ring-1 ring-white/25">
       {closeTo && (
         <Link to={closeTo} aria-label="Close and return to the home page" className="absolute right-3 top-3 z-10 grid size-10 place-items-center rounded-full text-muted hover:bg-gray-50 hover:text-ink">
           <X className="size-5" aria-hidden />
@@ -76,7 +71,7 @@ export function AuthCard({ title, subtitle, children, footer, mark, step, closeT
       <div className="px-4 pt-8 sm:px-9 sm:pt-9">
         {/* keyed so the heading animates again when a screen moves to its next step */}
         <div key={title} className="mb-6 flex flex-col items-center gap-2 text-center">
-          {mark ?? <LogoMark className="mb-1.5 size-9 drop-shadow-[0_10px_18px_rgb(51_167_245/0.4)]" />}
+          <LogoMark className="mb-1.5 size-9 drop-shadow-[0_10px_18px_rgb(51_167_245/0.4)]" />
           <Dialog.Title asChild>
             <h1 className="font-display text-2xl font-bold leading-tight tracking-tight sm:text-[28px]">{title}</h1>
           </Dialog.Title>
