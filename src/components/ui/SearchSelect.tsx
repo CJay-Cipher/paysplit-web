@@ -112,7 +112,7 @@ export function SearchSelect({ id, value, onValueChange, options, placeholder = 
         }}
         className="absolute inset-y-0 right-0 grid w-11 place-items-center text-muted disabled:cursor-not-allowed"
       >
-        <ChevronDown aria-hidden className={cn('size-5 transition-transform', open && 'rotate-180')} />
+        <ChevronDown aria-hidden className={cn('size-5 transition-transform duration-150', open && 'rotate-180')} />
       </button>
       {open && (
         <div

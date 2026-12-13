@@ -159,9 +159,8 @@ html:has(.site-header) {
   top: 1rem;
 }
 
-/* Dropdown lists keep a thin scrollbar so long lists are clearly scrollable (Radix hides it by default). */
-.menu-scroll,
-.menu-scroll[data-radix-select-viewport] {
+/* Dropdown lists keep a thin scrollbar so long lists are clearly scrollable. */
+.menu-scroll {
   scrollbar-width: thin;
   scrollbar-color: var(--color-gray-300) transparent;
   overscroll-behavior: contain;
