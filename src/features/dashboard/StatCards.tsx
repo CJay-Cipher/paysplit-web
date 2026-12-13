@@ -26,16 +26,16 @@ function Tile({ to, label, value, left, right, className }: TileProps) {
     <Link
       to={to}
       className={cn(
-        'group flex min-w-0 flex-col justify-between gap-2.5 rounded-[1.25rem] border border-primary-100 bg-gradient-to-b from-primary-50/80 to-primary-50/30 p-3.5 transition-[box-shadow,transform] duration-150 hover:-translate-y-0.5 hover:shadow-card sm:p-4',
+        'group flex min-w-0 flex-col gap-1.5 rounded-[1.25rem] border border-primary-100 bg-gradient-to-b from-primary-50/80 to-primary-50/30 p-3 transition-[box-shadow,transform] duration-150 hover:-translate-y-0.5 hover:shadow-card sm:gap-2.5 sm:p-4',
         className,
       )}
     >
-      <span className="flex items-center justify-between gap-2 text-[13px] text-ink-soft">
+      <span className="flex items-center justify-between gap-2 text-xs text-ink-soft sm:text-[13px]">
         {label}
         <ChevronRight className="size-4 shrink-0 text-muted transition-transform group-hover:translate-x-0.5" aria-hidden />
       </span>
-      <span className="font-display text-xl font-bold tracking-tight text-ink sm:text-2xl">{value}</span>
-      <span className="flex min-h-6 flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs text-muted">
+      <span className="font-display text-lg font-bold tracking-tight text-ink sm:text-2xl">{value}</span>
+      <span className="mt-auto flex min-h-6 flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs text-muted">
         <span>{left}</span>
         {right}
       </span>
@@ -47,9 +47,9 @@ export function StatCards({ query }: { query: UseQueryResult<DashboardSummary> }
   const wallets = useWallets()
   if (query.isPending) {
     return (
-      <div role="status" aria-label="Loading summary" className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
+      <div role="status" aria-label="Loading summary" className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4">
         {[0, 1, 2].map((i) => (
-          <Skeleton key={i} className={cn('h-[120px] rounded-[1.25rem]', i === 2 && 'col-span-2 sm:col-span-1')} />
+          <Skeleton key={i} className={cn('h-[104px] rounded-[1.25rem] sm:h-[120px]', i === 2 && 'col-span-2 sm:col-span-1')} />
         ))}
       </div>
     )
@@ -61,7 +61,7 @@ export function StatCards({ query }: { query: UseQueryResult<DashboardSummary> }
   const awaited = Boolean(s?.nextSplitDate) && s?.fundStatus !== 'funded' && (s?.nextSplitDate ?? '').slice(0, 10) <= toApiDate(lagosToday())
   const targeted = wallets.data?.filter((w) => w.progress !== null).length ?? 0
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
+    <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4">
       <Tile
         to="/split-rules"
         label="Split Allocation"

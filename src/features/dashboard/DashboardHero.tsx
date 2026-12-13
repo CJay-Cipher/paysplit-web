@@ -13,7 +13,7 @@ export function DashboardHero({ title, date, actions, children }: DashboardHeroP
   return (
     <section
       aria-label="Overview"
-      className="relative isolate overflow-hidden rounded-[1.5rem] bg-[#06080c] px-[15px] pt-6 text-white sm:rounded-card sm:px-[25px]"
+      className="relative isolate overflow-hidden rounded-[1.5rem] bg-[#06080c] px-[15px] pt-5 text-white sm:pt-6 sm:rounded-card sm:px-[25px]"
     >
       <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,#020305_0%,#0c141d_100%)]" />
       {/* soft drifting glows and a few faint rings */}
@@ -26,14 +26,14 @@ export function DashboardHero({ title, date, actions, children }: DashboardHeroP
         <circle cx="200" cy="200" r="198" />
       </svg>
 
-      <div className="grid gap-4 lg:min-h-[260px] lg:grid-cols-[minmax(0,1fr)_minmax(0,300px)_auto] lg:items-end lg:gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,380px)_minmax(0,1fr)]">
-        <div className="lg:pb-8">
-          <h1 className="font-display text-2xl font-bold tracking-tight sm:text-[32px] sm:leading-10">{title}</h1>
-          <p className="mt-1 text-sm text-white/70">{date}</p>
+      <div className="grid gap-4 lg:min-h-[220px] lg:grid-cols-[minmax(0,1fr)_minmax(0,300px)_auto] lg:items-end lg:gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,380px)_minmax(0,1fr)]">
+        <div className="lg:pb-7">
+          <h1 className="font-display text-xl font-bold tracking-tight sm:text-[32px] sm:leading-10">{title}</h1>
+          <p className="mt-1 text-[13px] text-white/70 sm:text-sm">{date}</p>
         </div>
         {/* last on phones, so the card can sit on the bottom edge of the band */}
         <div className="order-last lg:order-none">{children}</div>
-        <div className="grid grid-cols-2 gap-3 sm:flex lg:justify-end lg:pb-8">{actions}</div>
+        <div className="grid grid-cols-2 gap-2.5 sm:flex sm:gap-3 lg:justify-end lg:pb-7">{actions}</div>
       </div>
     </section>
   )

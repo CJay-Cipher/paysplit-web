@@ -44,7 +44,7 @@ function buildSlides({ onboarding, unread, onOpenWizard }: NudgeCarouselProps): 
     slides.push({ id: 'unread', label: 'Notification', icon: Bell, title: `You have ${unread} unread ${unread === 1 ? 'notification' : 'notifications'}`, body: 'Salary credits, completed splits and account updates land here.', cta: 'View notifications', to: '/notifications' })
   }
   if (slides.length === 0) {
-    slides.push({ id: 'ready', label: 'All set', icon: Sparkles, title: "You're all set", body: 'Your next salary will be split automatically. You can also run a split any time from your balance below.', cta: 'Review split rules', to: '/split-rules' })
+    slides.push({ id: 'ready', label: 'Setup complete', icon: Sparkles, title: "You're all set", body: 'Your next salary will be split automatically. You can also run a split any time from your balance below.', cta: 'Review split rules', to: '/split-rules' })
   }
   return slides
 }
@@ -71,9 +71,9 @@ export function NudgeCarousel(props: NudgeCarouselProps) {
       aria-roledescription="carousel"
       aria-label="Next steps"
       className={cn(
-        'flex flex-col justify-between gap-3 overflow-hidden rounded-t-[1.25rem] bg-white/[0.07] px-5 pt-4 ring-1 ring-inset ring-white/10 backdrop-blur-md lg:min-h-[196px]',
+        'flex flex-col justify-between gap-3 overflow-hidden rounded-t-[1.25rem] bg-white/[0.07] px-4 pt-3.5 ring-1 ring-inset ring-white/10 backdrop-blur-md sm:px-5 sm:pt-4 lg:min-h-[196px]',
         // a fixed height only when there are several messages, so the card does not jump between them
-        slides.length > 1 ? 'min-h-[196px] pb-2.5' : 'pb-5',
+        slides.length > 1 ? 'min-h-[176px] pb-2.5 sm:min-h-[156px]' : 'pb-4 sm:pb-5',
       )}
     >
       <div
@@ -98,7 +98,7 @@ export function NudgeCarousel(props: NudgeCarouselProps) {
             </button>
           )}
         </div>
-        <h2 className="text-base font-semibold leading-snug text-white">{slide.title}</h2>
+        <h2 className="text-[15px] font-semibold leading-snug text-white sm:text-base">{slide.title}</h2>
         <p className="text-[13px] leading-5 text-white/75">{slide.body}</p>
       </div>
 

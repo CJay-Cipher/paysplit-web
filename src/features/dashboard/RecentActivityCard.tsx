@@ -18,12 +18,13 @@ export function RecentActivityCard() {
   return (
     <Card className="p-3.5 sm:p-6">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <h2 className="text-base font-semibold text-ink">Recent Activity &amp; Splits</h2>
+        <h2 className="text-[15px] font-semibold text-ink sm:text-base">Recent Activity &amp; Splits</h2>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <SearchBox label="Search recent activity" placeholder="Search activity" onSearch={setSearch} className="sm:w-56" />
           <Segmented
             label="Activity type"
             size="sm"
+            fill
             value={type}
             onValueChange={setType}
             items={[

@@ -104,17 +104,17 @@ export function CashFlowCard() {
   }, [points])
   const total = data ? data.totalToWallets + data.totalToBeneficiaries : 0
   const received = data ? data.buckets.reduce((sum, b) => sum + b.inflow, 0) : 0
-  const rangeLabel = (RANGES.find((r) => r.value === range)?.label ?? '').toLowerCase()
   const isEmpty = !data || total === 0
   const change = data?.changePercent ?? null
 
   return (
     <Card className="p-3.5 sm:p-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between lg:flex-col xl:flex-row">
-        <div>
-          <h2 className="text-base font-semibold text-ink">Salary Allocation &amp; Split Cash Flow</h2>
-          {data && <p className="mt-0.5 text-[13px] text-muted">Salary received, {rangeLabel}: <span className="font-medium text-ink-soft">{formatKobo(received)}</span></p>}
-          <p className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+      <h2 className="text-[15px] font-semibold text-ink sm:text-base">Salary Allocation &amp; Split Cash Flow</h2>
+      {/* On phones the total, the date range and the view toggle each take a full row. */}
+      <div className="mt-3 flex flex-wrap items-end gap-x-3 gap-y-3">
+        <div className="w-full sm:w-auto sm:flex-1 sm:basis-36">
+          <p className="text-xs text-muted">Total split</p>
+          <p className="mt-0.5 flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
             <span className="text-2xl font-semibold tracking-tight text-ink sm:text-[28px]">{formatKobo(total)}</span>
             {change !== null && (
               <span className={cn('inline-flex items-center gap-1 text-[13px] font-medium', change >= 0 ? 'text-success-ink' : 'text-danger-ink')}>
@@ -124,22 +124,22 @@ export function CashFlowCard() {
               </span>
             )}
           </p>
+          {data && <p className="mt-0.5 text-xs text-muted">Salary received <span className="font-medium text-ink-soft">{formatKobo(received)}</span></p>}
         </div>
-        <div className="flex flex-wrap items-center gap-2 sm:justify-end lg:justify-start xl:justify-end">
-          <div className="w-44">
-            <Select aria-label="Date range" value={range} onValueChange={(v) => setRange(v as Range)} options={RANGES} />
-          </div>
-          <Segmented
-            label="Chart or table"
-            size="sm"
-            value={view}
-            onValueChange={setView}
-            items={[
-              { value: 'chart', label: 'Chart' },
-              { value: 'table', label: 'Table' },
-            ]}
-          />
+        <div className="w-full shrink-0 sm:w-[9.5rem]">
+          <Select size="sm" aria-label="Date range" value={range} onValueChange={(v) => setRange(v as Range)} options={RANGES} />
         </div>
+        <Segmented
+          label="Chart or table"
+          size="sm"
+          fill
+          value={view}
+          onValueChange={setView}
+          items={[
+            { value: 'chart', label: 'Chart' },
+            { value: 'table', label: 'Table' },
+          ]}
+        />
       </div>
 
       <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-[13px] text-ink-soft sm:justify-end">
@@ -156,14 +156,14 @@ export function CashFlowCard() {
       <div key={view} className={cn('tab-enter mt-4 transition-opacity', query.isPlaceholderData && 'opacity-60')} aria-busy={query.isPlaceholderData}>
         {query.isPending ? (
           <div role="status" aria-label="Loading cash flow">
-            <Skeleton className="h-[260px] rounded-[1rem]" />
+            <Skeleton className="h-[220px] rounded-[1rem] sm:h-[260px]" />
           </div>
         ) : query.isError ? (
           <ErrorState error={query.error} title="We couldn't load your cash flow" onRetry={() => void query.refetch()} className="py-10" />
         ) : isEmpty ? (
           <EmptyState icon={BarChart3} title="No cash flow yet" description="Once your salary is split, you will see where it went, month by month." className="py-10" />
         ) : view === 'table' ? (
-          <div className="max-h-[260px] overflow-auto">
+          <div className="max-h-[220px] overflow-auto sm:max-h-[260px]">
             <table className="w-full text-left text-sm">
               <caption className="sr-only">Cash flow by period</caption>
               <thead>
@@ -185,7 +185,7 @@ export function CashFlowCard() {
             </table>
           </div>
         ) : (
-          <div role="img" aria-label={`Bar chart of salary moved to wallets, above the zero line, and to beneficiaries, below it. Total ${formatKobo(total)}. Switch to the table view for every value.`} className="h-[260px] w-full">
+          <div role="img" aria-label={`Bar chart of salary moved to wallets, above the zero line, and to beneficiaries, below it. Total ${formatKobo(total)}. Switch to the table view for every value.`} className="h-[220px] w-full sm:h-[260px]">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={points} margin={{ top: 8, right: 4, bottom: 0, left: 0 }} barCategoryGap="28%" stackOffset="sign">
                 <CartesianGrid stroke="#ebebeb" strokeWidth={1} strokeDasharray="3 4" horizontal={false} />

@@ -10,9 +10,9 @@ import { useWallets } from '@/features/destinations/api'
 export function WalletsPanel({ onCreate }: { onCreate: () => void }) {
   const query = useWallets()
   return (
-    <Card className="flex flex-col p-3.5 sm:p-6">
+    <Card className="flex flex-col p-3.5 sm:p-6 lg:self-start">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-base font-semibold text-ink">Wallets</h2>
+        <h2 className="text-[15px] font-semibold text-ink sm:text-base">Wallets</h2>
         <Link to="/destinations" className="inline-flex items-center gap-1 text-sm font-medium text-action-ink hover:underline">
           View all <ArrowRight className="size-3.5" aria-hidden />
         </Link>
@@ -41,7 +41,7 @@ export function WalletsPanel({ onCreate }: { onCreate: () => void }) {
               return (
                 <li key={w.id}>
                   <Link to={`/destinations/wallets/${w.id}`} className="flex items-center gap-3 rounded-2xl p-2.5 transition-transform hover:translate-x-0.5" style={{ backgroundColor: `${hex}14` }}>
-                    <span className="grid size-10 shrink-0 place-items-center rounded-xl text-white" style={{ backgroundColor: hex }}>
+                    <span className="grid size-9 shrink-0 place-items-center rounded-xl text-white sm:size-10" style={{ backgroundColor: hex }}>
                       <WalletIcon className="size-[18px]" aria-hidden />
                     </span>
                     <span className="min-w-0 flex-1">
@@ -69,6 +69,11 @@ export function WalletsPanel({ onCreate }: { onCreate: () => void }) {
                 </li>
               )
             })}
+            <li>
+              <button type="button" onClick={onCreate} className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-2xl border border-dashed border-gray-300 text-[13px] font-medium text-action-ink transition-colors hover:border-primary-600 hover:bg-primary-50">
+                <Plus className="size-4" aria-hidden /> New wallet
+              </button>
+            </li>
           </ul>
         )}
       </div>

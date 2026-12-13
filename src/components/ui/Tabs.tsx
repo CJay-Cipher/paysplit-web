@@ -13,6 +13,8 @@ interface SegmentedProps<T extends string> {
   items: TabItem<T>[]
   label: string
   size?: 'sm' | 'md'
+  /** Full width on phones, with the tabs sharing it equally. */
+  fill?: boolean
   className?: string
 }
 
@@ -21,7 +23,7 @@ interface SegmentedProps<T extends string> {
  * A single white pill slides under the selected tab. Keyboard: arrow keys.
  * The pill is positioned straight on the DOM (no React state) so switching never re-renders for it.
  */
-export function Segmented<T extends string>({ value, onValueChange, items, label, size = 'md', className }: SegmentedProps<T>) {
+export function Segmented<T extends string>({ value, onValueChange, items, label, size = 'md', fill, className }: SegmentedProps<T>) {
   const listRef = useRef<HTMLDivElement>(null)
   const pillRef = useRef<HTMLSpanElement>(null)
   const placed = useRef(false)
@@ -58,11 +60,11 @@ export function Segmented<T extends string>({ value, onValueChange, items, label
   }, [place, items, size])
 
   return (
-    <RadixTabs.Root value={value} onValueChange={(v) => onValueChange(v as T)}>
+    <RadixTabs.Root value={value} onValueChange={(v) => onValueChange(v as T)} className={fill ? 'w-full sm:w-auto' : undefined}>
       <RadixTabs.List
         ref={listRef}
         aria-label={label}
-        className={cn('relative inline-flex max-w-full items-center gap-0.5 overflow-x-auto rounded-full bg-gray-50 p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden', className)}
+        className={cn('relative max-w-full', fill ? 'flex w-full sm:inline-flex sm:w-auto' : 'inline-flex', 'items-center gap-0.5 overflow-x-auto rounded-full bg-gray-50 p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden', className)}
       >
         <span
           ref={pillRef}
@@ -79,6 +81,7 @@ export function Segmented<T extends string>({ value, onValueChange, items, label
             className={cn(
               'relative z-10 shrink-0 whitespace-nowrap rounded-full font-medium text-muted transition-colors hover:text-ink',
               'data-[state=active]:text-ink',
+              fill && 'flex-1 sm:flex-none',
               size === 'sm' ? 'h-8 px-3 text-[13px] sm:px-3.5' : 'h-10 px-3 text-sm sm:px-4',
             )}
           >

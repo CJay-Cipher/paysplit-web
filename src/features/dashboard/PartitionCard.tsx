@@ -1,7 +1,7 @@
 import type { UseQueryResult } from '@tanstack/react-query'
 import { ChevronRight, PieChart as PieIcon } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { Cell, Pie, PieChart } from 'recharts'
+import { Cell, Pie, PieChart, ResponsiveContainer } from 'recharts'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/Feedback'
@@ -15,7 +15,7 @@ export function PartitionCard({ query, onAddSalary }: { query: UseQueryResult<Da
   return (
     <Card className="flex flex-col p-3.5 sm:p-6">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-base font-semibold text-ink">Salary Partition</h2>
+        <h2 className="text-[15px] font-semibold text-ink sm:text-base">Salary Partition</h2>
         <Link to="/split-rules" className="inline-flex items-center gap-1 text-sm font-medium text-action-ink hover:underline">
           See rules <ChevronRight className="size-4" aria-hidden />
         </Link>
@@ -23,7 +23,7 @@ export function PartitionCard({ query, onAddSalary }: { query: UseQueryResult<Da
       <div className="mt-4 flex flex-1 flex-col justify-center">
         {query.isPending ? (
           <div role="status" aria-label="Loading salary partition" className="mx-auto">
-            <Skeleton className="size-[200px] rounded-full" />
+            <Skeleton className="size-[170px] rounded-full sm:size-[200px]" />
           </div>
         ) : query.isError ? (
           <ErrorState error={query.error} title="We couldn't load your partition" onRetry={() => void query.refetch()} className="py-8" />
@@ -64,35 +64,37 @@ function Donut({ summary }: { summary: DashboardSummary }) {
   ]
 
   return (
-    <div className="flex flex-col items-center gap-5">
-      <div role="img" aria-label={summaryText} className="relative size-[220px] shrink-0">
-        <PieChart width={220} height={220} accessibilityLayer={false}>
-          <Pie data={data} dataKey="value" innerRadius={90} outerRadius={104} paddingAngle={data.filter((d) => d.value > 0).length > 1 ? 2 : 0} startAngle={90} endAngle={-270} stroke="none" isAnimationActive={false}>
-            {data.map((d) => (
-              <Cell key={d.name} fill={d.color} />
-            ))}
-          </Pie>
-        </PieChart>
-        <div aria-hidden className="absolute inset-[30px] grid place-items-center rounded-full border border-dashed border-gray-200">
-          <div className="max-w-[130px] text-center">
-            <p className="text-xs text-muted">Salary Remaining</p>
-            <p className="mt-0.5 text-xl font-semibold leading-tight tracking-tight text-ink">{formatKobo(remaining)}</p>
+    <div className="flex flex-col items-center gap-4 sm:gap-5">
+      <div role="img" aria-label={summaryText} className="relative size-[180px] shrink-0 sm:size-[220px]">
+        <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 220, height: 220 }}>
+          <PieChart accessibilityLayer={false}>
+            <Pie data={data} dataKey="value" innerRadius="82%" outerRadius="95%" paddingAngle={data.filter((d) => d.value > 0).length > 1 ? 2 : 0} startAngle={90} endAngle={-270} stroke="none" isAnimationActive={false}>
+              {data.map((d) => (
+                <Cell key={d.name} fill={d.color} />
+              ))}
+            </Pie>
+          </PieChart>
+        </ResponsiveContainer>
+        <div aria-hidden className="absolute inset-[13.5%] grid place-items-center rounded-full border border-dashed border-gray-200">
+          <div className="max-w-[88%] text-center">
+            <p className="text-[11px] text-muted sm:text-xs">Salary Remaining</p>
+            <p className="mt-0.5 text-[17px] font-semibold leading-tight tracking-tight text-ink sm:text-xl">{formatKobo(remaining)}</p>
             <p className="mt-0.5 text-xs font-medium text-success-ink">{leftPercent}% left</p>
           </div>
         </div>
       </div>
-      <ul className="grid w-full gap-2 min-[420px]:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+      <ul className="grid w-full gap-1 min-[360px]:grid-cols-2 sm:gap-2 lg:grid-cols-1 xl:grid-cols-2">
         {shares.map((d) => (
           <li key={d.name}>
-            <Link to={d.to} className="flex items-center gap-2.5 rounded-xl py-1.5 pl-2 pr-1 hover:bg-gray-50">
+            <Link to={d.to} className="flex items-center gap-2 rounded-xl py-1.5 pl-1 pr-1 hover:bg-gray-50 sm:gap-2.5 sm:pl-2">
               <span aria-hidden className="h-9 w-1 shrink-0 rounded-full" style={{ backgroundColor: d.color }} />
               <span className="min-w-0 flex-1">
-                <span className="block font-semibold tabular-nums text-ink">{formatKobo(d.value)}</span>
+                <span className="block text-sm font-semibold tabular-nums text-ink sm:text-base">{formatKobo(d.value)}</span>
                 <span className="block text-xs text-muted">
                   {d.name} · {pct(d.value, p.baselineSalary)}%
                 </span>
               </span>
-              <ChevronRight className="size-4 shrink-0 text-muted" aria-hidden />
+              <ChevronRight className="hidden size-4 shrink-0 text-muted sm:block" aria-hidden />
             </Link>
           </li>
         ))}

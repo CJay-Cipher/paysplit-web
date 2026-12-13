@@ -3,7 +3,7 @@ import { ArrowDownLeft, ArrowUpRight, ReceiptText } from 'lucide-react'
 import { StatusBadge } from '@/components/ui/Badge'
 import { EmptyState, ErrorState, ListSkeleton } from '@/components/ui/Feedback'
 import { Pagination } from '@/components/ui/Pagination'
-import { formatDateTime } from '@/lib/format'
+import { formatDate, formatDateTime } from '@/lib/format'
 import { formatKobo } from '@/lib/money'
 import { cn } from '@/lib/cn'
 import type { Paged } from './api'
@@ -95,7 +95,20 @@ export function ActivityList({ query, onPageChange, emptyTitle, emptyDescription
 
       {/* Phone: stacked cards */}
       <ul className="flex flex-col divide-y divide-line md:hidden">
-        {items.map((item) => (
+        {items.map((item) => compact ? (
+          // The dashboard preview: two lines a row, amount and status on the right.
+          <li key={item.id} className="flex items-center gap-3 py-3">
+            <DirectionIcon direction={item.direction} />
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-medium text-ink">{item.title}</p>
+              <p className="truncate text-xs text-muted">{[formatDate(item.createdAt), showSubtitle && item.subtitle].filter(Boolean).join(' · ')}</p>
+            </div>
+            <div className="flex shrink-0 flex-col items-end gap-1 text-sm">
+              <Amount item={item} />
+              <StatusBadge status={item.status} />
+            </div>
+          </li>
+        ) : (
           <li key={item.id} className="flex items-start gap-3 py-3.5 transition-colors">
             <DirectionIcon direction={item.direction} />
             <div className="min-w-0 flex-1">

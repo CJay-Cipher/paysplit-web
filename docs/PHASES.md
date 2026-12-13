@@ -349,6 +349,13 @@ No state library beyond TanStack Query and React context. No UI kit beyond small
 
 **Planned commits:** `feat(landing): landing page with sign-in modals`, `style(app): tab bar and tighter phone layouts`
 
+**13h. Dashboard polish, dropdowns and logo (Done)**
+- Smaller type, controls, cards and donut on phones; recent activity rows take two lines there.
+- Cash flow: the total is labelled, and on phones the date range and the Chart/Table toggle each take a full row.
+- The dropdown is rebuilt on a popover: it closes on a second tap, a tap outside only closes it, and it no longer shuts when a phone's keyboard or address bar resizes the page. The arrow turns as it opens.
+- Wallets card takes its own height and ends with "New wallet".
+- The logo is now `public/logo.svg`, also the tab icon.
+
 ---
 
 ## Deliberate design corrections to Figma

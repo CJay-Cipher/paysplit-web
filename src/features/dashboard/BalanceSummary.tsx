@@ -49,7 +49,7 @@ export function BalanceSummary({ query, onAccountDetails, onRunSplit, onSimulate
 
   return (
     <section aria-label="Salary account balance" className="flex min-w-0 flex-col justify-center py-1">
-      <h2 className="text-sm font-medium text-muted">Salary Account Balance</h2>
+      <h2 className="text-[13px] font-medium text-muted sm:text-sm">Salary Account Balance</h2>
 
       {query.isPending ? (
         <div role="status" aria-label="Loading balance" className="mt-2 space-y-2">
@@ -65,7 +65,7 @@ export function BalanceSummary({ query, onAccountDetails, onRunSplit, onSimulate
         </div>
       ) : (
         <div className="mt-1 flex flex-wrap items-center gap-x-2">
-          <p className="font-display text-[36px] font-bold leading-tight tracking-tight text-ink xl:text-[42px]" aria-live="polite">
+          <p className="font-display text-[30px] font-bold leading-tight tracking-tight text-ink sm:text-[36px] xl:text-[42px]" aria-live="polite">
             {hidden ? (
               <>
                 <span aria-hidden>₦ ••••••</span>

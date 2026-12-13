@@ -37,7 +37,7 @@ function ChartFallback({ label }: { label: string }) {
     <Card className="p-3.5 sm:p-6">
       <div role="status" aria-label={label}>
         <Skeleton className="h-6 w-40" />
-        <Skeleton className="mt-6 h-[260px] rounded-[1rem]" />
+        <Skeleton className="mt-6 h-[220px] rounded-[1rem] sm:h-[260px]" />
       </div>
     </Card>
   )
@@ -83,16 +83,16 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="flex flex-col gap-4 sm:gap-5">
+    <div className="flex flex-col gap-3 sm:gap-5">
       <DashboardHero
         title={`${greeting()}${name && `, ${name}`}!`}
         date={`${date.weekday}, ${date.rest}`}
         actions={
           <>
-            <Button variant="onDark" onClick={() => void exportCsv()} loading={exporting} className="w-full whitespace-nowrap focus-visible:outline-white sm:w-auto">
+            <Button variant="onDark" onClick={() => void exportCsv()} loading={exporting} className="w-full whitespace-nowrap focus-visible:outline-white max-sm:h-10 max-sm:text-[13px] sm:w-auto">
               <Download className="size-4" aria-hidden /> Export
             </Button>
-            <Button onClick={() => setWalletOpen(true)} className="w-full whitespace-nowrap focus-visible:outline-white sm:w-auto">
+            <Button onClick={() => setWalletOpen(true)} className="w-full whitespace-nowrap focus-visible:outline-white max-sm:h-10 max-sm:text-[13px] sm:w-auto">
               <Plus className="size-4" aria-hidden /> Create Wallet
             </Button>
           </>
@@ -103,12 +103,12 @@ export default function DashboardPage() {
 
       <OnboardingBanner onboarding={onboarding} onOpen={() => setProgressOpen(true)} />
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,3fr)] lg:items-center lg:gap-5">
+      <div className="grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,3fr)] lg:items-center lg:gap-5">
         <BalanceSummary query={account} onAccountDetails={() => setAccountOpen(true)} onRunSplit={() => setRunOpen(true)} onSimulate={() => setSimulateOpen(true)} />
         <StatCards query={summary} />
       </div>
 
-      <div className="grid gap-4 sm:gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-3 sm:gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <Suspense fallback={<ChartFallback label="Loading cash flow" />}>
           <CashFlowCard />
         </Suspense>
@@ -117,7 +117,7 @@ export default function DashboardPage() {
         </Suspense>
       </div>
 
-      <div className="grid gap-4 sm:gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-3 sm:gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <RecentActivityCard />
         <WalletsPanel onCreate={() => setWalletOpen(true)} />
       </div>
