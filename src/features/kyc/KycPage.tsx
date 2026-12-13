@@ -1,10 +1,8 @@
 import { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Check, ChevronLeft, ChevronRight, Clock, Globe, IdCard, ShieldCheck } from 'lucide-react'
+import { ArrowRight, Check, ChevronLeft, ChevronRight, CircleDashed, Clock, Globe, IdCard, Landmark, Lock, ScanFace, Shield, ShieldAlert, ShieldCheck, UserRound, type LucideIcon } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
-import { Card } from '@/components/ui/Card'
 import { Field, Input } from '@/components/ui/Field'
 import { ErrorState, FormError, ListSkeleton } from '@/components/ui/Feedback'
 import { Modal } from '@/components/ui/Modal'
@@ -19,14 +17,22 @@ import { Liveness } from './Liveness'
 import { isKycApproved, kycState, kycStatusInfo } from './status'
 
 type StepId = 'profile' | 'identity' | 'liveness'
-const steps: { id: StepId; title: string; body: string }[] = [
-  { id: 'profile', title: 'Profile Basics', body: 'Country and phone number' },
-  { id: 'identity', title: 'Identity Verification', body: 'BVN or NIN' },
-  { id: 'liveness', title: 'Biometrics Liveness', body: 'A quick selfie' },
+const steps: { id: StepId; title: string; body: string; icon: LucideIcon }[] = [
+  { id: 'profile', title: 'Profile Basics', body: 'Country and phone number', icon: UserRound },
+  { id: 'identity', title: 'Identity Verification', body: 'BVN or NIN', icon: IdCard },
+  { id: 'liveness', title: 'Biometrics Liveness', body: 'A quick selfie', icon: ScanFace },
 ]
 
 const NG_PHONE = /^0?[789]\d{9}$/
-const barItem = 'flex h-10 items-center gap-1 rounded-full px-3 text-sm font-medium'
+
+// The status block only informs: a soft tint and a matching icon, with no border, shadow or button.
+const statusLooks: Record<ReturnType<typeof kycStatusInfo>['tone'], { box: string; ink: string; icon: LucideIcon }> = {
+  neutral: { box: 'bg-gray-50', ink: 'text-ink-soft', icon: Shield },
+  info: { box: 'bg-primary-50', ink: 'text-action-ink', icon: CircleDashed },
+  warning: { box: 'bg-warning-tint', ink: 'text-warning-ink', icon: ShieldAlert },
+  success: { box: 'bg-success-tint', ink: 'text-success-ink', icon: ShieldCheck },
+  danger: { box: 'bg-danger-tint', ink: 'text-danger-ink', icon: ShieldAlert },
+}
 
 export default function KycPage() {
   const qc = useQueryClient()
@@ -44,8 +50,10 @@ export default function KycPage() {
     }
   }, [status.data])
 
-  // Until the person picks a step, show the first unfinished one.
-  const active: StepId = chosen ?? (!done.profile ? 'profile' : !done.identity ? 'identity' : 'liveness')
+  // Steps go in order: one opens once everything before it is done, and a finished step can always be revisited.
+  const unlocked = (id: StepId) => done[id] || steps.slice(0, steps.findIndex((s) => s.id === id)).every((s) => done[s.id])
+  // Show the picked step if it is open, otherwise the first unfinished one.
+  const active: StepId = chosen && unlocked(chosen) ? chosen : !done.profile ? 'profile' : !done.identity ? 'identity' : 'liveness'
 
   const refresh = async () => {
     await Promise.all([qc.invalidateQueries({ queryKey: KYC_KEY }), qc.invalidateQueries({ queryKey: ME_KEY })])
@@ -62,6 +70,8 @@ export default function KycPage() {
 
   const allDone = isKycApproved(status.data.kycStatus) || (done.profile && done.identity && done.liveness)
   const overall = kycStatusInfo(status.data.kycStatus)
+  const look = statusLooks[overall.tone]
+  const StatusIcon = overall.state === 'pending_review' ? Clock : look.icon
   const stepState = (id: StepId) => (id === 'profile' ? null : kycState(status.data.steps[id].status))
   const activeState = stepState(active)
   const activeStep = active === 'profile' ? null : status.data.steps[active]
@@ -74,125 +84,170 @@ export default function KycPage() {
     return { text: body, flagged: false }
   }
 
+  const completed = steps.filter((s) => done[s.id]).length
+
   return (
     <>
-      <PageHeader title="Complete KYC" crumbs={[{ label: 'Dashboard', to: '/dashboard' }, { label: 'Onboarding' }]} />
-      <Card>
-        <div className="grid gap-3 sm:gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-          <div className="flex flex-col gap-2 rounded-[1.25rem] bg-panel p-2 sm:gap-4 sm:p-4 lg:gap-8 lg:px-6 lg:py-10">
-            <span aria-hidden className="mx-auto hidden size-16 place-items-center rounded-2xl bg-surface text-action shadow-card lg:grid">
-              <IdCard className="size-8" />
-            </span>
-            <ol aria-label="Verification steps" className="grid grid-cols-3 gap-1 lg:flex lg:flex-col lg:gap-3">
-              {steps.map((s, i) => {
-                const complete = done[s.id]
-                const current = s.id === active
-                const note = stepNote(s.id, s.body)
-                return (
-                  <li key={s.id}>
-                    <button
-                      type="button"
-                      onClick={() => setActive(s.id)}
-                      aria-current={current ? 'step' : undefined}
-                      className={cn('flex size-full flex-col items-center gap-1.5 rounded-control px-1 py-2 text-center transition-colors sm:gap-2 sm:py-2.5 lg:py-3', current ? 'bg-surface shadow-card' : 'hover:bg-surface')}
-                    >
-                      <span
-                        className={cn(
-                          'grid size-8 shrink-0 place-items-center rounded-full text-sm font-semibold',
-                          complete ? 'bg-success-ink text-white' : current ? 'bg-action text-white' : 'bg-gray-100 text-muted',
-                        )}
-                      >
-                        {complete ? <Check className="size-4" aria-hidden /> : i + 1}
-                      </span>
-                      <span className="flex flex-col">
-                        <span className={cn('text-xs font-semibold leading-4 sm:text-sm sm:leading-5', current ? 'text-action-ink' : 'text-ink')}>{s.title}</span>
-                        <span className={cn('text-xs text-muted sm:text-[13px]', !note.flagged && 'max-lg:sr-only')}>{note.text}</span>
-                      </span>
-                    </button>
-                  </li>
-                )
-              })}
-            </ol>
-            {!allDone && (
-              <section aria-label="Verification status" className="flex flex-col items-center gap-1.5 px-2 pb-1 text-center">
-                <p className="flex items-center gap-2 text-sm font-medium text-ink">
-                  Verification status <Badge tone={overall.tone}>{overall.label}</Badge>
-                </p>
-                {/* Phones show only the badge while nothing is wrong, so the form starts higher up. */}
-                <p className={cn('max-w-[44ch] text-[13px] text-muted', (overall.state === 'not_started' || overall.state === 'in_progress') && 'max-sm:sr-only')}>{overall.next}</p>
-              </section>
-            )}
+      {/* The form card is the only raised surface, so it is where the eye goes. The steps sit quietly on the page. */}
+      <div className="grid gap-4 sm:gap-5 lg:min-h-[620px] lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-6">
+        <div className="flex flex-col gap-3 px-1 lg:gap-7 lg:py-8">
+          {/* title and count share a line on small screens to keep this part short */}
+          <div className="flex items-baseline justify-between gap-3 lg:block">
+            <h1 className="font-display text-2xl font-bold tracking-tight text-ink">Complete KYC</h1>
+            <p className="mt-1 text-sm text-muted">
+              {completed} of {steps.length} steps done
+            </p>
           </div>
 
-          <div className="flex min-w-0 flex-col rounded-[1.25rem] border border-line">
+          <ol aria-label="Verification steps" className="grid grid-cols-3 lg:flex lg:flex-col lg:gap-3">
+            {steps.map((s, i) => {
+              const complete = done[s.id]
+              const current = s.id === active && !allDone
+              const locked = !allDone && !unlocked(s.id)
+              const note = stepNote(s.id, s.body)
+              const Icon = s.icon
+              return (
+                <li key={s.id} className="relative">
+                  {i < steps.length - 1 && (
+                    <span
+                      aria-hidden
+                      className={cn(
+                        'absolute top-[17px] h-px w-[calc(150%-70px)] lg:left-[18px] lg:top-11 lg:h-5 lg:w-px',
+                        i === 0 ? 'left-[44px]' : 'left-[calc(50%+26px)]',
+                        complete ? 'bg-success-ink' : 'bg-gray-200',
+                      )}
+                    />
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setActive(s.id)}
+                    disabled={locked}
+                    title={locked ? 'Finish the earlier steps first' : undefined}
+                    aria-current={current ? 'step' : undefined}
+                    className={cn(
+                      'flex size-full flex-col gap-2 rounded-lg transition-opacity enabled:hover:opacity-75 lg:flex-row lg:items-center lg:gap-3 lg:py-1.5 lg:text-left',
+                      i === 0 ? 'items-start text-left' : i === steps.length - 1 ? 'items-end text-right' : 'items-center text-center',
+                    )}
+                  >
+                    <span
+                      className={cn(
+                        'relative grid size-9 shrink-0 place-items-center rounded-full',
+                        complete ? 'bg-success-tint text-success-ink' : current ? 'bg-action text-white' : 'bg-surface text-muted ring-1 ring-inset ring-line',
+                      )}
+                    >
+                      {complete ? <Check className="size-[18px]" aria-hidden /> : <Icon className="size-[18px]" aria-hidden />}
+                      {locked && (
+                        <span aria-hidden className="absolute -bottom-0.5 -right-0.5 grid size-4 place-items-center rounded-full bg-surface text-muted ring-1 ring-line">
+                          <Lock className="size-2.5" />
+                        </span>
+                      )}
+                    </span>
+                    <span className="flex flex-col max-sm:max-w-[88px]">
+                      <span className={cn('text-xs leading-4 sm:text-sm sm:leading-5', current ? 'font-semibold text-action-ink' : complete ? 'font-medium text-ink' : 'text-muted')}>{s.title}</span>
+                      <span className={cn('text-xs', note.flagged ? 'text-warning-ink' : 'text-muted', !note.flagged && !complete && 'max-sm:sr-only')}>{note.text}</span>
+                      {locked && <span className="sr-only">Locked until the earlier steps are done</span>}
+                    </span>
+                  </button>
+                </li>
+              )
+            })}
+          </ol>
+
+          {!allDone && (
+            <section aria-label="Verification status" className={cn('grid grid-cols-[auto_1fr] items-center gap-x-3 rounded-2xl px-3 py-2 lg:py-3', look.box)}>
+              <span className={cn('grid size-8 place-items-center rounded-full bg-surface lg:size-9', look.ink)}>
+                <StatusIcon className="size-[18px]" aria-hidden />
+              </span>
+              <p className="flex flex-wrap items-baseline gap-x-2 lg:block">
+                <span className="text-xs leading-4 text-muted lg:block">Verification status</span>{' '}
+                <span className={cn('text-sm font-semibold leading-5 lg:block', look.ink)}>{overall.label}</span>
+              </p>
+              {/* The pending screen already explains itself. Phones show only the status while nothing is wrong. */}
+              {activeState !== 'pending_review' && (
+                <p className={cn('col-span-2 mt-2 text-xs leading-[18px] text-muted', (overall.state === 'not_started' || overall.state === 'in_progress') && 'max-sm:sr-only')}>{overall.next}</p>
+              )}
+            </section>
+          )}
+        </div>
+
+        {/* One calm column: back and skip on top, then the step and its main button. */}
+        <div className="flex min-w-0 flex-col justify-center rounded-[1.75rem] border border-line bg-surface px-4 py-5 shadow-lift sm:px-8 sm:py-8">
+          <div className="mx-auto w-full max-w-[540px] xl:max-w-[620px]">
             {!allDone && (
-              <div className="flex items-center justify-between border-b border-line px-1.5 py-1.5">
-                <button type="button" disabled={!previous} onClick={() => previous && setActive(previous)} className={cn(barItem, 'text-ink-soft enabled:hover:bg-gray-50 disabled:opacity-40')}>
-                  <ChevronLeft className="size-4" aria-hidden /> Previous
-                </button>
-                <Link to="/dashboard" className={cn(barItem, 'text-action-ink hover:bg-primary-50')}>
-                  Skip for now <ChevronRight className="size-4" aria-hidden />
+              <div className="mb-3 flex items-center justify-between gap-3">
+                {previous && (
+                  <button type="button" onClick={() => setActive(previous)} className="-ml-2 flex h-9 items-center gap-1 rounded-full pl-2 pr-3 text-sm font-medium text-muted transition-colors hover:bg-gray-50 hover:text-ink">
+                    <ChevronLeft className="size-4" aria-hidden /> Back
+                  </button>
+                )}
+                <Link to="/dashboard" className="-mr-2 ml-auto flex h-9 items-center gap-1 rounded-full pl-3 pr-2 text-sm font-medium text-action-ink transition-colors hover:bg-primary-50">
+                  {activeState === 'pending_review' ? 'Go to dashboard' : 'Skip for now'} <ChevronRight className="size-4" aria-hidden />
                 </Link>
               </div>
             )}
-            <div className="flex-1 px-3 py-5 sm:px-8 sm:py-10">
-              <div key={allDone ? 'done' : activeState === 'pending_review' ? 'pending' : active} className="tab-enter">
-                {!allDone && activeStep?.failureReason && (
-                  <div className="mx-auto mb-5 w-full max-w-[600px]">
-                    <FormError message={activeStep.failureReason} />
-                  </div>
-                )}
-                {allDone ? (
-                  <div className="flex flex-col items-center gap-3 py-10 text-center">
-                    <span className="grid size-14 place-items-center rounded-full bg-success-tint text-success-ink">
-                      <ShieldCheck className="size-7" aria-hidden />
-                    </span>
-                    <h2 className="text-xl font-semibold">Your identity is verified</h2>
-                    <p className="max-w-[40ch] text-sm text-muted">Next, set up your income, wallets and split rules so your salary can be divided automatically.</p>
-                    <Button onClick={() => navigate('/dashboard')}>Continue to Setup Checklist</Button>
-                  </div>
-                ) : activeState === 'pending_review' ? (
-                  <div className="flex flex-col items-center gap-3 py-10 text-center">
-                    <span className="grid size-14 place-items-center rounded-full bg-warning-tint text-warning-ink">
-                      <Clock className="size-7" aria-hidden />
-                    </span>
-                    <h2 className="text-xl font-semibold">{active === 'identity' ? 'Your identity check is pending' : 'Your selfie is being checked'}</h2>
-                    <p className="max-w-[44ch] text-sm text-muted">This is not approved yet. We will update your status as soon as the result comes back. You can keep setting up wallets, recipients and rules in the meantime.</p>
-                    <Button variant="outline" onClick={() => void refresh()}>
-                      Check again
-                    </Button>
-                  </div>
-                ) : active === 'profile' ? (
-                  <ProfileStep
-                    initialPhone={status.data.steps.profile.phoneNumber ?? ''}
-                    onDone={async () => {
-                      await refresh()
-                      setActive('identity')
-                    }}
-                  />
-                ) : active === 'identity' ? (
-                  <IdentityStep
-                    done={done.identity}
-                    attemptsRemaining={status.data.steps.identity.attemptsRemaining ?? undefined}
-                    onDone={async () => {
-                      await refresh()
-                      setActive('liveness')
-                    }}
-                  />
-                ) : (
-                  <LivenessStep
-                    attemptsRemaining={status.data.steps.liveness.attemptsRemaining ?? undefined}
-                    onDone={async () => {
-                      await refresh()
-                      setApproved(true)
-                    }}
-                  />
-                )}
-              </div>
+            <div key={allDone ? 'done' : activeState === 'pending_review' ? 'pending' : active} className="tab-enter">
+              {!allDone && activeStep?.failureReason && (
+                <div className="mb-4">
+                  <FormError message={activeStep.failureReason} />
+                </div>
+              )}
+              {allDone ? (
+                <div className="flex flex-col items-center gap-4 py-8 text-center">
+                  <span className="grid size-20 place-items-center rounded-full bg-success-tint text-success-ink ring-8 ring-success-tint/60">
+                    <ShieldCheck className="size-10" aria-hidden />
+                  </span>
+                  <h2 className="mt-2 font-display text-2xl font-bold sm:text-[28px]">Your identity is verified</h2>
+                  <p className="max-w-[40ch] text-[15px] leading-6 text-muted">Next, set up your income, wallets and split rules so your salary can be divided automatically.</p>
+                  <Button size="lg" className="mt-2" onClick={() => navigate('/dashboard')}>
+                    Continue to Setup Checklist <ArrowRight className="size-4" aria-hidden />
+                  </Button>
+                </div>
+              ) : activeState === 'pending_review' ? (
+                <div className="flex flex-col items-center gap-4 py-8 text-center">
+                  <span className="grid size-20 place-items-center rounded-full bg-warning-tint text-warning-ink ring-8 ring-warning-tint/60">
+                    <Clock className="size-10" aria-hidden />
+                  </span>
+                  <h2 className="mt-2 font-display text-2xl font-bold sm:text-[28px]">{active === 'identity' ? 'Your identity check is pending' : 'Your selfie is being checked'}</h2>
+                  <p className="max-w-[44ch] text-[15px] leading-6 text-muted">This is not approved yet. We will update your status as soon as the result comes back. You can keep setting up wallets, recipients and rules in the meantime.</p>
+                  <Button variant="outline" size="lg" onClick={() => void refresh()}>
+                    Check again
+                  </Button>
+                </div>
+              ) : active === 'profile' ? (
+                <ProfileStep
+                  initialPhone={status.data.steps.profile.phoneNumber ?? ''}
+                  onDone={async () => {
+                    await refresh()
+                    setActive('identity')
+                  }}
+                />
+              ) : active === 'identity' ? (
+                <IdentityStep
+                  done={done.identity}
+                  attemptsRemaining={status.data.steps.identity.attemptsRemaining ?? undefined}
+                  onDone={async () => {
+                    await refresh()
+                    setActive('liveness')
+                  }}
+                />
+              ) : (
+                <LivenessStep
+                  attemptsRemaining={status.data.steps.liveness.attemptsRemaining ?? undefined}
+                  onDone={async () => {
+                    await refresh()
+                    setApproved(true)
+                  }}
+                />
+              )}
             </div>
+            {!allDone && (
+              <p className="mt-5 flex items-center justify-center gap-1.5 text-center text-xs text-muted">
+                <Lock className="size-3.5 shrink-0" aria-hidden /> Your details are sent over a secure connection.
+              </p>
+            )}
           </div>
         </div>
-      </Card>
+      </div>
 
       <Modal
         open={approved}
@@ -208,7 +263,7 @@ export default function KycPage() {
         }
       >
         <div className="mb-2 grid place-items-center">
-          <span className="grid size-16 place-items-center rounded-full bg-success-tint text-success-ink">
+          <span className="grid size-16 place-items-center rounded-full bg-success-tint text-success-ink ring-8 ring-success-tint/60">
             <Check className="size-8" aria-hidden />
           </span>
         </div>
@@ -217,12 +272,15 @@ export default function KycPage() {
   )
 }
 
-function StepShell({ title, subtitle, children }: { title: string; subtitle: string; children: React.ReactNode }) {
+function StepShell({ icon: Icon, title, subtitle, children }: { icon: LucideIcon; title: string; subtitle: string; children: React.ReactNode }) {
   return (
-    <div className="mx-auto flex w-full max-w-[600px] flex-col gap-4 sm:gap-5">
+    <div className="flex w-full flex-col gap-5">
       <div>
-        <h2 className="text-xl font-semibold text-ink">{title}</h2>
-        <p className="mt-1 text-sm text-muted">{subtitle}</p>
+        <span aria-hidden className="mb-3 grid size-12 place-items-center rounded-2xl bg-gradient-to-br max-sm:hidden from-primary-50 to-primary-150 text-action ring-1 ring-inset ring-primary-200">
+          <Icon className="size-6" />
+        </span>
+        <h2 className="font-display text-2xl font-bold tracking-tight text-ink sm:text-[28px]">{title}</h2>
+        <p className="mt-1.5 text-[15px] leading-6 text-muted">{subtitle}</p>
       </div>
       {children}
     </div>
@@ -240,7 +298,7 @@ function ProfileStep({ initialPhone, onDone }: { initialPhone: string; onDone: (
   const invalid = touched && !NG_PHONE.test(digits)
 
   return (
-    <StepShell title="Profile basics" subtitle="Tell us where you're based and how to reach you.">
+    <StepShell icon={UserRound} title="Profile basics" subtitle="Tell us where you're based and how to reach you.">
       <form
         noValidate
         className="flex flex-col gap-4"
@@ -275,7 +333,7 @@ function ProfileStep({ initialPhone, onDone }: { initialPhone: string; onDone: (
           )}
         </Field>
         <Button type="submit" size="lg" fullWidth loading={mutation.isPending} className="mt-2">
-          Save and continue
+          Save and continue <ArrowRight className="size-4" aria-hidden />
         </Button>
       </form>
     </StepShell>
@@ -301,35 +359,34 @@ function IdentityStep({ done, attemptsRemaining, onDone }: { done: boolean; atte
           : null
 
   return (
-    <StepShell title="Select verification region" subtitle="We check your ID against your account name.">
-      <div role="radiogroup" aria-label="Verification region" className="grid grid-cols-2 gap-2 sm:gap-3">
+    <StepShell icon={IdCard} title="Select verification region" subtitle="We check your ID against your account name.">
+      <div role="radiogroup" aria-label="Verification region" className="grid grid-cols-2 gap-2.5 sm:gap-3">
         <button
           type="button"
           role="radio"
           aria-checked={region === 'nigeria'}
           onClick={() => setRegion('nigeria')}
-          className={cn('flex items-start justify-between gap-2 rounded-control border p-3 text-left sm:p-4', region === 'nigeria' ? 'border-action bg-primary-50' : 'border-line hover:bg-gray-50')}
+          className="relative flex flex-col items-start gap-2.5 rounded-2xl border-2 border-action bg-gradient-to-br from-primary-50 to-surface p-3.5 text-left shadow-card sm:flex-row sm:items-center sm:gap-3"
         >
-          <span className="flex flex-col gap-1">
-            <span className="text-sm font-semibold">Nigeria Identity</span>
+          <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-xl bg-action text-white">
+            <Landmark className="size-[18px]" />
+          </span>
+          <span aria-hidden className="absolute right-3 top-3 grid size-5 place-items-center rounded-full bg-action text-white">
+            <Check className="size-3" />
+          </span>
+          <span className="flex flex-col">
+            <span className="text-sm font-semibold text-ink">Nigeria Identity</span>
             <span className="text-[13px] text-muted">BVN or NIN</span>
           </span>
-          <span aria-hidden className="grid size-5 shrink-0 place-items-center rounded-full border-2 border-action">
-            <span className="size-2.5 rounded-full bg-action" />
-          </span>
         </button>
-        <button
-          type="button"
-          role="radio"
-          aria-checked={false}
-          aria-disabled
-          disabled
-          className="flex cursor-not-allowed flex-col items-start gap-1 rounded-control border border-line p-3 text-left opacity-60 sm:p-4"
-        >
-          <span className="flex items-center gap-1.5 text-sm font-semibold">
-            <Globe className="size-4 shrink-0 max-sm:hidden" aria-hidden /> International ID
+        <button type="button" role="radio" aria-checked={false} aria-disabled disabled className="flex cursor-not-allowed flex-col items-start gap-2.5 rounded-2xl border-2 border-dashed border-line p-3.5 text-left sm:flex-row sm:items-center sm:gap-3">
+          <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-xl bg-gray-50 text-gray-600">
+            <Globe className="size-[18px]" />
           </span>
-          <span className="text-[13px] text-muted">Coming soon</span>
+          <span className="flex flex-col">
+            <span className="text-sm font-semibold text-muted">International ID</span>
+            <span className="text-[13px] text-muted">Coming soon</span>
+          </span>
         </button>
       </div>
 
@@ -344,10 +401,11 @@ function IdentityStep({ done, attemptsRemaining, onDone }: { done: boolean; atte
           if (/^\d{11}$/.test(id)) mutation.mutate()
         }}
       >
-        <div className="flex flex-col items-start gap-1.5">
+        <div className="flex flex-col gap-1.5">
           <p className="text-sm font-medium text-ink-soft">Verification method</p>
           <Segmented
             label="ID type"
+            className="w-full [&>[role=tab]]:flex-1"
             value={method}
             onValueChange={(v) => {
               setMethod(v)
@@ -361,7 +419,13 @@ function IdentityStep({ done, attemptsRemaining, onDone }: { done: boolean; atte
           />
         </div>
         <FormError message={message} />
-        <Field label={label} error={invalid ? 'Enter exactly 11 digits' : undefined} hint={method === 'bvn' ? 'Dial *565*0# on your registered phone to get your BVN.' : 'Your 11-digit NIN from your NIN slip.'}>
+        <Field label={label} error={invalid ? 'Enter exactly 11 digits' : undefined} hint={
+            <span className="flex justify-between gap-3">
+              <span>{method === 'bvn' ? 'Dial *565*0# on your registered phone to get your BVN.' : 'Your 11-digit NIN from your NIN slip.'}</span>
+              <span className="shrink-0 tabular-nums">{id.length}/11</span>
+            </span>
+          }
+        >
           <Input
             inputMode="numeric"
             autoComplete="off"
@@ -369,11 +433,12 @@ function IdentityStep({ done, attemptsRemaining, onDone }: { done: boolean; atte
             value={id}
             onChange={(e) => setId(e.target.value.replace(/\D/g, ''))}
             placeholder="22234918239"
+            className="tracking-[0.12em] tabular-nums placeholder:tracking-normal"
           />
         </Field>
         {attemptsRemaining !== undefined && attemptsRemaining < 3 && <p className="text-[13px] text-muted">{attemptsRemaining} {attemptsRemaining === 1 ? 'attempt' : 'attempts'} remaining.</p>}
         <Button type="submit" size="lg" fullWidth loading={mutation.isPending} className="mt-2">
-          Verify {method.toUpperCase()}
+          Verify {method.toUpperCase()} <ArrowRight className="size-4" aria-hidden />
         </Button>
       </form>
     </StepShell>
@@ -392,7 +457,7 @@ function LivenessStep({ attemptsRemaining, onDone }: { attemptsRemaining?: numbe
           ? errorMessage(err)
           : null
   return (
-    <StepShell title="Biometrics liveness" subtitle="Take a quick selfie so we can confirm it's really you.">
+    <StepShell icon={ScanFace} title="Biometrics liveness" subtitle="Take a quick selfie so we can confirm it's really you.">
       <FormError message={message} />
       <Liveness busy={mutation.isPending} onCapture={(b) => mutation.mutate(b)} />
       {attemptsRemaining !== undefined && attemptsRemaining < 5 && <p className="text-center text-[13px] text-muted">{attemptsRemaining} {attemptsRemaining === 1 ? 'attempt' : 'attempts'} remaining.</p>}

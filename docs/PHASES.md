@@ -311,6 +311,15 @@ No state library beyond TanStack Query and React context. No UI kit beyond small
 
 **Planned commit:** `fix(kyc): match the design layout and work on phones`
 
+**13d. Richer verification screen (Done, sample of the new look, light theme)**
+- The form card is the only raised surface; the steps sit in a narrow, plain column beside it (a compact row on phones and tablets).
+- Steps go in order: a later step is locked until the earlier ones are done, and finished steps can be revisited.
+- Back and Skip for now share a row above the step, as in the design; the main button closes the form.
+- Slimmer side margins on every page so content is not squeezed.
+- A tinted status block with an icon for each state, a clearer ID choice, a digit counter and a smaller camera stage.
+
+**Planned commit:** `style(kyc): richer verification screen`
+
 ---
 
 ## Deliberate design corrections to Figma

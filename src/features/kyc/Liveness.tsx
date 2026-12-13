@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { Camera, ImageUp } from 'lucide-react'
+import { Camera, ImageUp, ScanFace } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
+import { cn } from '@/lib/cn'
 
 interface LivenessProps {
   busy: boolean
@@ -20,7 +21,7 @@ export function Liveness({ busy, onCapture }: LivenessProps) {
   const [problem, setProblem] = useState<string | null>(() =>
     cameraSupported()
       ? null
-      : "This browser can't open the camera. Upload a clear selfie instead.",
+      : "This browser can't open the camera.",
   )
 
   useEffect(() => {
@@ -37,7 +38,7 @@ export function Liveness({ busy, onCapture }: LivenessProps) {
         }
         setReady(true)
       })
-      .catch(() => setProblem('Camera access was blocked. Allow it in your browser settings, or upload a clear selfie instead.'))
+      .catch(() => setProblem('Camera is blocked. Allow it in your browser, or upload a selfie.'))
     return () => {
       cancelled = true
       stream.current?.getTracks().forEach((t) => t.stop())
@@ -79,18 +80,21 @@ export function Liveness({ busy, onCapture }: LivenessProps) {
 
   return (
     <div className="flex flex-col items-center gap-4">
-      <div className="grid w-full place-items-center rounded-[1.25rem] bg-gray-50 px-4 py-4 sm:py-6">
-        <div className="relative aspect-square w-full max-w-[180px] overflow-hidden rounded-full bg-gray-100 ring-4 ring-primary-100 sm:max-w-[260px]">
-          <video ref={video} playsInline muted aria-label="Camera preview" className="size-full -scale-x-100 object-cover" />
+      {/* a soft "camera stage" that frames the oval; it shrinks when there is no camera to show */}
+      <div className="grid w-full place-items-center rounded-[1.5rem] border border-primary-100 bg-[radial-gradient(70%_80%_at_50%_40%,#ffffff_0%,#ebf6fe_80%)] px-4 py-4">
+        <div className={cn('relative aspect-square w-full rounded-full bg-surface p-1.5 shadow-card ring-2 ring-primary-400', noCamera ? 'max-w-[112px]' : 'max-w-[180px] sm:max-w-[210px]')}>
+          <div className="size-full overflow-hidden rounded-full bg-primary-50">
+            <video ref={video} playsInline muted aria-label="Camera preview" className="size-full -scale-x-100 object-cover" />
+          </div>
           {!ready && (
-            <div className="absolute inset-0 grid place-items-center text-sm text-muted">
-              <Camera className="size-8" aria-hidden />
+            <div className="absolute inset-0 grid place-items-center text-action">
+              <ScanFace className={noCamera ? 'size-10' : 'size-14'} strokeWidth={1.25} aria-hidden />
               {!problem && <span className="sr-only">Starting camera</span>}
             </div>
           )}
         </div>
       </div>
-      <p className="text-center text-sm text-muted">Position your face inside the oval, in good light, with no hat or glasses.</p>
+      <p className="text-center text-[13px] leading-5 text-muted">Face inside the oval, good light, no hat or glasses.</p>
       {problem && (
         <p role="alert" className="max-w-[44ch] text-center text-sm text-danger-ink">
           {problem}

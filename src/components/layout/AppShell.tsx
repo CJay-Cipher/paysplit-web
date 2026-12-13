@@ -32,7 +32,7 @@ export function AppShell() {
         Skip to main content
       </a>
       <header className="sticky top-0 z-30 border-b border-line bg-surface/85 shadow-[0_8px_24px_-18px_rgb(16_40_80/0.35)] backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-[1400px] items-center justify-between gap-4 px-3 sm:px-6 md:grid md:grid-cols-[1fr_auto_1fr] lg:px-10">
+        <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-4 px-3 sm:px-5 md:grid md:grid-cols-[1fr_auto_1fr] lg:px-6">
           <Link to="/dashboard" aria-label="Paysplit dashboard" className="justify-self-start">
             <Logo />
           </Link>
@@ -68,7 +68,7 @@ export function AppShell() {
           </div>
         </div>
       </header>
-      <main id="main" className="mx-auto w-full max-w-[1400px] px-3 pb-16 pt-5 sm:px-6 sm:pt-6 lg:px-10">
+      <main id="main" className="mx-auto w-full max-w-[1440px] px-3 pb-16 pt-5 sm:px-5 sm:pt-6 lg:px-6">
         <div key={pathname} className="page-enter">
           <Outlet />
         </div>

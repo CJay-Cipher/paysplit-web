@@ -13,15 +13,15 @@ describe('KycPage', () => {
     stubFetch(200, notStarted)
     renderWithProviders(<KycPage />)
 
-    expect(await screen.findByRole('button', { name: /previous/i })).toBeDisabled()
-    expect(screen.getByRole('link', { name: /skip for now/i })).toHaveAttribute('href', '/dashboard')
+    expect(await screen.findByRole('link', { name: /skip for now/i })).toHaveAttribute('href', '/dashboard')
+    expect(screen.queryByRole('button', { name: 'Back' })).not.toBeInTheDocument()
   })
 
-  it('goes back a step from the bar above the form', async () => {
+  it('goes back a step from the top of the form', async () => {
     stubFetch(200, profileDone)
     renderWithProviders(<KycPage />)
 
-    await userEvent.click(await screen.findByRole('button', { name: /previous/i }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Back' }))
 
     expect(screen.getByRole('heading', { name: 'Profile basics' })).toBeInTheDocument()
   })
