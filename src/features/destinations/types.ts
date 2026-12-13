@@ -54,6 +54,8 @@ export interface ActivityItem {
   direction: 'in' | 'out'
   status: string
   createdAt: string | null
+  /** The wallet's or beneficiary's category, when the API sends one */
+  category: string | null
 }
 
 export interface Bank {

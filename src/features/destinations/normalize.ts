@@ -70,6 +70,16 @@ export function toBeneficiary(raw: Raw): Beneficiary {
   }
 }
 
+export function categoryOf(...sources: (Raw | null)[]): string | null {
+  for (const source of sources) {
+    if (!source) continue
+    const category = obj(source, 'category')
+    const name = (category ? str(category, 'name') : null) ?? str(source, 'categoryName')
+    if (name) return name
+  }
+  return null
+}
+
 /** Works for wallet activity, wallet history and beneficiary transfer history rows. */
 export function toActivity(raw: Raw): ActivityItem {
   const typeText = `${str(raw, 'type', 'kind', 'category') ?? ''} ${str(raw, 'direction') ?? ''}`.toLowerCase()
@@ -90,6 +100,7 @@ export function toActivity(raw: Raw): ActivityItem {
     direction: signed < 0 ? 'out' : outgoing ? 'out' : 'in',
     status: (str(raw, 'status') ?? 'success').toLowerCase(),
     createdAt: str(raw, 'createdAt', 'timestamp', 'date'),
+    category: categoryOf(raw, wallet, beneficiary),
   }
 }
 

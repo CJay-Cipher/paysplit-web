@@ -1,48 +1,54 @@
 import { useState } from 'react'
 import { Plus, Wallet as WalletIcon } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
-import { Card } from '@/components/ui/Card'
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/Feedback'
 import { SearchBox } from '@/components/ui/SearchBox'
 import { Segmented } from '@/components/ui/Tabs'
-import { ActivityList } from './ActivityList'
+import { LedgerTable } from '@/features/transactions/LedgerTable'
+import { TransactionDetailModal } from '@/features/transactions/TransactionDetailModal'
 import { useWalletActivity, useWallets } from './api'
+import { LedgerTray } from './LedgerTray'
 import { WalletCard } from './WalletCard'
 
 type Direction = 'all' | 'in' | 'out'
+
+const GRID = 'grid gap-4 sm:grid-cols-2 lg:grid-cols-3'
+const FRAME = 'rounded-[1.5rem] border border-line bg-surface'
 
 export function WalletsTab({ onCreate }: { onCreate: () => void }) {
   const wallets = useWallets()
   const [direction, setDirection] = useState<Direction>('all')
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
+  const [openId, setOpenId] = useState<string | null>(null)
   const activity = useWalletActivity({ page, direction, search })
 
   return (
-    <div className="flex flex-col gap-6">
+    <>
       {wallets.isPending ? (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" role="status" aria-label="Loading wallets">
+        <div className={GRID} role="status" aria-label="Loading wallets">
           {[0, 1, 2].map((i) => (
-            <div key={i} className="flex flex-col gap-4 rounded-[1.5rem] border border-line bg-surface p-3.5 shadow-card sm:p-5">
+            <div key={i} className={`flex flex-col gap-4 p-4 sm:p-5 ${FRAME}`}>
               <div className="flex items-center gap-3">
-                <Skeleton className="size-9 shrink-0 rounded-full sm:size-11" />
+                <Skeleton className="size-11 shrink-0 rounded-xl" />
                 <div className="flex flex-1 flex-col gap-2">
-                  <Skeleton className="h-3.5 w-2/5" />
-                  <Skeleton className="h-3 w-1/4" />
+                  <Skeleton className="h-3.5 w-3/5" />
+                  <Skeleton className="h-3 w-2/5" />
                 </div>
+                <Skeleton className="h-6 w-24" />
               </div>
-              <Skeleton className="h-10 w-32 sm:h-11" />
-              <Skeleton className="h-2 w-full rounded-full" />
-              <Skeleton className="h-3 w-1/2" />
+              <Skeleton className="h-3 w-full" />
+              <Skeleton className="h-4 w-full rounded-full" />
+              <Skeleton className="mt-1 h-3 w-1/2" />
             </div>
           ))}
         </div>
       ) : wallets.isError ? (
-        <Card>
+        <div className={FRAME}>
           <ErrorState error={wallets.error} onRetry={() => void wallets.refetch()} />
-        </Card>
+        </div>
       ) : wallets.data.length === 0 ? (
-        <Card>
+        <div className={FRAME}>
           <EmptyState
             icon={WalletIcon}
             title="No wallet yet"
@@ -53,9 +59,9 @@ export function WalletsTab({ onCreate }: { onCreate: () => void }) {
               </Button>
             }
           />
-        </Card>
+        </div>
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <ul className={GRID}>
           {wallets.data.map((w) => (
             <li key={w.id} className="contents">
               <WalletCard wallet={w} />
@@ -64,14 +70,23 @@ export function WalletsTab({ onCreate }: { onCreate: () => void }) {
         </ul>
       )}
 
-      <Card className="p-3 sm:p-5">
-        <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-          <h2 className="text-[15px] font-semibold sm:text-lg">All Wallet Activity</h2>
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+      <LedgerTray
+        title="All Wallet Activity"
+        tools={
+          <>
+            <SearchBox
+              label="Search wallet activity"
+              placeholder="Search"
+              className="sm:w-56"
+              onSearch={(v) => {
+                setSearch(v)
+                setPage(1)
+              }}
+            />
             <Segmented
               label="Filter activity"
-              size="sm"
               fill
+              className="border border-line"
               value={direction}
               onValueChange={(v) => {
                 setDirection(v)
@@ -83,24 +98,20 @@ export function WalletsTab({ onCreate }: { onCreate: () => void }) {
                 { value: 'out', label: 'Money out' },
               ]}
             />
-            <SearchBox
-              label="Search wallet activity"
-              placeholder="Search activity"
-              className="sm:w-64"
-              onSearch={(v) => {
-                setSearch(v)
-                setPage(1)
-              }}
-            />
-          </div>
-        </div>
-        <ActivityList
+          </>
+        }
+      >
+        <LedgerTable
           query={activity}
           onPageChange={setPage}
+          onSelect={(item) => setOpenId(item.id)}
+          caption="Wallet activity"
+          noun="activity entries"
           emptyTitle={search ? 'No matching activity' : 'No activity yet'}
           emptyDescription={search ? 'Try a different search.' : 'Money moving in and out of your wallets will show up here.'}
         />
-      </Card>
-    </div>
+      </LedgerTray>
+      <TransactionDetailModal id={openId} onClose={() => setOpenId(null)} />
+    </>
   )
 }

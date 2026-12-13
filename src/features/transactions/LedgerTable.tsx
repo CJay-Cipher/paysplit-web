@@ -4,28 +4,37 @@ import { StatusBadge } from '@/components/ui/Badge'
 import { EmptyState, ErrorState, Refreshing, Skeleton } from '@/components/ui/Feedback'
 import { Pagination } from '@/components/ui/Pagination'
 import type { Paged } from '@/features/destinations/api'
+import type { ActivityItem } from '@/features/destinations/types'
 import { cn } from '@/lib/cn'
 import { formatDate, formatDateTime } from '@/lib/format'
 import { formatKobo } from '@/lib/money'
 import { LedgerSurface } from './LedgerSurface'
-import type { Transaction, TransactionType } from './normalize'
+import type { TransactionType } from './normalize'
+
+/** A transaction, or a wallet or recipient history row (which has no type). */
+type Row = ActivityItem & { type?: TransactionType }
 
 interface Props {
-  query: UseQueryResult<Paged<Transaction>>
+  query: UseQueryResult<Paged<Row>>
   onPageChange: (page: number) => void
-  onSelect: (item: Transaction) => void
+  onSelect: (item: Row) => void
   emptyTitle: string
   emptyDescription: string
+  /** What the table holds, for screen readers and the page count */
+  caption?: string
+  noun?: string
 }
 
 const TYPE_LABEL: Record<TransactionType, string | null> = { wallet: 'Wallet', beneficiary: 'Beneficiary', salary: 'Salary', other: null }
 
+const typeLabel = (t: Row) => (t.type ? TYPE_LABEL[t.type] : null)
+
 /** Money in is green; money out is blue to your own wallets and red to other people, as the design has it. */
-const toneOf = (t: Transaction) => (t.direction === 'in' ? 'in' : t.type === 'wallet' ? 'wallet' : 'out')
+const toneOf = (t: Row) => (t.direction === 'in' ? 'in' : t.type === 'wallet' ? 'wallet' : 'out')
 const AMOUNT = { in: 'text-success-ink', wallet: 'text-action-ink', out: 'text-danger-ink' }
 const MARK = { in: 'bg-success-tint text-success-ink', wallet: 'bg-primary-50 text-action-ink', out: 'bg-danger-tint text-danger-ink' }
 
-function Mark({ item }: { item: Transaction }) {
+function Mark({ item }: { item: Row }) {
   const Icon = item.direction === 'in' ? ArrowDownLeft : ArrowUpRight
   return (
     <span className={cn('grid size-8 shrink-0 place-items-center rounded-full', MARK[toneOf(item)])}>
@@ -35,7 +44,7 @@ function Mark({ item }: { item: Transaction }) {
   )
 }
 
-function Amount({ item }: { item: Transaction }) {
+function Amount({ item }: { item: Row }) {
   return <span className={cn('font-semibold tabular-nums', AMOUNT[toneOf(item)])}>{formatKobo(item.direction === 'out' ? -item.amount : item.amount, { signed: true })}</span>
 }
 
@@ -64,7 +73,7 @@ function LedgerSkeleton() {
   )
 }
 
-export function LedgerTable({ query, onPageChange, onSelect, emptyTitle, emptyDescription }: Props) {
+export function LedgerTable({ query, onPageChange, onSelect, emptyTitle, emptyDescription, caption = 'Transactions', noun }: Props) {
   if (query.isPending) return <LedgerSkeleton />
   if (query.isError) {
     return (
@@ -87,7 +96,7 @@ export function LedgerTable({ query, onPageChange, onSelect, emptyTitle, emptyDe
       <LedgerSurface>
         {/* Tablet and desktop: table. Reference and date join at desktop width. */}
         <table className="hidden w-full text-left text-sm md:table">
-          <caption className="sr-only">Transactions</caption>
+          <caption className="sr-only">{caption}</caption>
           <thead>
             <tr className="border-b border-line text-xs text-muted">
               <th scope="col" className="hidden px-4 py-3 font-medium lg:table-cell">Reference</th>
@@ -104,7 +113,7 @@ export function LedgerTable({ query, onPageChange, onSelect, emptyTitle, emptyDe
           <tbody>
             {items.map((item) => {
               const name = item.subtitle ?? item.title
-              const category = item.category ?? TYPE_LABEL[item.type]
+              const category = item.category ?? typeLabel(item)
               return (
                 // The whole row opens the details; the name is the button for keyboard and screen readers.
                 <tr key={item.id} onClick={() => onSelect(item)} className="cursor-pointer border-b border-line last:border-0 hover:bg-primary-50/50">
@@ -152,7 +161,7 @@ export function LedgerTable({ query, onPageChange, onSelect, emptyTitle, emptyDe
                   <button type="button" onClick={() => onSelect(item)} aria-label={`View details: ${name}`} className="block max-w-full truncate rounded text-left text-sm font-medium text-ink after:absolute after:inset-0">
                     {name}
                   </button>
-                  <p className="truncate text-xs text-muted">{[formatDate(item.createdAt), item.category ?? TYPE_LABEL[item.type]].filter(Boolean).join(' · ')}</p>
+                  <p className="truncate text-xs text-muted">{[formatDate(item.createdAt), item.category ?? typeLabel(item)].filter(Boolean).join(' · ')}</p>
                 </div>
                 <div className="flex shrink-0 flex-col items-end gap-1 text-sm">
                   <Amount item={item} />
@@ -164,7 +173,7 @@ export function LedgerTable({ query, onPageChange, onSelect, emptyTitle, emptyDe
         </ul>
       </LedgerSurface>
       <div className="px-2 pb-1">
-        <Pagination info={pagination} onPageChange={onPageChange} />
+        <Pagination info={pagination} onPageChange={onPageChange} noun={noun} />
       </div>
     </Refreshing>
   )

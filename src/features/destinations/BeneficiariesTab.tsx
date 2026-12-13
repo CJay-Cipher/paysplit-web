@@ -3,26 +3,58 @@ import { Eye, Pencil, Plus, Trash2, Users } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
 import { StatusBadge } from '@/components/ui/Badge'
-import { Card } from '@/components/ui/Card'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
-import { EmptyState, ErrorState, ListSkeleton, Refreshing } from '@/components/ui/Feedback'
+import { EmptyState, ErrorState, Refreshing, Skeleton } from '@/components/ui/Feedback'
 import { Pagination } from '@/components/ui/Pagination'
 import { SearchBox } from '@/components/ui/SearchBox'
 import { Segmented } from '@/components/ui/Tabs'
 import { useToast } from '@/components/ui/toast-context'
+import { LedgerSurface } from '@/features/transactions/LedgerSurface'
 import { formatDate, initials } from '@/lib/format'
 import { useBeneficiaries, useDeleteBeneficiary } from './api'
 import { BeneficiaryFormModal } from './BeneficiaryFormModal'
+import { LedgerTray } from './LedgerTray'
 import type { Beneficiary } from './types'
 
 type Status = 'all' | 'active' | 'paused'
 
+const ACTION = 'grid size-9 place-items-center rounded-full text-ink-soft hover:bg-gray-50'
+
 function Avatar({ name }: { name: string }) {
   const [first, ...rest] = name.split(' ')
   return (
-    <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full bg-primary-100 text-[13px] font-semibold text-primary-800">
+    <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full bg-primary-100 text-xs font-semibold text-primary-800">
       {initials(first, rest[rest.length - 1])}
     </span>
+  )
+}
+
+/** Active is the normal state, so only a paused recipient is marked. */
+const Paused = ({ who }: { who: Beneficiary }) => (who.status === 'paused' ? <StatusBadge status="paused" /> : null)
+
+function Category({ name }: { name: string | null }) {
+  if (!name) return <span className="text-muted">—</span>
+  return <span className="inline-block max-w-[140px] truncate rounded-lg border border-line bg-panel px-2.5 py-1 align-middle text-xs text-ink-soft">{name}</span>
+}
+
+function Rows() {
+  return (
+    <LedgerSurface>
+      <div role="status" aria-label="Loading beneficiaries" className="divide-y divide-line">
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} className="flex items-center gap-3 px-3 py-3.5 sm:px-4">
+            <Skeleton className="size-8 shrink-0 rounded-full" />
+            <div className="flex min-w-0 flex-1 flex-col gap-2">
+              <Skeleton className="h-3.5 w-40 max-w-full" />
+              <Skeleton className="h-3 w-28 md:hidden" />
+            </div>
+            <Skeleton className="hidden h-3.5 w-28 md:block" />
+            <Skeleton className="hidden h-6 w-20 lg:block" />
+            <Skeleton className="h-6 w-24" />
+          </div>
+        ))}
+      </div>
+    </LedgerSurface>
   )
 }
 
@@ -35,13 +67,14 @@ export function BeneficiariesTab({ onAdd }: { onAdd: () => void }) {
   const remove = useDeleteBeneficiary()
   const [editing, setEditing] = useState<Beneficiary | null>(null)
   const [deleting, setDeleting] = useState<Beneficiary | null>(null)
+  const filtered = search !== '' || status !== 'all'
 
   const actions = (b: Beneficiary) => (
-    <div className="flex items-center justify-end gap-1">
-      <Link to={`/destinations/beneficiaries/${b.id}`} aria-label={`View recipient, ${b.name}`} className="grid size-9 place-items-center rounded-full text-ink-soft hover:bg-gray-50">
+    <div className="flex items-center justify-end">
+      <Link to={`/destinations/beneficiaries/${b.id}`} aria-label={`View recipient, ${b.name}`} className={ACTION}>
         <Eye className="size-4" aria-hidden />
       </Link>
-      <button type="button" aria-label={`Edit ${b.name}`} onClick={() => setEditing(b)} className="grid size-9 place-items-center rounded-full text-ink-soft hover:bg-gray-50">
+      <button type="button" aria-label={`Edit ${b.name}`} onClick={() => setEditing(b)} className={ACTION}>
         <Pencil className="size-4" aria-hidden />
       </button>
       <button type="button" aria-label={`Delete ${b.name}`} onClick={() => setDeleting(b)} className="grid size-9 place-items-center rounded-full text-danger-ink hover:bg-danger-tint">
@@ -51,14 +84,23 @@ export function BeneficiariesTab({ onAdd }: { onAdd: () => void }) {
   )
 
   return (
-    <Card className="p-3 sm:p-5">
-      <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <h2 className="text-[15px] font-semibold sm:text-lg">All Beneficiaries</h2>
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+    <LedgerTray
+      title="All Beneficiaries"
+      tools={
+        <>
+          <SearchBox
+            label="Search beneficiaries"
+            placeholder="Search"
+            className="sm:w-56"
+            onSearch={(v) => {
+              setSearch(v)
+              setPage(1)
+            }}
+          />
           <Segmented
             label="Filter by status"
-            size="sm"
             fill
+            className="border border-line"
             value={status}
             onValueChange={(v) => {
               setStatus(v)
@@ -70,93 +112,90 @@ export function BeneficiariesTab({ onAdd }: { onAdd: () => void }) {
               { value: 'paused', label: 'Paused' },
             ]}
           />
-          <SearchBox
-            label="Search beneficiaries"
-            placeholder="Search recipients"
-            className="sm:w-64"
-            onSearch={(v) => {
-              setSearch(v)
-              setPage(1)
-            }}
-          />
-        </div>
-      </div>
-
+        </>
+      }
+    >
       {list.isPending ? (
-        <ListSkeleton label="Loading beneficiaries" />
+        <Rows />
       ) : list.isError ? (
-        <ErrorState error={list.error} onRetry={() => void list.refetch()} />
+        <LedgerSurface>
+          <ErrorState error={list.error} onRetry={() => void list.refetch()} />
+        </LedgerSurface>
       ) : list.data.items.length === 0 ? (
-        <EmptyState
-          icon={Users}
-          title={search || status !== 'all' ? 'No matching recipients' : 'No beneficiary yet'}
-          description={search || status !== 'all' ? 'Try another search or filter.' : 'Add the people or accounts that should receive a share of your salary.'}
-          action={
-            !search && status === 'all' ? (
-              <Button onClick={onAdd}>
-                <Plus className="size-4" aria-hidden /> Add beneficiary
-              </Button>
-            ) : undefined
-          }
-        />
+        <LedgerSurface>
+          <EmptyState
+            icon={Users}
+            title={filtered ? 'No matching recipients' : 'No beneficiary yet'}
+            description={filtered ? 'Try another search or filter.' : 'Add the people or accounts that should receive a share of your salary.'}
+            action={
+              filtered ? undefined : (
+                <Button onClick={onAdd}>
+                  <Plus className="size-4" aria-hidden /> Add beneficiary
+                </Button>
+              )
+            }
+          />
+        </LedgerSurface>
       ) : (
         <Refreshing busy={list.isPlaceholderData}>
-          <table className="hidden w-full text-left text-sm lg:table">
-            <caption className="sr-only">Beneficiaries</caption>
-            <thead>
-              <tr className="border-b border-line text-[13px] text-muted">
-                <th scope="col" className="px-3 py-3 font-medium">Recipient</th>
-                <th scope="col" className="px-3 py-3 font-medium">Bank</th>
-                <th scope="col" className="px-3 py-3 font-medium">Account</th>
-                <th scope="col" className="px-3 py-3 font-medium">Category</th>
-                <th scope="col" className="px-3 py-3 font-medium">Next split</th>
-                <th scope="col" className="px-3 py-3 font-medium">Status</th>
-                <th scope="col" className="px-3 py-3 text-right font-medium">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {list.data.items.map((b) => (
-                <tr key={b.id} className="border-b border-line/70 last:border-0">
-                  <td className="px-3 py-3.5">
-                    <div className="flex items-center gap-3">
-                      <Avatar name={b.name} />
-                      <span className="font-medium text-ink">{b.name}</span>
-                    </div>
-                  </td>
-                  <td className="px-3 py-3.5 text-ink-soft">{b.bankName ?? '—'}</td>
-                  <td className="px-3 py-3.5 tabular-nums text-ink-soft">{b.accountNumber ?? '—'}</td>
-                  <td className="px-3 py-3.5 text-ink-soft">{b.categoryName ?? '—'}</td>
-                  <td className="px-3 py-3.5 text-ink-soft">{b.nextSplit ? formatDate(b.nextSplit) : '—'}</td>
-                  <td className="px-3 py-3.5">
-                    <StatusBadge status={b.status} />
-                  </td>
-                  <td className="px-3 py-2.5">{actions(b)}</td>
+          <LedgerSurface>
+            {/* Tablet and desktop: table. Category and next split join at desktop width. */}
+            <table className="hidden w-full text-left text-sm md:table">
+              <caption className="sr-only">Beneficiaries</caption>
+              <thead>
+                <tr className="border-b border-line text-xs text-muted">
+                  <th scope="col" className="px-4 py-3 font-medium">Recipient</th>
+                  <th scope="col" className="px-3 py-3 font-medium">Bank</th>
+                  <th scope="col" className="px-3 py-3 font-medium">Account</th>
+                  <th scope="col" className="hidden px-3 py-3 font-medium lg:table-cell">Category</th>
+                  <th scope="col" className="hidden px-3 py-3 font-medium lg:table-cell">Next split</th>
+                  <th scope="col" className="px-4 py-3 text-right font-medium">Actions</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {list.data.items.map((b) => (
+                  <tr key={b.id} className="border-b border-line last:border-0 hover:bg-primary-50/50">
+                    <td className="px-4 py-2">
+                      <div className="flex items-center gap-3">
+                        <Avatar name={b.name} />
+                        <span className="font-medium text-ink">{b.name}</span>
+                        <Paused who={b} />
+                      </div>
+                    </td>
+                    <td className="px-3 py-2 text-ink-soft">{b.bankName ?? '—'}</td>
+                    <td className="px-3 py-2 tabular-nums text-ink-soft">{b.accountNumber ?? '—'}</td>
+                    <td className="hidden px-3 py-2 lg:table-cell">
+                      <Category name={b.categoryName} />
+                    </td>
+                    <td className="hidden whitespace-nowrap px-3 py-2 font-medium text-ink lg:table-cell">{b.nextSplit ? formatDate(b.nextSplit) : '—'}</td>
+                    <td className="px-3 py-2">{actions(b)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
 
-          <ul className="flex flex-col divide-y divide-line lg:hidden">
-            {list.data.items.map((b) => (
-              <li key={b.id} className="flex flex-col gap-3 py-4">
-                <div className="flex items-start gap-3">
-                  <Avatar name={b.name} />
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate font-medium text-ink">{b.name}</p>
-                    <p className="truncate text-[13px] text-muted">
-                      {b.bankName ?? '—'} · {b.accountNumber ?? '—'}
-                    </p>
+            <ul className="flex flex-col divide-y divide-line md:hidden">
+              {list.data.items.map((b) => (
+                <li key={b.id} className="px-3 pb-1.5 pt-3">
+                  <div className="flex items-start gap-3">
+                    <Avatar name={b.name} />
+                    <div className="min-w-0 flex-1 text-xs text-muted">
+                      <p className="truncate text-sm font-medium text-ink">{b.name}</p>
+                      <p className="truncate">
+                        {b.bankName ?? '—'} · {b.accountNumber ?? '—'}
+                      </p>
+                      <p>{[b.categoryName, b.nextSplit ? `Next split ${formatDate(b.nextSplit)}` : null].filter(Boolean).join(' · ')}</p>
+                    </div>
+                    <Paused who={b} />
                   </div>
-                  <StatusBadge status={b.status} />
-                </div>
-                <div className="flex items-center justify-between text-[13px] text-muted">
-                  <span>{[b.categoryName, b.nextSplit ? `Next split ${formatDate(b.nextSplit)}` : null].filter(Boolean).join(' · ')}</span>
                   {actions(b)}
-                </div>
-              </li>
-            ))}
-          </ul>
-          <Pagination info={list.data.pagination} onPageChange={setPage} noun="recipients" />
+                </li>
+              ))}
+            </ul>
+          </LedgerSurface>
+          <div className="px-2 pb-1">
+            <Pagination info={list.data.pagination} onPageChange={setPage} noun="recipients" />
+          </div>
         </Refreshing>
       )}
 
@@ -173,6 +212,6 @@ export function BeneficiariesTab({ onAdd }: { onAdd: () => void }) {
           toast.success('Recipient deleted.')
         }}
       />
-    </Card>
+    </LedgerTray>
   )
 }

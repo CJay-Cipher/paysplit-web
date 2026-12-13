@@ -1,3 +1,4 @@
+import { categoryIcon } from './category-icon'
 import { listOf, toActivity, toBeneficiary, toWallet } from './normalize'
 
 describe('toWallet', () => {
@@ -33,6 +34,23 @@ describe('toActivity', () => {
   it('uses the sign of the amount when present', () => {
     expect(toActivity({ id: '3', amount: -300 })).toMatchObject({ direction: 'out', amount: 300 })
     expect(toActivity({ id: '4', signedAmount: -200 })).toMatchObject({ direction: 'out', amount: 200 })
+  })
+})
+
+describe('activity category', () => {
+  it('comes from the row, the wallet or the recipient', () => {
+    expect(toActivity({ id: '1', categoryName: 'Rent' }).category).toBe('Rent')
+    expect(toActivity({ id: '2', wallet: { category: { name: 'Savings' } } }).category).toBe('Savings')
+    expect(toActivity({ id: '3', beneficiary: { categoryName: 'Family' } }).category).toBe('Family')
+    expect(toActivity({ id: '4' }).category).toBeNull()
+  })
+})
+
+describe('categoryIcon', () => {
+  it('matches a category by word and falls back to a wallet', () => {
+    expect(categoryIcon('Travel')).not.toBe(categoryIcon(null))
+    expect(categoryIcon('Vacation')).toBe(categoryIcon('Travel'))
+    expect(categoryIcon('Something else')).toBe(categoryIcon(null))
   })
 })
 

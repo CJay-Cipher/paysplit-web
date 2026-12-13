@@ -1,4 +1,5 @@
 import { isRaw, num, obj, str, type Raw } from '@/lib/loose'
+import { categoryOf } from '@/features/destinations/normalize'
 import type { ActivityItem } from '@/features/destinations/types'
 
 /**
@@ -10,8 +11,6 @@ export type TransactionType = 'wallet' | 'beneficiary' | 'salary' | 'other'
 
 export interface Transaction extends ActivityItem {
   type: TransactionType
-  /** The wallet's or beneficiary's category, when the API sends one */
-  category: string | null
 }
 
 function typeOf(raw: Raw): TransactionType {
@@ -22,16 +21,6 @@ function typeOf(raw: Raw): TransactionType {
   if (obj(raw, 'wallet')) return 'wallet'
   if (obj(raw, 'beneficiary')) return 'beneficiary'
   return 'other'
-}
-
-function categoryOf(...sources: (Raw | null)[]): string | null {
-  for (const source of sources) {
-    if (!source) continue
-    const category = obj(source, 'category')
-    const name = (category ? str(category, 'name') : null) ?? str(source, 'categoryName')
-    if (name) return name
-  }
-  return null
 }
 
 export function toTransaction(raw: Raw): Transaction {

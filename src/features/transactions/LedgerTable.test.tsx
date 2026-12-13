@@ -2,6 +2,7 @@ import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { UseQueryResult } from '@tanstack/react-query'
 import type { Paged } from '@/features/destinations/api'
+import { toActivity } from '@/features/destinations/normalize'
 import { renderWithProviders } from '@/test/render'
 import { LedgerTable } from './LedgerTable'
 import { toTransaction, type Transaction } from './normalize'
@@ -28,5 +29,13 @@ describe('LedgerTable', () => {
     expect(onSelect).toHaveBeenCalledTimes(1)
     await userEvent.click(table.getByText('PAY-2'))
     expect(onSelect).toHaveBeenLastCalledWith(expect.objectContaining({ id: 't2' }))
+  })
+
+  it('takes history rows that have no type, under their own name', () => {
+    const rows = [toActivity({ id: 'a1', amount: 500_00, reference: 'PAY-3', walletName: 'Rent' })]
+    const history = { ...query, data: { items: rows, pagination: { total: 1, page: 1, limit: 8, pages: 1 } } } as unknown as UseQueryResult<Paged<Transaction>>
+    renderWithProviders(<LedgerTable query={history} onPageChange={() => {}} onSelect={() => {}} caption="Wallet activity" noun="entries" emptyTitle="None" emptyDescription="None" />)
+    expect(screen.getByRole('table', { name: 'Wallet activity' })).toBeInTheDocument()
+    expect(screen.getByText(/of 1 entries/)).toBeInTheDocument()
   })
 })

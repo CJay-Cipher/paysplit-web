@@ -7,6 +7,7 @@ import { PageHeader } from '@/components/layout/PageHeader'
 import { KycNotice } from '@/features/kyc/KycNotice'
 import { BeneficiariesTab } from './BeneficiariesTab'
 import { BeneficiaryFormModal } from './BeneficiaryFormModal'
+import { PagePanel } from './PagePanel'
 import { WalletFormModal } from './WalletFormModal'
 import { WalletsTab } from './WalletsTab'
 
@@ -20,37 +21,41 @@ export default function DestinationsPage() {
 
   return (
     <>
-      <PageHeader
-        title="Destinations"
-        crumbs={[{ label: 'Dashboard', to: '/dashboard' }, { label: 'Destinations' }]}
-        actions={
-          tab === 'wallets' ? (
-            <Button onClick={() => setWalletOpen(true)} className="w-full sm:w-auto">
-              <Plus className="size-4" aria-hidden /> Create Wallet
+      <PageHeader title="Destinations" crumbs={[{ label: 'Dashboard', to: '/dashboard' }, { label: 'Destinations' }]} />
+      <PagePanel>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <Segmented
+            label="Destination type"
+            className="max-[359px]:[&>button]:h-8 max-[359px]:[&>button]:px-2.5 max-[359px]:[&>button]:text-[13px]"
+            value={tab}
+            onValueChange={(v) => setParams(v === 'wallets' ? {} : { tab: v }, { replace: true })}
+            items={[
+              { value: 'wallets', label: 'Wallets' },
+              { value: 'beneficiaries', label: 'Beneficiaries' },
+            ]}
+          />
+          {/* Phones keep the button short so it shares the tabs' row; screen readers hear it in full. */}
+          {tab === 'wallets' ? (
+            <Button onClick={() => setWalletOpen(true)} className="max-[359px]:px-3">
+              <Plus className="size-4" aria-hidden />
+              <span>
+                Create<span className="max-sm:sr-only"> Wallet</span>
+              </span>
             </Button>
           ) : (
-            <Button onClick={() => setBeneficiaryOpen(true)} className="w-full sm:w-auto">
-              <Plus className="size-4" aria-hidden /> Add beneficiary
+            <Button onClick={() => setBeneficiaryOpen(true)} className="max-[359px]:px-3">
+              <Plus className="size-4" aria-hidden />
+              <span>
+                Add<span className="max-sm:sr-only"> beneficiary</span>
+              </span>
             </Button>
-          )
-        }
-      />
-      <div className="mb-4 sm:mb-5">
-        <Segmented
-          fill
-          label="Destination type"
-          value={tab}
-          onValueChange={(v) => setParams(v === 'wallets' ? {} : { tab: v }, { replace: true })}
-          items={[
-            { value: 'wallets', label: 'Wallets' },
-            { value: 'beneficiaries', label: 'Beneficiaries' },
-          ]}
-        />
-      </div>
-      {tab === 'beneficiaries' && <KycNotice className="mb-5" restricted="You can save recipients now, but payments to them stay on hold until then." />}
-      <div key={tab} className="tab-enter">
-        {tab === 'wallets' ? <WalletsTab onCreate={() => setWalletOpen(true)} /> : <BeneficiariesTab onAdd={() => setBeneficiaryOpen(true)} />}
-      </div>
+          )}
+        </div>
+        {tab === 'beneficiaries' && <KycNotice restricted="You can save recipients now, but payments to them stay on hold until then." />}
+        <div key={tab} className="tab-enter flex flex-col gap-4">
+          {tab === 'wallets' ? <WalletsTab onCreate={() => setWalletOpen(true)} /> : <BeneficiariesTab onAdd={() => setBeneficiaryOpen(true)} />}
+        </div>
+      </PagePanel>
       <WalletFormModal open={walletOpen} onOpenChange={setWalletOpen} />
       <BeneficiaryFormModal open={beneficiaryOpen} onOpenChange={setBeneficiaryOpen} />
     </>

@@ -400,3 +400,5 @@ No state library beyond TanStack Query and React context. No UI kit beyond small
 **13p (header search):** the search icon from the design, beside the bell (also Ctrl/⌘ K). It finds pages, transactions, wallets, beneficiaries and split rules; a transaction opens its details in place.
 
 **13q (header):** shorter header on phones (56px), the profile button is a clean circle below desktop width and a named pill with a chevron on desktop, and the active nav underline sits a little lower.
+
+**13r (destinations list):** follows the Figma "My Wallet" frames: one panel with the tabs and add button, tinted wallet cards with a category icon and striped goal bar, and wallet activity and beneficiaries in the same table tray as Transactions. A wallet activity row opens the transaction details.
