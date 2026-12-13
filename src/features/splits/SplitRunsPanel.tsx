@@ -61,9 +61,10 @@ export function SplitRunsPanel() {
           </thead>
           <tbody>
             {items.map((r) => (
-              <tr key={r.id} className="border-b border-line/70 last:border-0">
+              // As in the transactions table, the whole row opens; the name is the button for the keyboard.
+              <tr key={r.id} onClick={() => setOpenId(r.id)} className="cursor-pointer border-b border-line last:border-0 hover:bg-primary-50/50">
                 <td className="px-3 py-3.5">
-                  <button type="button" onClick={() => setOpenId(r.id)} aria-label={`View ${triggerLabel(r.trigger)} from ${formatDateTime(r.createdAt)}`} className="rounded font-medium text-ink hover:text-action-ink hover:underline">
+                  <button type="button" aria-label={`View ${triggerLabel(r.trigger)} from ${formatDateTime(r.createdAt)}`} className="rounded font-medium text-ink hover:text-action-ink hover:underline">
                     {triggerLabel(r.trigger)}
                   </button>
                 </td>

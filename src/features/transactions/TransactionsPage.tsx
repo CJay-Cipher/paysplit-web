@@ -115,7 +115,7 @@ export default function TransactionsPage() {
                 <h2 className="text-[15px] font-semibold text-ink sm:text-base">Transaction &amp; Splits History</h2>
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
                   <div className="flex min-w-0 gap-2">
-                    <SearchBox label="Search transactions" placeholder="Search" onSearch={reset(setSearch)} className="min-w-0 flex-1 sm:w-56 sm:flex-none" />
+                    <SearchBox label="Search transactions" placeholder="Search" defaultValue={search} onSearch={reset(setSearch)} className="min-w-0 flex-1 sm:w-56 sm:flex-none" />
                     <button
                       type="button"
                       aria-expanded={filtersOpen}

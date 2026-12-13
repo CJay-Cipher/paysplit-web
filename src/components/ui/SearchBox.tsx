@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Search, X } from 'lucide-react'
 import { cn } from '@/lib/cn'
 
@@ -7,15 +7,29 @@ interface SearchBoxProps {
   placeholder?: string
   onSearch: (value: string) => void
   className?: string
+  /** The search already in force, for a box that is put back on screen */
+  defaultValue?: string
 }
 
 /** Search field that waits for a pause in typing before it asks the server. */
-export function SearchBox({ label, placeholder = 'Search', onSearch, className }: SearchBoxProps) {
-  const [value, setValue] = useState('')
+export function SearchBox({ label, placeholder = 'Search', onSearch, className, defaultValue = '' }: SearchBoxProps) {
+  const [value, setValue] = useState(defaultValue)
+  // Only a change of text is a new search. Pages hand over a new callback on every render, and searching again
+  // for the same text would send them back to page 1.
+  const send = useRef(onSearch)
+  const sent = useRef(defaultValue.trim())
   useEffect(() => {
-    const timer = window.setTimeout(() => onSearch(value.trim()), 350)
+    send.current = onSearch
+  })
+  useEffect(() => {
+    const next = value.trim()
+    if (next === sent.current) return
+    const timer = window.setTimeout(() => {
+      sent.current = next
+      send.current(next)
+    }, 350)
     return () => window.clearTimeout(timer)
-  }, [value, onSearch])
+  }, [value])
   return (
     <div className={cn('relative', className)}>
       <Search aria-hidden className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted" />
