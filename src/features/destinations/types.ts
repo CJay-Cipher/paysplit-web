@@ -5,6 +5,7 @@ export interface LinkedRule {
   /** Kobo for fixed rules, percent for percentage rules */
   value: number | null
   status: 'active' | 'paused' | 'unknown'
+  updatedAt: string | null
 }
 
 export interface Wallet {

@@ -38,8 +38,6 @@ export function RecentActivityCard() {
       <div className="mt-3">
         <ActivityList
           query={query}
-          compact
-          onPageChange={() => undefined}
           emptyTitle={searching ? 'No matching activity' : 'No activity yet'}
           emptyDescription={searching ? 'Try a different name or reference.' : 'Salary credits and splits will show up here as they happen.'}
         />

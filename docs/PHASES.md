@@ -402,3 +402,5 @@ No state library beyond TanStack Query and React context. No UI kit beyond small
 **13q (header):** shorter header on phones (56px), the profile button is a clean circle below desktop width and a named pill with a chevron on desktop, and the active nav underline sits a little lower.
 
 **13r (destinations list):** follows the Figma "My Wallet" frames: one panel with the tabs and add button, tinted wallet cards with a category icon and striped goal bar, and wallet activity and beneficiaries in the same table tray as Transactions. A wallet activity row opens the transaction details.
+
+**13s (wallet and recipient pages):** follow the Figma frames: back arrow and name inside the panel, pale blue figure tiles with the goal bar, a linked rule row, and the history table. The recipient page puts its details beside the history on wide screens and above it on smaller ones.

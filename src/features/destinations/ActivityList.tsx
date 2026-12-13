@@ -2,7 +2,6 @@ import type { UseQueryResult } from '@tanstack/react-query'
 import { ArrowDownLeft, ArrowUpRight, ReceiptText } from 'lucide-react'
 import { StatusBadge } from '@/components/ui/Badge'
 import { EmptyState, ErrorState, ListSkeleton, Refreshing } from '@/components/ui/Feedback'
-import { Pagination } from '@/components/ui/Pagination'
 import { formatDate, formatDateTime } from '@/lib/format'
 import { formatKobo } from '@/lib/money'
 import { cn } from '@/lib/cn'
@@ -11,16 +10,8 @@ import type { ActivityItem } from './types'
 
 interface ActivityListProps {
   query: UseQueryResult<Paged<ActivityItem>>
-  onPageChange: (page: number) => void
   emptyTitle: string
   emptyDescription: string
-  /** Hide the "destination" column when it would repeat the page title */
-  showSubtitle?: boolean
-  /** Dashboard preview: no pagination footer */
-  compact?: boolean
-  /** Makes each row open something (e.g. a detail modal) */
-  onSelect?: (item: ActivityItem) => void
-  noun?: string
 }
 
 function Amount({ item }: { item: ActivityItem }) {
@@ -42,10 +33,11 @@ function DirectionIcon({ direction }: { direction: ActivityItem['direction'] }) 
   )
 }
 
-export function ActivityList({ query, onPageChange, emptyTitle, emptyDescription, showSubtitle = true, compact = false, onSelect, noun = 'activity entries' }: ActivityListProps) {
+/** The short activity preview on the dashboard. */
+export function ActivityList({ query, emptyTitle, emptyDescription }: ActivityListProps) {
   if (query.isPending) return <ListSkeleton label="Loading activity" />
   if (query.isError) return <ErrorState error={query.error} onRetry={() => void query.refetch()} />
-  const { items, pagination } = query.data
+  const { items } = query.data
   if (items.length === 0) return <EmptyState icon={ReceiptText} title={emptyTitle} description={emptyDescription} />
 
   return (
@@ -69,14 +61,8 @@ export function ActivityList({ query, onPageChange, emptyTitle, emptyDescription
                 <div className="flex items-center gap-3">
                   <DirectionIcon direction={item.direction} />
                   <div className="min-w-0">
-                    {onSelect ? (
-                      <button type="button" onClick={() => onSelect(item)} aria-label={`View details: ${item.title}`} className="block max-w-full truncate rounded text-left font-medium text-ink hover:text-action-ink hover:underline">
-                        {item.title}
-                      </button>
-                    ) : (
-                      <p className="truncate font-medium text-ink">{item.title}</p>
-                    )}
-                    {showSubtitle && item.subtitle && <p className="truncate text-[13px] text-muted">{item.subtitle}</p>}
+                    <p className="truncate font-medium text-ink">{item.title}</p>
+                    {item.subtitle && <p className="truncate text-[13px] text-muted">{item.subtitle}</p>}
                   </div>
                 </div>
               </td>
@@ -96,19 +82,12 @@ export function ActivityList({ query, onPageChange, emptyTitle, emptyDescription
       {/* Phone: two lines a row, amount and status on the right */}
       <ul className="flex flex-col divide-y divide-line md:hidden">
         {items.map((item) => (
-          <li key={item.id} className={cn('relative flex items-center gap-3 py-3 transition-colors', onSelect && 'active:bg-gray-50')}>
+          <li key={item.id} className="flex items-center gap-3 py-3">
             <DirectionIcon direction={item.direction} />
             <div className="min-w-0 flex-1">
-              {onSelect ? (
-                // The button stretches over the row, so a tap anywhere on it opens the details.
-                <button type="button" onClick={() => onSelect(item)} aria-label={`View details: ${item.title}`} className="block max-w-full truncate rounded text-left text-sm font-medium text-ink after:absolute after:inset-0">
-                  {item.title}
-                </button>
-              ) : (
-                <p className="truncate text-sm font-medium text-ink">{item.title}</p>
-              )}
+              <p className="truncate text-sm font-medium text-ink">{item.title}</p>
               <p className="truncate text-xs text-muted">
-                {showSubtitle && item.subtitle ? `${formatDate(item.createdAt)} · ${item.subtitle}` : formatDateTime(item.createdAt)}
+                {item.subtitle ? `${formatDate(item.createdAt)} · ${item.subtitle}` : formatDateTime(item.createdAt)}
               </p>
             </div>
             <div className="flex shrink-0 flex-col items-end gap-1 text-[13px]">
@@ -118,7 +97,6 @@ export function ActivityList({ query, onPageChange, emptyTitle, emptyDescription
           </li>
         ))}
       </ul>
-      {!compact && <Pagination info={pagination} onPageChange={onPageChange} noun={noun} />}
     </Refreshing>
   )
 }

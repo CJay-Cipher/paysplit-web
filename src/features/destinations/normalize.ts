@@ -21,6 +21,7 @@ export function toLinkedRule(value: unknown): LinkedRule | null {
     method: type.includes('percent') ? 'percentage' : type.includes('fix') ? 'fixed' : 'unknown',
     value: num(value, 'value', 'amount', 'percentage', 'percent'),
     status: status === 'active' || status === 'paused' ? status : 'unknown',
+    updatedAt: str(value, 'updatedAt'),
   }
 }
 
