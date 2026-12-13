@@ -24,10 +24,20 @@ interface SelectProps {
 }
 
 export function Select({ id, value, onValueChange, options, placeholder = 'Select…', disabled, ...aria }: SelectProps) {
+  // The saved value can arrive before its options do (edit forms while categories load).
+  const waiting = value !== '' && !options.some((o) => o.value === value)
   return (
-    <RadixSelect.Root value={value || undefined} onValueChange={onValueChange} disabled={disabled}>
-      <RadixSelect.Trigger id={id} className={cn(controlClass, 'flex items-center justify-between gap-2 text-left data-[placeholder]:text-muted')} {...aria}>
-        <RadixSelect.Value placeholder={placeholder} />
+    // Always controlled: '' shows the placeholder, so clearing a form value also clears what is on screen.
+    // The hidden native <select> Radix adds inside forms can report '' on its own; no option has that value.
+    <RadixSelect.Root value={value} onValueChange={(next) => next && onValueChange(next)} disabled={disabled}>
+      <RadixSelect.Trigger
+        id={id}
+        className={cn(controlClass, 'flex items-center justify-between gap-2 text-left data-[placeholder]:text-muted', waiting && 'text-muted')}
+        {...aria}
+      >
+        <span className="min-w-0 truncate">
+          <RadixSelect.Value placeholder={placeholder}>{waiting ? placeholder : undefined}</RadixSelect.Value>
+        </span>
         <RadixSelect.Icon>
           <ChevronDown className="size-5 text-muted" aria-hidden />
         </RadixSelect.Icon>
@@ -36,9 +46,12 @@ export function Select({ id, value, onValueChange, options, placeholder = 'Selec
         <RadixSelect.Content
           position="popper"
           sideOffset={6}
-          className="z-[60] max-h-[min(320px,var(--radix-select-content-available-height))] w-[var(--radix-select-trigger-width)] overflow-hidden rounded-control border border-line bg-surface shadow-modal"
+          // Stay clear of the screen edges and the sticky header.
+          collisionPadding={{ top: 72, right: 12, bottom: 12, left: 12 }}
+          // 19rem cuts the eighth row in half, which shows there is more to scroll.
+          className="z-[60] max-h-[min(19rem,var(--radix-select-content-available-height))] w-[var(--radix-select-trigger-width)] overflow-hidden rounded-control border border-line bg-surface shadow-modal"
         >
-          <RadixSelect.Viewport className="p-1.5">
+          <RadixSelect.Viewport className="menu-scroll p-1.5">
             {options.map((option) => (
               <RadixSelect.Item
                 key={option.value}

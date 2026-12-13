@@ -58,7 +58,11 @@ export function Modal({
             e.preventDefault()
             opener.current?.focus()
           }}
-          onEscapeKeyDown={(e) => !dismissible && e.preventDefault()}
+          onEscapeKeyDown={(e) => {
+            // Escape first closes an open suggestion list (SearchSelect), and only then the dialog.
+            const inList = document.activeElement?.matches('[role="combobox"][aria-expanded="true"]')
+            if (!dismissible || inList) e.preventDefault()
+          }}
           onPointerDownOutside={(e) => !dismissible && e.preventDefault()}
           onInteractOutside={(e) => !dismissible && e.preventDefault()}
         >

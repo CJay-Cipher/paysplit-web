@@ -284,6 +284,14 @@ No state library beyond TanStack Query and React context. No UI kit beyond small
 
 **Planned commit:** `feat: sliding tab indicator, tab and carousel transitions, side menu drawer`
 
+## Phase 13: UX and layout fixes (In progress)
+
+**13a. Dropdowns (Done)**
+- **Bank picker:** the highlighted bank stays in view with arrow keys, the scrollbar no longer closes the list, Escape closes the list before the dialog, typing after a choice starts a new search, and the chevron opens and closes it.
+- **Select:** clearing a value clears what is shown (switching a rule between wallet and beneficiary), options that are still loading show the placeholder, and long lists show a scrollbar.
+
+**Planned commit:** `fix(ui): repair the bank picker and select dropdowns`
+
 ---
 
 ## Deliberate design corrections to Figma
@@ -306,6 +314,6 @@ No state library beyond TanStack Query and React context. No UI kit beyond small
 ## How each phase is delivered
 
 1. Build and check locally: typecheck, lint, tests, build.
-2. Send a zip containing **only the files that changed**, plus `COMMIT_MESSAGE.txt`.
-3. Commit with `git commit -F COMMIT_MESSAGE.txt` and push.
+2. Make the changes directly in the repository and provide the commit message.
+3. Commit and push.
 4. Update the status table at the top of this file.

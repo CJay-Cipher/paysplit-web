@@ -1,4 +1,4 @@
-import { useId, useMemo, useRef, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Check, ChevronDown } from 'lucide-react'
 import { cn } from '@/lib/cn'
 import { controlClass } from './Field'
@@ -19,6 +19,7 @@ interface SearchSelectProps {
 /**
  * Searchable select (ARIA combobox) for long lists such as the 374 banks.
  * Type to filter, arrow keys to move, Enter to choose, Escape to close.
+ * A surrounding Modal leaves Escape alone while the list is open (see Modal).
  */
 export function SearchSelect({ id, value, onValueChange, options, placeholder = 'Search…', loading, disabled, ...aria }: SearchSelectProps) {
   const listId = useId()
@@ -33,27 +34,39 @@ export function SearchSelect({ id, value, onValueChange, options, placeholder = 
     return q ? options.filter((o) => o.label.toLowerCase().includes(q)) : options
   }, [options, query])
 
-  const choose = (option: Option) => {
-    onValueChange(option.value)
+  // Keep the highlighted row on screen (arrow keys, and the current choice when the list opens).
+  useEffect(() => {
+    if (open) document.getElementById(`${listId}-${active}`)?.scrollIntoView?.({ block: 'nearest' })
+  }, [open, active, listId])
+
+  const show = () => {
+    if (open) return
+    setActive(Math.max(0, options.findIndex((o) => o.value === value)))
+    setOpen(true)
+  }
+  const hide = () => {
     setOpen(false)
     setQuery('')
+  }
+  const choose = (option: Option) => {
+    onValueChange(option.value)
+    hide()
   }
 
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'ArrowDown') {
       e.preventDefault()
-      setOpen(true)
-      setActive((i) => Math.min(filtered.length - 1, i + 1))
+      if (!open) show()
+      else setActive((i) => Math.max(0, Math.min(filtered.length - 1, i + 1)))
     } else if (e.key === 'ArrowUp') {
       e.preventDefault()
       setActive((i) => Math.max(0, i - 1))
-    } else if (e.key === 'Enter' && open && filtered[active]) {
+    } else if (e.key === 'Enter' && open) {
       e.preventDefault()
-      choose(filtered[active])
+      if (filtered[active]) choose(filtered[active])
     } else if (e.key === 'Escape' && open) {
-      e.stopPropagation() // keep an enclosing modal open
-      setOpen(false)
-      setQuery('')
+      e.preventDefault()
+      hide()
     }
   }
 
@@ -64,51 +77,75 @@ export function SearchSelect({ id, value, onValueChange, options, placeholder = 
         id={id}
         role="combobox"
         aria-expanded={open}
-        aria-controls={listId}
+        aria-controls={open ? listId : undefined}
         aria-autocomplete="list"
         aria-activedescendant={open && filtered[active] ? `${listId}-${active}` : undefined}
         autoComplete="off"
         disabled={disabled}
         placeholder={loading ? 'Loading…' : (selected?.label ?? placeholder)}
         value={open ? query : (selected?.label ?? '')}
-        onFocus={() => setOpen(true)}
-        onClick={() => setOpen(true)}
-        onBlur={() => window.setTimeout(() => setOpen(false), 120)}
+        onFocus={show}
+        onClick={show}
+        onBlur={hide}
         onChange={(e) => {
-          setQuery(e.target.value)
+          // Typing over a finished choice starts a new search instead of appending to the old name.
+          const typed = (e.nativeEvent as InputEvent).data
+          setQuery(open ? e.target.value : (typed ?? ''))
           setActive(0)
           setOpen(true)
         }}
         onKeyDown={onKeyDown}
-        className={cn(controlClass, 'pr-11', !selected && !open && 'placeholder:text-muted')}
+        className={cn(controlClass, 'pr-11')}
         {...aria}
       />
-      <ChevronDown aria-hidden className="pointer-events-none absolute right-4 top-1/2 size-5 -translate-y-1/2 text-muted" />
+      <button
+        type="button"
+        tabIndex={-1}
+        aria-hidden
+        disabled={disabled}
+        // Keep focus in the input, so this button only opens and closes the list.
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={() => {
+          if (open) return hide()
+          inputRef.current?.focus()
+          show()
+        }}
+        className="absolute inset-y-0 right-0 grid w-11 place-items-center text-muted disabled:cursor-not-allowed"
+      >
+        <ChevronDown aria-hidden className={cn('size-5 transition-transform', open && 'rotate-180')} />
+      </button>
       {open && (
-        <ul
-          id={listId}
-          role="listbox"
-          className="absolute z-20 mt-1.5 max-h-60 w-full overflow-y-auto rounded-control border border-line bg-surface p-1.5 shadow-modal"
+        <div
+          // Stops a click on the list or its scrollbar from blurring the input (which would close the list).
+          onMouseDown={(e) => e.preventDefault()}
+          className="absolute z-20 mt-1.5 w-full overflow-hidden rounded-control border border-line bg-surface shadow-modal"
         >
-          {filtered.length === 0 && <li className="px-3 py-3 text-sm text-muted">No matches</li>}
-          {filtered.map((option, i) => (
-            <li
-              key={option.value}
-              id={`${listId}-${i}`}
-              role="option"
-              aria-selected={option.value === value}
-              onMouseDown={(e) => {
-                e.preventDefault()
-                choose(option)
-              }}
-              onMouseEnter={() => setActive(i)}
-              className={cn('flex min-h-10 cursor-pointer items-center justify-between gap-2 rounded-lg px-3 text-[15px]', i === active && 'bg-primary-50')}
-            >
-              {option.label}
-              {option.value === value && <Check className="size-4 text-action-ink" aria-hidden />}
-            </li>
-          ))}
-        </ul>
+          {filtered.length === 0 && (
+            <p role="status" className="px-4 py-3 text-sm text-muted">
+              No matches
+            </p>
+          )}
+          <ul id={listId} role="listbox" tabIndex={-1} className={cn('menu-scroll max-h-60 overflow-y-auto', filtered.length > 0 && 'p-1.5')}>
+            {filtered.map((option, i) => (
+              <li
+                key={option.value}
+                id={`${listId}-${i}`}
+                role="option"
+                aria-selected={option.value === value}
+                onClick={() => choose(option)}
+                onMouseMove={() => i !== active && setActive(i)}
+                className={cn(
+                  'flex min-h-10 cursor-pointer items-center justify-between gap-2 rounded-lg px-3 py-1.5 text-[15px]',
+                  i === active && 'bg-primary-50',
+                  option.value === value && 'font-medium',
+                )}
+              >
+                {option.label}
+                {option.value === value && <Check className="size-4 shrink-0 text-action-ink" aria-hidden />}
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
     </div>
   )
