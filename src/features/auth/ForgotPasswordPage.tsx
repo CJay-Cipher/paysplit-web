@@ -6,7 +6,7 @@ import { FormError } from '@/components/ui/Feedback'
 import { useToast } from '@/components/ui/toast-context'
 import { errorMessage } from '@/lib/api'
 import { authApi } from './api'
-import { AuthCard, AuthLayout } from './AuthLayout'
+import { AuthCard } from './AuthLayout'
 import { OtpInput } from './OtpInput'
 import { PasswordChecklist } from './PasswordChecklist'
 import { passwordSchema } from './password'
@@ -75,27 +75,27 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <AuthLayout>
-      <AuthCard
-        title={titles[step][0]}
-        subtitle={titles[step][1]}
-        footer={
-          <Link to="/login" className="font-medium text-action-ink hover:underline">
-            Back to log in
-          </Link>
-        }
+    <AuthCard
+      title={titles[step][0]}
+      subtitle={titles[step][1]}
+      footer={
+        <Link to="/login" className="font-medium text-action-ink hover:underline">
+          Back to log in
+        </Link>
+      }
+    >
+      <form
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault()
+          if (step === 'email') submitEmail()
+          else if (step === 'code') submitCode()
+          else submitPassword()
+        }}
+        className="flex flex-col gap-4"
       >
-        <form
-          noValidate
-          onSubmit={(e) => {
-            e.preventDefault()
-            if (step === 'email') submitEmail()
-            else if (step === 'code') submitCode()
-            else submitPassword()
-          }}
-          className="flex flex-col gap-4"
-        >
-          <FormError message={formError} />
+        <FormError message={formError} />
+        <div key={step} className="tab-enter flex flex-col gap-4">
           {step === 'email' && (
             <Field label="Email" error={fieldError ?? undefined}>
               <Input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
@@ -131,11 +131,11 @@ export default function ForgotPasswordPage() {
               </Field>
             </>
           )}
-          <Button type="submit" size="lg" fullWidth loading={busy}>
-            {step === 'email' ? 'Send code' : step === 'code' ? 'Verify code' : 'Update password'}
-          </Button>
-        </form>
-      </AuthCard>
-    </AuthLayout>
+        </div>
+        <Button type="submit" size="lg" fullWidth loading={busy}>
+          {step === 'email' ? 'Send code' : step === 'code' ? 'Verify code' : 'Update password'}
+        </Button>
+      </form>
+    </AuthCard>
   )
 }

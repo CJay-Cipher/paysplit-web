@@ -9,7 +9,7 @@ import { FormError } from '@/components/ui/Feedback'
 import { errorMessage } from '@/lib/api'
 import { authApi } from './api'
 import { useAuth } from './auth-context'
-import { AuthCard, AuthLayout } from './AuthLayout'
+import { AuthCard } from './AuthLayout'
 import { PasswordChecklist } from './PasswordChecklist'
 import { setPasswordSchema } from './password'
 import { signupFlow } from './flow'
@@ -44,22 +44,20 @@ export default function SetPasswordPage() {
   })
 
   return (
-    <AuthLayout>
-      <AuthCard title="Create your password" subtitle="You'll use it to sign in to Paysplit.">
-        <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
-          <FormError message={formError} />
-          <Field label="Password" error={errors.password?.message}>
-            <PasswordInput autoComplete="new-password" {...register('password')} />
-          </Field>
-          <PasswordChecklist value={password} />
-          <Field label="Confirm password" error={errors.confirmPassword?.message}>
-            <PasswordInput autoComplete="new-password" {...register('confirmPassword')} />
-          </Field>
-          <Button type="submit" size="lg" fullWidth loading={isSubmitting}>
-            Continue
-          </Button>
-        </form>
-      </AuthCard>
-    </AuthLayout>
+    <AuthCard title="Create your password" subtitle="You'll use it to sign in to Paysplit.">
+      <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+        <FormError message={formError} />
+        <Field label="Password" error={errors.password?.message}>
+          <PasswordInput autoComplete="new-password" {...register('password')} />
+        </Field>
+        <PasswordChecklist value={password} />
+        <Field label="Confirm password" error={errors.confirmPassword?.message}>
+          <PasswordInput autoComplete="new-password" {...register('confirmPassword')} />
+        </Field>
+        <Button type="submit" size="lg" fullWidth loading={isSubmitting}>
+          Continue
+        </Button>
+      </form>
+    </AuthCard>
   )
 }

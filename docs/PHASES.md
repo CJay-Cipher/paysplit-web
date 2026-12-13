@@ -318,7 +318,14 @@ No state library beyond TanStack Query and React context. No UI kit beyond small
 - Slimmer side margins on every page so content is not squeezed.
 - A tinted status block with an icon for each state, a clearer ID choice, a digit counter and a smaller camera stage.
 
-**Planned commit:** `style(kyc): richer verification screen`
+**Planned commit:** `style(kyc): focused, responsive verification screen`
+
+**13e. Sign-in screens (Done)**
+- Kept dark, as in the design. The card follows the design: logo, centred title, full-width button, footer link under it.
+- The background stays in place between screens while the card lifts in; forgot-password steps slide.
+- The welcome screen matches the design: success tick, two step cards and two buttons (no button nested inside a link).
+
+**Planned commit:** `style(auth): smoother sign-in screens`
 
 ---
 

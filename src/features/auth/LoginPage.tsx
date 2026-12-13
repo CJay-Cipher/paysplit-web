@@ -10,7 +10,7 @@ import { ApiError, errorMessage } from '@/lib/api'
 import { authApi } from './api'
 import { Checkbox } from '@/components/ui/Checkbox'
 import { useAuth } from './auth-context'
-import { AuthCard, AuthLayout } from './AuthLayout'
+import { AuthCard } from './AuthLayout'
 import { signupFlow } from './flow'
 
 const schema = z.object({
@@ -50,39 +50,37 @@ export default function LoginPage() {
   })
 
   return (
-    <AuthLayout>
-      <AuthCard
-        title="Welcome back!"
-        subtitle="Log in to see your salary partitions."
-        footer={
-          <>
-            Don&apos;t have an account?{' '}
-            <Link to="/signup" className="font-medium text-action-ink underline-offset-2 hover:underline">
-              Create one
-            </Link>
-          </>
-        }
-      >
-        <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
-          {expired && <FormError message="Your session has ended. Please sign in again." />}
-          <FormError message={formError} />
-          <Field label="Email" error={errors.email?.message}>
-            <Input type="email" autoComplete="email" placeholder="you@example.com" {...register('email')} />
-          </Field>
-          <Field label="Password" error={errors.password?.message}>
-            <PasswordInput autoComplete="current-password" placeholder="Enter your password" {...register('password')} />
-          </Field>
-          <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-            <Checkbox label="Remember for 30 days" {...register('rememberMe')} />
-            <Link to="/forgot-password" className="font-medium text-action-ink hover:underline">
-              Forgot password
-            </Link>
-          </div>
-          <Button type="submit" size="lg" fullWidth loading={isSubmitting}>
-            Log in
-          </Button>
-        </form>
-      </AuthCard>
-    </AuthLayout>
+    <AuthCard
+      title="Welcome back!"
+      subtitle="Log in to see your salary partitions."
+      footer={
+        <>
+          Don&apos;t have an account?{' '}
+          <Link to="/signup" className="font-medium text-action-ink underline-offset-2 hover:underline">
+            Create one
+          </Link>
+        </>
+      }
+    >
+      <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+        {expired && <FormError message="Your session has ended. Please sign in again." />}
+        <FormError message={formError} />
+        <Field label="Email" error={errors.email?.message}>
+          <Input type="email" autoComplete="email" placeholder="you@example.com" {...register('email')} />
+        </Field>
+        <Field label="Password" error={errors.password?.message}>
+          <PasswordInput autoComplete="current-password" placeholder="Enter your password" {...register('password')} />
+        </Field>
+        <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+          <Checkbox label="Remember for 30 days" {...register('rememberMe')} />
+          <Link to="/forgot-password" className="font-medium text-action-ink hover:underline">
+            Forgot password
+          </Link>
+        </div>
+        <Button type="submit" size="lg" fullWidth loading={isSubmitting}>
+          Log in
+        </Button>
+      </form>
+    </AuthCard>
   )
 }

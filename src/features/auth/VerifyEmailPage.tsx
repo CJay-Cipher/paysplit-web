@@ -5,7 +5,7 @@ import { FormError } from '@/components/ui/Feedback'
 import { useToast } from '@/components/ui/toast-context'
 import { errorMessage } from '@/lib/api'
 import { authApi } from './api'
-import { AuthCard, AuthLayout } from './AuthLayout'
+import { AuthCard } from './AuthLayout'
 import { OtpInput } from './OtpInput'
 import { signupFlow } from './flow'
 
@@ -59,52 +59,50 @@ export default function VerifyEmailPage() {
   }
 
   return (
-    <AuthLayout>
-      <AuthCard
-        title="Please check your email"
-        subtitle={
-          <>
-            We sent a 6-digit code to <strong className="font-medium text-ink">{email}</strong>.
-          </>
-        }
-        footer={
-          <Link to="/signup" className="font-medium text-action-ink hover:underline">
-            Use a different email
-          </Link>
-        }
+    <AuthCard
+      title="Please check your email"
+      subtitle={
+        <>
+          We sent a 6-digit code to <strong className="font-medium text-ink">{email}</strong>.
+        </>
+      }
+      footer={
+        <Link to="/signup" className="font-medium text-action-ink hover:underline">
+          Use a different email
+        </Link>
+      }
+    >
+      <form
+        onSubmit={(e) => {
+          e.preventDefault()
+          void verify()
+        }}
+        className="flex flex-col gap-5"
       >
-        <form
-          onSubmit={(e) => {
-            e.preventDefault()
-            void verify()
+        <FormError message={error} />
+        <OtpInput
+          value={code}
+          disabled={busy}
+          invalid={Boolean(error)}
+          onChange={(v) => {
+            setCode(v)
+            if (v.length === 6) void verify(v)
           }}
-          className="flex flex-col gap-5"
-        >
-          <FormError message={error} />
-          <OtpInput
-            value={code}
-            disabled={busy}
-            invalid={Boolean(error)}
-            onChange={(v) => {
-              setCode(v)
-              if (v.length === 6) void verify(v)
-            }}
-          />
-          <p className="text-center text-sm text-muted">
-            Didn&apos;t get it?{' '}
-            {cooldown > 0 ? (
-              <span aria-live="polite">Resend in {cooldown}s</span>
-            ) : (
-              <button type="button" onClick={resend} disabled={resending} className="font-medium text-action-ink hover:underline disabled:opacity-60">
-                Click to resend
-              </button>
-            )}
-          </p>
-          <Button type="submit" size="lg" fullWidth loading={busy}>
-            Verify email
-          </Button>
-        </form>
-      </AuthCard>
-    </AuthLayout>
+        />
+        <p className="text-center text-sm text-muted">
+          Didn&apos;t get it?{' '}
+          {cooldown > 0 ? (
+            <span aria-live="polite">Resend in {cooldown}s</span>
+          ) : (
+            <button type="button" onClick={resend} disabled={resending} className="font-medium text-action-ink hover:underline disabled:opacity-60">
+              Click to resend
+            </button>
+          )}
+        </p>
+        <Button type="submit" size="lg" fullWidth loading={busy}>
+          Verify email
+        </Button>
+      </form>
+    </AuthCard>
   )
 }

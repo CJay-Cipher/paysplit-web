@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import { AppShell } from '@/components/layout/AppShell'
 import { PublicOnly, RequireAuth } from '@/components/layout/Guards'
 import { Spinner } from '@/components/ui/Feedback'
+import { AuthLayout } from '@/features/auth/AuthLayout'
 
 const LoginPage = lazy(() => import('@/features/auth/LoginPage'))
 const SignupPage = lazy(() => import('@/features/auth/SignupPage'))
@@ -34,11 +35,13 @@ export function App() {
     >
       <Routes>
         <Route element={<PublicOnly />}>
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/signup" element={<SignupPage />} />
-          <Route path="/signup/verify" element={<VerifyEmailPage />} />
-          <Route path="/signup/password" element={<SetPasswordPage />} />
-          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+          <Route element={<AuthLayout />}>
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/signup" element={<SignupPage />} />
+            <Route path="/signup/verify" element={<VerifyEmailPage />} />
+            <Route path="/signup/password" element={<SetPasswordPage />} />
+            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+          </Route>
         </Route>
         <Route element={<RequireAuth />}>
           <Route path="/welcome" element={<WelcomePage />} />

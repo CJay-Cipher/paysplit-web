@@ -1,46 +1,46 @@
-import { ArrowRight, ListChecks, ShieldCheck } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { ArrowRight, Check, Star } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
 import { useAuth } from './auth-context'
 import { AuthCard, AuthLayout } from './AuthLayout'
 
 const steps = [
-  { icon: ShieldCheck, title: 'Profile & identity verification', body: 'Confirm who you are with your BVN or NIN and a quick selfie.' },
-  { icon: ListChecks, title: 'Setup checklist', body: 'Add your income, wallets, recipients and your first split rule.' },
+  { title: 'Profile & identity verification', body: 'Your BVN or NIN, and a quick selfie.' },
+  { title: 'Setup checklist', body: 'Income, wallets, recipients and your first split rule.' },
 ]
 
 export default function WelcomePage() {
   const { user } = useAuth()
+  const navigate = useNavigate()
   return (
-    <AuthLayout>
-      <AuthCard title={`Welcome${user ? `, ${user.firstName}` : ''}!`} subtitle="Your account is ready. Two quick steps unlock automatic salary splitting.">
-        <ol className="mb-6 flex flex-col gap-3">
+    <AuthLayout centered>
+      <AuthCard
+        title={`Welcome to Paysplit${user ? `, ${user.firstName}` : ''}`}
+        subtitle="Your account is ready. Two quick steps unlock automatic salary splitting."
+        mark={
+          <span className="mb-4 grid size-20 animate-[pop_520ms_cubic-bezier(0.2,0.7,0.2,1)_200ms_backwards] place-items-center rounded-full bg-gradient-to-b from-primary-800 to-primary-500 text-white ring-8 ring-primary-50">
+            <Check className="size-9" strokeWidth={3} aria-hidden />
+          </span>
+        }
+      >
+        <ol className="grid gap-3 sm:grid-cols-2">
           {steps.map((step, i) => (
-            <li key={step.title} className="flex items-start gap-3 rounded-control bg-panel p-4">
-              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary-100 text-primary-800">
-                <step.icon className="size-5" aria-hidden />
+            <li key={step.title} className="rounded-2xl border border-line p-4">
+              <span className="inline-flex h-6 items-center gap-1 rounded-full bg-primary-50 px-2.5 text-xs font-medium text-action-ink">
+                <Star className="size-3" aria-hidden /> Step {i + 1}
               </span>
-              <div>
-                <p className="text-sm font-semibold text-ink">
-                  <span className="sr-only">Step {i + 1}: </span>
-                  {step.title}
-                </p>
-                <p className="mt-0.5 text-[13px] text-muted">{step.body}</p>
-              </div>
+              <p className="mt-3 text-sm font-semibold text-ink">{step.title}</p>
+              <p className="mt-1 text-[13px] leading-5 text-muted">{step.body}</p>
             </li>
           ))}
         </ol>
-        <div className="flex flex-col gap-3 sm:flex-row">
-          <Link to="/dashboard" className="sm:flex-1">
-            <Button variant="outline" size="lg" fullWidth>
-              Go to Dashboard
-            </Button>
-          </Link>
-          <Link to="/kyc" className="sm:flex-1">
-            <Button size="lg" fullWidth>
-              Continue to KYC <ArrowRight className="size-4" aria-hidden />
-            </Button>
-          </Link>
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+          <Button variant="outline" size="lg" className="sm:flex-1" onClick={() => navigate('/dashboard')}>
+            Go to Dashboard
+          </Button>
+          <Button size="lg" className="sm:flex-1" onClick={() => navigate('/kyc')}>
+            Continue to KYC <ArrowRight className="size-4" aria-hidden />
+          </Button>
         </div>
       </AuthCard>
     </AuthLayout>
