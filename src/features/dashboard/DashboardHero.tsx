@@ -17,8 +17,8 @@ export function DashboardHero({ title, date, actions, children }: DashboardHeroP
     >
       <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,#020305_0%,#0c141d_100%)]" />
       {/* soft drifting glows and a few faint rings */}
-      <div aria-hidden className="absolute -bottom-40 -right-24 -z-10 size-[30rem] animate-[drift_16s_ease-in-out_infinite] rounded-full bg-[#33A7F5]/30 blur-[110px]" />
-      <div aria-hidden className="absolute -left-32 -top-40 -z-10 size-[24rem] animate-[drift_20s_ease-in-out_infinite_reverse] rounded-full bg-[#8B3DF5]/20 blur-[110px]" />
+      <div aria-hidden className="ambient absolute -bottom-40 -right-24 -z-10 size-[30rem] animate-[drift_16s_ease-in-out_infinite] rounded-full bg-[#33A7F5]/30 blur-[110px]" />
+      <div aria-hidden className="ambient absolute -left-32 -top-40 -z-10 size-[24rem] animate-[drift_20s_ease-in-out_infinite_reverse] rounded-full bg-[#8B3DF5]/20 blur-[110px]" />
       <svg aria-hidden viewBox="0 0 400 400" className="pointer-events-none absolute -right-20 -top-40 -z-10 size-[440px] text-white opacity-[0.06]" fill="none" stroke="currentColor" strokeWidth="1.5">
         <circle cx="200" cy="200" r="60" />
         <circle cx="200" cy="200" r="110" />

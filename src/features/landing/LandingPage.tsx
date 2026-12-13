@@ -7,10 +7,10 @@ import { Features } from './Features'
 import { HowItWorks } from './HowItWorks'
 import { after, enterOnce, playInView } from './play'
 import { ProductPreview } from './ProductPreview'
+import { SiteHeader } from './SiteHeader'
 
 const primary =
   'inline-flex h-12 items-center justify-center gap-2 rounded-control bg-action px-6 text-base font-medium text-white shadow-[0_8px_20px_-8px_rgb(10_122_197/0.8)] transition-[background-color,transform] hover:bg-action-hover active:scale-[0.98]'
-const navLink = 'rounded-full px-3 py-2 text-sm font-medium text-white/75 hover:bg-white/10 hover:text-white focus-visible:outline-white'
 const wrap = 'mx-auto w-full max-w-[1200px] px-5 sm:px-8'
 
 export default function LandingPage() {
@@ -20,35 +20,7 @@ export default function LandingPage() {
         Skip to main content
       </a>
 
-      <header className="absolute inset-x-0 top-0 z-10 text-white">
-        <div className={`${wrap} hero-in flex h-20 items-center justify-between gap-3`}>
-          <Link to="/" aria-label="Paysplit home" className="rounded-lg focus-visible:outline-white">
-            <Logo dark />
-          </Link>
-          <nav aria-label="Page sections" className="hidden items-center gap-1 md:flex">
-            <a href="#how" className={navLink}>
-              How it works
-            </a>
-            <a href="#features" className={navLink}>
-              Features
-            </a>
-            <a href="#faq" className={navLink}>
-              Questions
-            </a>
-          </nav>
-          <div className="flex items-center gap-1 sm:gap-2">
-            <Link to="/login" className={`${navLink} whitespace-nowrap`}>
-              Log in
-            </Link>
-            <Link
-              to="/signup"
-              className="inline-flex h-10 items-center whitespace-nowrap rounded-control bg-white px-4 text-sm font-medium text-ink hover:bg-primary-50 focus-visible:outline-white"
-            >
-              Get started
-            </Link>
-          </div>
-        </div>
-      </header>
+      <SiteHeader />
 
       <main id="main">
       {/* the hero is exactly one screen tall; on small screens the preview fades out at the bottom edge */}

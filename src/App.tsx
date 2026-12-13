@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes } from 'react-router-dom'
 import { AppShell } from '@/components/layout/AppShell'
 import { PublicOnly, RequireAuth } from '@/components/layout/Guards'
 import { Spinner } from '@/components/ui/Feedback'
@@ -11,7 +11,6 @@ const SignupPage = preloadable(() => import('@/features/auth/SignupPage'))
 const VerifyEmailPage = preloadable(() => import('@/features/auth/VerifyEmailPage'))
 const SetPasswordPage = preloadable(() => import('@/features/auth/SetPasswordPage'))
 const ForgotPasswordPage = preloadable(() => import('@/features/auth/ForgotPasswordPage'))
-const WelcomePage = lazy(() => import('@/features/auth/WelcomePage'))
 const KycPage = lazy(() => import('@/features/kyc/KycPage'))
 const DestinationsPage = lazy(() => import('@/features/destinations/DestinationsPage'))
 const WalletDetailPage = lazy(() => import('@/features/destinations/WalletDetailPage'))
@@ -49,7 +48,8 @@ export function App() {
           </Route>
         </Route>
         <Route element={<RequireAuth />}>
-          <Route path="/welcome" element={<WelcomePage />} />
+          {/* a new account lands on its own dashboard, with the welcome over it */}
+          <Route path="/welcome" element={<Navigate to="/dashboard" replace state={{ welcome: true }} />} />
           <Route path="/transactions/:id/receipt" element={<ReceiptPage />} />
           <Route path="/transactions/statement" element={<StatementPage />} />
           <Route element={<AppShell />}>

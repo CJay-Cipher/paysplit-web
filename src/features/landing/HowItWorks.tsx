@@ -80,7 +80,7 @@ const steps = [
 
 export function HowItWorks({ className }: { className: string }) {
   return (
-    <section id="how" aria-labelledby="how-title" className={`${className} scroll-mt-4 py-20 sm:py-28`}>
+    <section id="how" aria-labelledby="how-title" className={`${className} -scroll-mt-12 py-20 sm:py-28`}>
       <SectionHeading id="how-title" eyebrow="How it works" title="Three steps, then it runs itself" lead="Set it up once. Every payday after that looks after itself." />
       <ol className="mt-12 grid gap-5 md:grid-cols-3">
         {steps.map(({ art: Art, title, body }, i) => (

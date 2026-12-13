@@ -19,7 +19,7 @@ export function Faq({ className }: { className: string }) {
   const [open, setOpen] = useState<number | null>(0)
 
   return (
-    <section id="faq" aria-labelledby="faq-title" className={`${className} scroll-mt-4 py-20 sm:py-28`}>
+    <section id="faq" aria-labelledby="faq-title" className={`${className} -scroll-mt-12 py-20 sm:py-28`}>
       <div className="grid gap-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-16">
         <SectionHeading id="faq-title" eyebrow="Questions" title="Good to know before you start" lead="Short answers about your account and your money." align="left" />
         <div className="flex flex-col gap-3">

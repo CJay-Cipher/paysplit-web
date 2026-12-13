@@ -56,7 +56,7 @@ const ledger = [
 
 export function Features({ className }: { className: string }) {
   return (
-    <section id="features" aria-labelledby="features-title" className="scroll-mt-4 border-y border-line bg-[linear-gradient(180deg,#fff_0%,#f4f9fd_100%)]">
+    <section id="features" aria-labelledby="features-title" className="-scroll-mt-12 border-y border-line bg-[linear-gradient(180deg,#fff_0%,#f4f9fd_100%)]">
       <div className={`${className} py-20 sm:py-28`}>
         <SectionHeading id="features-title" eyebrow="Features" title="Everything your salary needs, in one place" lead="Plan it, save it, send it and see where every naira went." />
 

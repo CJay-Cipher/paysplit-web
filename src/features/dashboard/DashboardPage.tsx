@@ -1,5 +1,6 @@
 import { lazy, Suspense, useState } from 'react'
 import { Download, Plus } from 'lucide-react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Skeleton } from '@/components/ui/Feedback'
@@ -23,6 +24,7 @@ import { SetupWizard } from './SetupWizard'
 import { SimulateCreditModal } from './SimulateCreditModal'
 import { StatCards } from './StatCards'
 import { WalletsPanel } from './WalletsPanel'
+import { WelcomeDialog } from './WelcomeDialog'
 
 // The charts pull in the whole Recharts library, so they load after the rest of the dashboard is on screen.
 const CashFlowCard = lazy(() => import('./CashFlowCard').then((m) => ({ default: m.CashFlowCard })))
@@ -42,6 +44,8 @@ function ChartFallback({ label }: { label: string }) {
 export default function DashboardPage() {
   const { user, onboarding } = useAuth()
   const toast = useToast()
+  const navigate = useNavigate()
+  const welcome = (useLocation().state as { welcome?: boolean } | null)?.welcome === true
   const summary = useDashboardSummary()
   const account = useSalaryAccount()
 
@@ -116,6 +120,7 @@ export default function DashboardPage() {
       <SetupProgressModal open={progressOpen} onOpenChange={setProgressOpen} onboarding={onboarding} onOpenWizard={() => setWizardOpen(true)} />
       <SetupWizard open={wizardOpen} onOpenChange={setWizardOpen} />
       <WalletFormModal open={walletOpen} onOpenChange={setWalletOpen} />
+      <WelcomeDialog open={welcome} onClose={() => navigate('.', { replace: true, state: null })} />
     </div>
   )
 }

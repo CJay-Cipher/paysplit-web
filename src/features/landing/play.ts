@@ -17,8 +17,8 @@ export function enterOnce(node: HTMLElement | null) {
       node.dataset.enter = 'in'
       observer.disconnect()
     },
-    // a little way up from the bottom edge, so it happens where it can be seen
-    { rootMargin: '0px 0px -10% 0px' },
+    // well up from the bottom edge, so it happens where it is being looked at
+    { rootMargin: '0px 0px -18% 0px' },
   )
   observer.observe(node)
   return () => observer.disconnect()

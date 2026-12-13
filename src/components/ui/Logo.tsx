@@ -30,9 +30,9 @@ export function LogoMark({ className }: { className?: string }) {
 
 export function Logo({ className, dark }: { className?: string; dark?: boolean }) {
   return (
-    <span className={cn('inline-flex items-center gap-2.5', className)}>
-      <LogoMark />
-      <span className={cn('text-lg font-semibold tracking-tight', dark ? 'text-white' : 'text-ink')}>Paysplit</span>
+    <span className={cn('inline-flex items-center gap-2', className)}>
+      <LogoMark className="size-6 sm:size-7" />
+      <span className={cn('text-base font-semibold tracking-tight sm:text-[17px]', dark ? 'text-white' : 'text-ink')}>Paysplit</span>
     </span>
   )
 }
