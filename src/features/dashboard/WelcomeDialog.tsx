@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
 import { Modal } from '@/components/ui/Modal'
 import { useAuth } from '@/features/auth/auth-context'
+import { SetupSteps } from './SetupSteps'
 
 const steps = [
   { title: 'Verify your identity', body: 'BVN or NIN, plus a selfie.' },
@@ -38,25 +39,13 @@ export function WelcomeDialog({ open, onClose }: { open: boolean; onClose: () =>
     <Modal
       open={open}
       onOpenChange={(next) => !next && onClose()}
-      size="sm"
+      size="md"
+      closeOnOutside={false}
       title={`Welcome to Paysplit${user ? `, ${user.firstName}` : ''}`}
       description="Your account is ready. Two quick steps unlock automatic salary splitting."
       mark={<SuccessMark />}
     >
-      {/* one quiet panel, not two cards: these are things to read, and only the buttons should look pressable */}
-      <ol className="divide-y divide-line rounded-2xl bg-panel px-4">
-        {steps.map(({ title, body }, i) => (
-          <li key={title} className="flex items-center gap-3 py-3">
-            <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-full bg-primary-100 text-[13px] font-semibold text-action-ink">
-              {i + 1}
-            </span>
-            <div className="min-w-0">
-              <p className="text-sm font-semibold leading-5 text-ink">{title}</p>
-              <p className="text-[13px] leading-5 text-muted">{body}</p>
-            </div>
-          </li>
-        ))}
-      </ol>
+      <SetupSteps steps={steps} />
       {/* the next step is where the keyboard starts */}
       <Button size="lg" className="mt-5 w-full" autoFocus onClick={() => navigate('/kyc')}>
         Continue to KYC <ArrowRight className="size-4" aria-hidden />

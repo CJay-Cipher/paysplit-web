@@ -35,6 +35,8 @@ interface ModalProps {
   className?: string
   /** Block closing by overlay click / escape (e.g. while submitting) */
   dismissible?: boolean
+  /** Off keeps a stray tap outside from closing it; the close button and Escape still do. */
+  closeOnOutside?: boolean
 }
 
 /** Accessible modal (focus trap, escape to close, labelled). Becomes a bottom sheet on phones. */
@@ -53,6 +55,7 @@ export function Modal({
   align = 'center',
   className,
   dismissible = true,
+  closeOnOutside = true,
 }: ModalProps) {
   // These dialogs are opened by plain buttons (no Dialog.Trigger), so Radix does not know where to send focus on close.
   const opener = useRef<HTMLElement | null>(null)
@@ -83,8 +86,8 @@ export function Modal({
             const inList = document.activeElement?.matches('[role="combobox"][aria-expanded="true"]')
             if (!dismissible || inList) e.preventDefault()
           }}
-          onPointerDownOutside={(e) => !dismissible && e.preventDefault()}
-          onInteractOutside={(e) => !dismissible && e.preventDefault()}
+          onPointerDownOutside={(e) => !(dismissible && closeOnOutside) && e.preventDefault()}
+          onInteractOutside={(e) => !(dismissible && closeOnOutside) && e.preventDefault()}
         >
           {!hideClose && (
             <Dialog.Close

@@ -345,6 +345,7 @@ No state library beyond TanStack Query and React context. No UI kit beyond small
 - The landing header stays on screen: clear at the top, then see-through glass, dark over the hero and light below it.
 - The welcome now opens over the new account's own dashboard, using the app's dialog (a bottom sheet on phones).
 - Smaller logo, especially on phones.
+- Someone returning with setup unfinished gets their own "welcome back" (once per sign-in): progress, what is missing and the next step.
 
 **Planned commits:** `feat(landing): landing page with sign-in modals`, `style(app): tab bar and tighter phone layouts`
 

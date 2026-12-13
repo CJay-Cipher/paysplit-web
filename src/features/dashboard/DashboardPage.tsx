@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Download, Plus } from 'lucide-react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
@@ -9,6 +9,7 @@ import { AccountPanel } from '@/components/layout/AccountPanel'
 import { SignOutDialog } from '@/components/layout/SignOutDialog'
 import { errorMessage } from '@/lib/api'
 import { formatLongDate, greeting } from '@/lib/format'
+import { markWelcomed, wasWelcomed } from '@/lib/session'
 import { useAuth } from '@/features/auth/auth-context'
 import { WalletFormModal } from '@/features/destinations/WalletFormModal'
 import { exportStatement } from '@/features/transactions/api'
@@ -24,6 +25,7 @@ import { SetupWizard } from './SetupWizard'
 import { SimulateCreditModal } from './SimulateCreditModal'
 import { StatCards } from './StatCards'
 import { WalletsPanel } from './WalletsPanel'
+import { WelcomeBackDialog } from './WelcomeBackDialog'
 import { WelcomeDialog } from './WelcomeDialog'
 
 // The charts pull in the whole Recharts library, so they load after the rest of the dashboard is on screen.
@@ -45,7 +47,14 @@ export default function DashboardPage() {
   const { user, onboarding } = useAuth()
   const toast = useToast()
   const navigate = useNavigate()
-  const welcome = (useLocation().state as { welcome?: boolean } | null)?.welcome === true
+  const newAccount = (useLocation().state as { welcome?: boolean } | null)?.welcome === true
+  // one welcome per sign-in: the first-time one for a new account, otherwise "welcome back" if setup is unfinished
+  const [greeted, setGreeted] = useState(wasWelcomed)
+  const welcome = newAccount && !greeted
+  const welcomeBack = !newAccount && !greeted && onboarding !== null && onboarding.progress.percent < 100
+  useEffect(() => {
+    if (welcome || welcomeBack) markWelcomed()
+  }, [welcome, welcomeBack])
   const summary = useDashboardSummary()
   const account = useSalaryAccount()
 
@@ -120,7 +129,14 @@ export default function DashboardPage() {
       <SetupProgressModal open={progressOpen} onOpenChange={setProgressOpen} onboarding={onboarding} onOpenWizard={() => setWizardOpen(true)} />
       <SetupWizard open={wizardOpen} onOpenChange={setWizardOpen} />
       <WalletFormModal open={walletOpen} onOpenChange={setWalletOpen} />
-      <WelcomeDialog open={welcome} onClose={() => navigate('.', { replace: true, state: null })} />
+      <WelcomeDialog
+        open={welcome}
+        onClose={() => {
+          setGreeted(true)
+          navigate('.', { replace: true, state: null })
+        }}
+      />
+      {onboarding && <WelcomeBackDialog open={welcomeBack} onClose={() => setGreeted(true)} onboarding={onboarding} onContinueSetup={() => setWizardOpen(true)} />}
     </div>
   )
 }
