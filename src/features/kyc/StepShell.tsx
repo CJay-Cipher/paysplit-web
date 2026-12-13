@@ -5,12 +5,14 @@ import type { LucideIcon } from 'lucide-react'
 export function StepShell({ icon: Icon, title, subtitle, children }: { icon: LucideIcon; title: string; subtitle: string; children: ReactNode }) {
   return (
     <div className="flex w-full flex-col gap-4 sm:gap-5">
-      <div>
-        <span aria-hidden className="mb-3 grid size-12 place-items-center rounded-2xl bg-gradient-to-br from-primary-50 to-primary-150 text-action ring-1 ring-inset ring-primary-200 max-sm:hidden">
+      <div className="flex items-center gap-3.5">
+        <span aria-hidden className="grid size-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-primary-50 to-primary-150 text-action ring-1 ring-inset ring-primary-200 max-sm:hidden">
           <Icon className="size-6" />
         </span>
-        <h2 className="font-display text-xl font-bold tracking-tight text-ink sm:text-[28px]">{title}</h2>
-        <p className="mt-1 text-[13px] leading-5 text-muted sm:mt-1.5 sm:text-[15px] sm:leading-6">{subtitle}</p>
+        <div className="min-w-0">
+          <h2 className="font-display text-xl font-bold tracking-tight text-ink sm:text-[22px]">{title}</h2>
+          <p className="mt-0.5 text-[13px] leading-5 text-muted sm:text-sm">{subtitle}</p>
+        </div>
       </div>
       {children}
     </div>

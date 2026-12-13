@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowRight, Check, ChevronLeft, ChevronRight, CircleDashed, Clock, IdCard, Lock, ScanFace, Shield, ShieldAlert, ShieldCheck, UserRound, type LucideIcon } from 'lucide-react'
+import { ArrowRight, Check, ChevronLeft, ChevronRight, Clock, IdCard, Lock, ScanFace, ShieldCheck, UserRound, type LucideIcon } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
 import { Field, Input } from '@/components/ui/Field'
@@ -15,6 +15,7 @@ import { KYC_KEY, kycApi } from './api'
 import { isValidPhone, nationalNumber, phoneExample, useCountries, type Country } from './countries'
 import { IdentityStep } from './IdentityStep'
 import { Liveness } from './Liveness'
+import { SecureShield, type ShieldMark } from './SecureShield'
 import { isKycApproved, kycState, kycStatusInfo } from './status'
 import { StepShell } from './StepShell'
 
@@ -25,13 +26,15 @@ const steps: { id: StepId; title: string; body: string; icon: LucideIcon }[] = [
   { id: 'liveness', title: 'Biometrics Liveness', body: 'A quick selfie', icon: ScanFace },
 ]
 
-// The status block only informs: a soft tint and a matching icon, with no border, shadow or button.
-const statusLooks: Record<ReturnType<typeof kycStatusInfo>['tone'], { box: string; ink: string; icon: LucideIcon }> = {
-  neutral: { box: 'bg-gray-50', ink: 'text-ink-soft', icon: Shield },
-  info: { box: 'bg-primary-50', ink: 'text-action-ink', icon: CircleDashed },
-  warning: { box: 'bg-warning-tint', ink: 'text-warning-ink', icon: ShieldAlert },
-  success: { box: 'bg-success-tint', ink: 'text-success-ink', icon: ShieldCheck },
-  danger: { box: 'bg-danger-tint', ink: 'text-danger-ink', icon: ShieldAlert },
+const LAYOUT = 'mx-auto grid w-full max-w-[600px] gap-4 sm:gap-5 lg:max-w-[880px] lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-6'
+
+// The status card reads like an official record: brand navy, a shield, and one bar per check.
+const statusLooks: Record<ReturnType<typeof kycStatusInfo>['tone'], { ink: string; mark: ShieldMark }> = {
+  neutral: { ink: 'text-white', mark: 'lock' },
+  info: { ink: 'text-primary-300', mark: 'lock' },
+  warning: { ink: 'text-[#ffbd7a]', mark: 'alert' },
+  success: { ink: 'text-[#6ee7a0]', mark: 'check' },
+  danger: { ink: 'text-[#ffa3a5]', mark: 'alert' },
 }
 
 export default function KycPage() {
@@ -62,11 +65,12 @@ export default function KycPage() {
     await Promise.all([qc.invalidateQueries({ queryKey: KYC_KEY }), qc.invalidateQueries({ queryKey: ME_KEY })])
   }
 
-  if (status.isPending || status.isError) {
+  if (status.isPending) return <KycSkeleton />
+  if (status.isError) {
     return (
       <>
         <PageHeader title="Complete KYC" crumbs={[{ label: 'Dashboard', to: '/dashboard' }, { label: 'Onboarding' }]} />
-        {status.isPending ? <KycSkeleton /> : <ErrorState error={status.error} onRetry={() => void status.refetch()} />}
+        <ErrorState error={status.error} onRetry={() => void status.refetch()} />
       </>
     )
   }
@@ -74,7 +78,7 @@ export default function KycPage() {
   const allDone = isKycApproved(status.data.kycStatus) || (done.profile && done.identity && done.liveness)
   const overall = kycStatusInfo(status.data.kycStatus)
   const look = statusLooks[overall.tone]
-  const StatusIcon = overall.state === 'pending_review' ? Clock : look.icon
+  const mark = overall.state === 'pending_review' ? 'clock' : look.mark
   const stepState = (id: StepId) => (id === 'profile' ? null : kycState(status.data.steps[id].status))
   const activeState = stepState(active)
   const activeStep = active === 'profile' ? null : status.data.steps[active]
@@ -94,9 +98,9 @@ export default function KycPage() {
 
   return (
     <>
-      {/* The form card is the only raised surface, so it is where the eye goes. The steps sit quietly on the page. */}
-      <div className="grid gap-4 sm:gap-5 lg:min-h-[620px] lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-6">
-        <div className="flex flex-col gap-3 px-1 lg:gap-7 lg:py-8">
+      {/* A focused flow, so it stays narrow and centred. The form card is the only raised surface; the steps sit quietly on the page. */}
+      <div className={LAYOUT}>
+        <div className="flex flex-col gap-3 px-1 lg:gap-6 lg:px-0 lg:pt-3">
           {/* title and count share a line on small screens to keep this part short */}
           <div className="flex items-baseline justify-between gap-3 lg:block">
             <h1 className="font-display text-[22px] font-bold tracking-tight text-ink sm:text-2xl">Complete KYC</h1>
@@ -105,7 +109,7 @@ export default function KycPage() {
             </p>
           </div>
 
-          <ol aria-label="Verification steps" className="grid grid-cols-3 lg:flex lg:flex-col lg:gap-3">
+          <ol aria-label="Verification steps" className="grid grid-cols-3 lg:flex lg:flex-col lg:gap-2">
             {steps.map((s, i) => {
               const complete = done[s.id]
               const current = s.id === active && !allDone
@@ -118,7 +122,7 @@ export default function KycPage() {
                     <span
                       aria-hidden
                       className={cn(
-                        'absolute top-[17px] h-px w-[calc(150%-70px)] lg:left-[18px] lg:top-11 lg:h-5 lg:w-px',
+                        'absolute top-[17px] h-px w-[calc(150%-70px)] lg:left-7 lg:top-12 lg:h-4 lg:w-px',
                         i === 0 ? 'left-[44px]' : 'left-[calc(50%+26px)]',
                         complete ? 'bg-success-ink' : 'bg-gray-200',
                       )}
@@ -131,17 +135,18 @@ export default function KycPage() {
                     title={locked ? 'Finish the earlier steps first' : undefined}
                     aria-current={current ? 'step' : undefined}
                     className={cn(
-                      'flex size-full flex-col gap-2 rounded-lg transition-opacity enabled:hover:opacity-75 lg:flex-row lg:items-center lg:gap-3 lg:py-1.5 lg:text-left',
+                      'flex size-full flex-col gap-2 rounded-lg transition-[opacity,background-color] enabled:hover:opacity-75 lg:flex-row lg:items-center lg:gap-3 lg:rounded-2xl lg:p-2.5 lg:text-left',
+                      current && 'lg:bg-primary-50',
                       i === 0 ? 'items-start text-left' : i === steps.length - 1 ? 'items-end text-right' : 'items-center text-center',
                     )}
                   >
                     <span
                       className={cn(
                         'relative grid size-9 shrink-0 place-items-center rounded-full',
-                        complete ? 'bg-success-tint text-success-ink' : current ? 'bg-action text-white' : 'bg-surface text-muted ring-1 ring-inset ring-line',
+                        complete ? 'bg-success-ink text-white' : current ? 'bg-action text-white' : 'bg-surface text-muted ring-1 ring-inset ring-line',
                       )}
                     >
-                      {complete ? <Check className="size-[18px]" aria-hidden /> : <Icon className="size-[18px]" aria-hidden />}
+                      {complete ? <Check className="size-[18px]" strokeWidth={3} aria-hidden /> : <Icon className="size-[18px]" aria-hidden />}
                       {locked && (
                         <span aria-hidden className="absolute -bottom-0.5 -right-0.5 grid size-4 place-items-center rounded-full bg-surface text-muted ring-1 ring-line">
                           <Lock className="size-2.5" />
@@ -159,39 +164,43 @@ export default function KycPage() {
             })}
           </ol>
 
-          {/* On phones the steps above already say how far along you are, so this shows only when something needs saying. */}
           {!allDone && (
-            <section aria-label="Verification status" className={cn('grid grid-cols-[auto_1fr] items-center gap-x-3 rounded-2xl px-3 py-2 lg:py-3', look.box, routine && 'max-sm:sr-only')}>
-              <span className={cn('grid size-8 place-items-center rounded-full bg-surface lg:size-9', look.ink)}>
-                <StatusIcon className="size-[18px]" aria-hidden />
-              </span>
-              <p className="flex flex-wrap items-baseline gap-x-2 lg:block">
-                <span className="text-xs leading-4 text-muted lg:block">Verification status</span>{' '}
-                <span className={cn('text-sm font-semibold leading-5 lg:block', look.ink)}>{overall.label}</span>
-              </p>
-              {/* The pending screen already explains itself. Phones show only the status while nothing is wrong. */}
-              {activeState !== 'pending_review' && (
-                <p className={cn('col-span-2 mt-2 text-xs leading-[18px] text-muted', routine && 'max-sm:sr-only')}>{overall.next}</p>
-              )}
+            <section aria-label="Verification status" className="rounded-2xl bg-primary-850 px-3.5 py-3 text-white shadow-card lg:p-4">
+              <div className="flex items-center gap-3">
+                <span className={cn('grid size-10 shrink-0 place-items-center rounded-xl bg-white/10 ring-1 ring-inset ring-white/15', look.ink)}>
+                  <SecureShield mark={mark} className="size-6" />
+                </span>
+                <p className="min-w-0">
+                  <span className="block text-xs leading-4 text-white/70">Verification status</span>{' '}
+                  <span className={cn('block text-[15px] font-semibold leading-5', look.ink)}>{overall.label}</span>
+                </p>
+              </div>
+              <div aria-hidden className="mt-3 flex gap-1.5">
+                {steps.map((s) => (
+                  <span key={s.id} className={cn('h-1 flex-1 rounded-full', done[s.id] ? 'bg-success' : 'bg-white/15')} />
+                ))}
+              </div>
+              {/* The pending screen already explains itself. Phones skip the advice while nothing is wrong. */}
+              {activeState !== 'pending_review' && <p className={cn('mt-3 text-xs leading-[18px] text-white/75', routine && 'max-sm:sr-only')}>{overall.next}</p>}
             </section>
           )}
         </div>
 
-        {/* One calm column: back and skip on top, then the step and its main button. */}
-        <div className="flex min-w-0 flex-col justify-center rounded-[1.5rem] border border-line bg-surface px-4 py-4 shadow-lift sm:rounded-[1.75rem] sm:px-8 sm:py-8">
-          <div className="mx-auto w-full max-w-[540px] xl:max-w-[620px]">
-            {!allDone && (
-              <div className="mb-3 flex items-center justify-between gap-3">
-                {previous && (
-                  <button type="button" onClick={() => setActive(previous)} className="-ml-2 flex h-9 items-center gap-1 rounded-full pl-2 pr-3 text-sm font-medium text-muted transition-colors hover:bg-gray-50 hover:text-ink">
-                    <ChevronLeft className="size-4" aria-hidden /> Back
-                  </button>
-                )}
-                <Link to="/dashboard" className="-mr-2 ml-auto flex h-9 items-center gap-1 rounded-full pl-3 pr-2 text-sm font-medium text-action-ink transition-colors hover:bg-primary-50">
-                  {activeState === 'pending_review' ? 'Go to dashboard' : 'Skip for now'} <ChevronRight className="size-4" aria-hidden />
-                </Link>
-              </div>
-            )}
+        {/* One calm column that is only as tall as its step: back and skip on top, then the step and its main button. */}
+        <div className="min-w-0 self-start overflow-hidden rounded-[1.5rem] border border-line bg-surface shadow-lift max-lg:w-full">
+          {!allDone && (
+            <div className="flex h-12 items-center justify-between gap-3 border-b border-line px-2 sm:px-4">
+              {previous && (
+                <button type="button" onClick={() => setActive(previous)} className="flex h-9 items-center gap-1 rounded-full pl-2 pr-3 text-sm font-medium text-muted transition-colors hover:bg-gray-50 hover:text-ink">
+                  <ChevronLeft className="size-4" aria-hidden /> Back
+                </button>
+              )}
+              <Link to="/dashboard" className="ml-auto flex h-9 items-center gap-1 rounded-full pl-3 pr-2 text-sm font-medium text-action-ink transition-colors hover:bg-primary-50">
+                {activeState === 'pending_review' ? 'Go to dashboard' : 'Skip for now'} <ChevronRight className="size-4" aria-hidden />
+              </Link>
+            </div>
+          )}
+          <div className="px-4 py-5 sm:px-7 sm:py-6">
             <div key={allDone ? 'done' : activeState === 'pending_review' ? 'pending' : active} className="tab-enter">
               {!allDone && activeStep?.failureReason && (
                 <div className="mb-4">
@@ -200,7 +209,7 @@ export default function KycPage() {
               )}
               {allDone ? (
                 <div className="flex flex-col items-center gap-3 py-5 text-center sm:gap-4 sm:py-8">
-                  <span className="grid size-16 place-items-center rounded-full bg-success-tint text-success-ink ring-8 ring-success-tint/60 sm:size-20">
+                  <span className="grid size-16 place-items-center rounded-full bg-success-ink text-white ring-8 ring-success-tint sm:size-20">
                     <ShieldCheck className="size-8 sm:size-10" aria-hidden />
                   </span>
                   <h2 className="mt-2 font-display text-xl font-bold sm:text-[28px]">Your identity is verified</h2>
@@ -253,12 +262,12 @@ export default function KycPage() {
                 />
               )}
             </div>
-            {!allDone && (
-              <p className="mt-5 flex items-center justify-center gap-1.5 text-center text-xs text-muted">
-                <Lock className="size-3.5 shrink-0" aria-hidden /> Your details are sent over a secure connection.
-              </p>
-            )}
           </div>
+          {!allDone && (
+            <p className="flex items-center justify-center gap-1.5 border-t border-line bg-gray-50 px-4 py-3 text-center text-xs text-muted">
+              <Lock className="size-3.5 shrink-0" aria-hidden /> Your details are sent over a secure connection.
+            </p>
+          )}
         </div>
       </div>
 
@@ -276,8 +285,8 @@ export default function KycPage() {
         }
       >
         <div className="mb-2 grid place-items-center">
-          <span className="grid size-16 place-items-center rounded-full bg-success-tint text-success-ink ring-8 ring-success-tint/60">
-            <Check className="size-8" aria-hidden />
+          <span className="grid size-16 place-items-center rounded-full bg-success-ink text-white ring-8 ring-success-tint">
+            <Check className="size-8" strokeWidth={3} aria-hidden />
           </span>
         </div>
       </Modal>
@@ -380,16 +389,70 @@ function LivenessStep({ attemptsRemaining, onDone }: { attemptsRemaining?: numbe
   )
 }
 
-/** The page's own shape while the status loads: title, three steps and the form card. */
+/** Placeholder blocks for the navy status card, where the grey ones would not show. */
+const onNavy = 'block rounded bg-white/10 motion-safe:animate-pulse'
+
+/** The page's own shape while the status loads, so nothing moves when it arrives. */
 function KycSkeleton() {
   return (
-    <div role="status" aria-label="Loading verification status" className="grid gap-4 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-6">
-      <div className="grid grid-cols-3 gap-3 lg:flex lg:flex-col">
-        {[0, 1, 2].map((i) => (
-          <Skeleton key={i} className="h-16 rounded-2xl lg:h-12" />
-        ))}
+    <div role="status" aria-label="Loading verification status" className={LAYOUT}>
+      <div className="flex flex-col gap-3 px-1 lg:gap-6 lg:px-0 lg:pt-3">
+        <div className="flex items-baseline justify-between gap-3 lg:block">
+          <h1 className="font-display text-[22px] font-bold tracking-tight text-ink sm:text-2xl">Complete KYC</h1>
+          <Skeleton className="h-4 w-24 lg:mt-2" />
+        </div>
+        <div className="grid grid-cols-3 lg:flex lg:flex-col lg:gap-2">
+          {steps.map((step, i) => (
+            <div key={step.id} className={cn('flex flex-col gap-2 lg:flex-row lg:items-center lg:gap-3 lg:p-2.5', i === 0 ? 'items-start' : i === 1 ? 'items-center' : 'items-end')}>
+              <span className="size-9 shrink-0 rounded-full bg-gray-100 motion-safe:animate-pulse" />
+              <span className={cn('flex flex-col gap-1.5', i === 1 ? 'max-lg:items-center' : i === 2 && 'max-lg:items-end')}>
+                <Skeleton className="h-3 w-16 sm:w-28" />
+                <Skeleton className="h-3 w-12 sm:w-20" />
+              </span>
+            </div>
+          ))}
+        </div>
+        <div className="rounded-2xl bg-primary-850 px-3.5 py-3 lg:p-4">
+          <div className="flex items-center gap-3">
+            <span className="size-10 shrink-0 rounded-xl bg-white/10 motion-safe:animate-pulse" />
+            <span className="flex flex-col gap-2">
+              <span className={cn(onNavy, 'h-3 w-24')} />
+              <span className={cn(onNavy, 'h-3.5 w-20')} />
+            </span>
+          </div>
+          <div className="mt-3 flex gap-1.5">
+            {steps.map((step) => (
+              <span key={step.id} className="h-1 flex-1 rounded-full bg-white/15" />
+            ))}
+          </div>
+          <span className={cn(onNavy, 'mt-3 h-3 w-4/5 max-sm:hidden')} />
+        </div>
       </div>
-      <Skeleton className="h-96 rounded-[1.5rem] lg:h-[560px]" />
+
+      <div className="min-w-0 self-start overflow-hidden rounded-[1.5rem] border border-line bg-surface shadow-lift max-lg:w-full">
+        <div className="flex h-12 items-center justify-end border-b border-line px-4">
+          <Skeleton className="h-4 w-24" />
+        </div>
+        <div className="flex flex-col gap-4 px-4 py-5 sm:gap-5 sm:px-7 sm:py-6">
+          <div className="flex items-center gap-3.5">
+            <Skeleton className="size-12 shrink-0 rounded-2xl max-sm:hidden" />
+            <div className="flex min-w-0 flex-1 flex-col gap-2">
+              <Skeleton className="h-6 w-44" />
+              <Skeleton className="h-4 w-64 max-w-full" />
+            </div>
+          </div>
+          {[0, 1].map((i) => (
+            <div key={i} className="flex flex-col gap-2">
+              <Skeleton className="h-4 w-24" />
+              <Skeleton className="h-11 w-full rounded-control sm:h-12" />
+            </div>
+          ))}
+          <Skeleton className="h-11 w-full rounded-control sm:h-12" />
+        </div>
+        <div className="flex justify-center border-t border-line bg-gray-50 px-4 py-3">
+          <Skeleton className="h-4 w-56" />
+        </div>
+      </div>
     </div>
   )
 }

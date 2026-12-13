@@ -390,3 +390,5 @@ No state library beyond TanStack Query and React context. No UI kit beyond small
 4. Update the status table at the top of this file.
 
 **13l (KYC, international):** country list from `GET /kyc/countries` with a built-in copy as fallback, phone rule and dial code per country, document upload to `POST /kyc/identity/international`, large photos scaled to 2 MB, KYC screens tightened on phones. Run split summary stacks on phones.
+
+**13m (KYC polish):** narrow centred two-column layout, card with header and footer strips, navy verification status card with a solid shield (`SecureShield`) and one bar per check, solid green ticks, loading skeleton shaped like the page.
