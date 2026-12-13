@@ -22,7 +22,7 @@ export function AppShell() {
     cn(
       'relative flex h-10 items-center whitespace-nowrap rounded-full px-3 text-sm font-medium transition-colors lg:px-4',
       isActive
-        ? 'text-ink after:absolute after:inset-x-3 after:-bottom-[13px] after:h-0.5 after:rounded-full after:bg-action lg:after:inset-x-4'
+        ? 'text-ink after:absolute after:inset-x-3 after:-bottom-0.5 after:h-[3px] after:rounded-full after:bg-action lg:after:inset-x-4'
         : 'text-muted hover:bg-gray-50 hover:text-ink',
     )
 
