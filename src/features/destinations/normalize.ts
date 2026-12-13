@@ -73,7 +73,7 @@ export function toBeneficiary(raw: Raw): Beneficiary {
 /** Works for wallet activity, wallet history and beneficiary transfer history rows. */
 export function toActivity(raw: Raw): ActivityItem {
   const typeText = `${str(raw, 'type', 'kind', 'category') ?? ''} ${str(raw, 'direction') ?? ''}`.toLowerCase()
-  const signed = num(raw, 'amount', 'amountKobo') ?? 0
+  const signed = num(raw, 'signedAmount', 'amount', 'amountKobo') ?? 0
   const outgoing = /out|debit|move|withdraw|transfer/.test(typeText) && !/\bin\b|credit|allocat/.test(typeText)
   const wallet = obj(raw, 'wallet')
   const beneficiary = obj(raw, 'beneficiary')

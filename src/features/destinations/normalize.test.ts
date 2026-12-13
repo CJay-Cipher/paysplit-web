@@ -32,6 +32,7 @@ describe('toActivity', () => {
   })
   it('uses the sign of the amount when present', () => {
     expect(toActivity({ id: '3', amount: -300 })).toMatchObject({ direction: 'out', amount: 300 })
+    expect(toActivity({ id: '4', signedAmount: -200 })).toMatchObject({ direction: 'out', amount: 200 })
   })
 })
 
