@@ -398,3 +398,5 @@ No state library beyond TanStack Query and React context. No UI kit beyond small
 **13o (transactions):** follows the Figma frame: history in a grey tray with the heading, search and type tabs; columns for reference, destination, category, date, status and amount (blue to your wallets, red to people, green coming in); whole rows open a details panel at the top right. Status and date filters fold behind a "Filters" button, and split runs use the same tray. On phones the tray is dropped so rows run edge to edge. Fixed an older bug where any list with a search box jumped back to page 1 just after you changed page. The CSV and PDF statement exports share one "Export" button, beside the title on phones.
 
 **13p (header search):** the search icon from the design, beside the bell (also Ctrl/⌘ K). It finds pages, transactions, wallets, beneficiaries and split rules; a transaction opens its details in place.
+
+**13q (header):** shorter header on phones (56px), the profile button is a clean circle below desktop width and a named pill with a chevron on desktop, and the active nav underline sits a little lower.

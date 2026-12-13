@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
-import { Bell, Search } from 'lucide-react'
+import { Bell, ChevronDown, Search } from 'lucide-react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { Avatar } from '@/components/ui/Avatar'
 import { Logo } from '@/components/ui/Logo'
@@ -45,7 +45,7 @@ export function AppShell() {
     cn(
       'relative flex h-10 items-center whitespace-nowrap rounded-full px-3 text-sm font-medium transition-colors lg:px-4',
       isActive
-        ? 'text-ink after:absolute after:inset-x-3 after:-bottom-0.5 after:h-[3px] after:rounded-full after:bg-action lg:after:inset-x-4'
+        ? 'text-ink after:absolute after:inset-x-3 after:-bottom-1.5 after:h-[3px] after:rounded-full after:bg-action lg:after:inset-x-4'
         : 'text-muted hover:bg-gray-50 hover:text-ink',
     )
 
@@ -55,7 +55,7 @@ export function AppShell() {
         Skip to main content
       </a>
       <header className="sticky top-0 z-30 border-b border-line bg-surface/85 shadow-[0_8px_24px_-18px_rgb(16_40_80/0.35)] backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-4 px-3 sm:px-5 md:grid md:grid-cols-[1fr_auto_1fr] lg:px-6">
+        <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-4 px-3 sm:px-5 md:grid md:h-16 md:grid-cols-[1fr_auto_1fr] lg:px-6">
           <Link to="/dashboard" aria-label="Paysplit dashboard" className="justify-self-start">
             <Logo />
           </Link>
@@ -92,12 +92,13 @@ export function AppShell() {
               type="button"
               onClick={() => setAccountOpen(true)}
               aria-haspopup="dialog"
-              className="flex h-10 items-center gap-2 rounded-full border border-line bg-surface py-1 pl-1 pr-1 hover:bg-gray-50 lg:pr-3"
+              className="grid size-10 place-items-center rounded-full hover:bg-gray-50 lg:flex lg:w-auto lg:gap-2 lg:border lg:border-line lg:bg-surface lg:pl-1 lg:pr-2.5"
             >
               <Avatar src={user?.profileImageUrl} firstName={user?.firstName} lastName={user?.lastName} className="size-8 text-xs" />
               <span aria-hidden className="hidden max-w-[10ch] truncate text-sm font-medium lg:block">
                 {user?.firstName}
               </span>
+              <ChevronDown className="hidden size-4 text-muted lg:block" aria-hidden />
               <span className="sr-only">{user ? `${user.firstName}, your account` : 'Your account'}</span>
             </button>
           </div>
