@@ -4,12 +4,13 @@ import { AppShell } from '@/components/layout/AppShell'
 import { PublicOnly, RequireAuth } from '@/components/layout/Guards'
 import { Spinner } from '@/components/ui/Feedback'
 import { PublicLayout } from '@/features/landing/PublicLayout'
+import { preloadable } from '@/lib/preloadable'
 
-const LoginPage = lazy(() => import('@/features/auth/LoginPage'))
-const SignupPage = lazy(() => import('@/features/auth/SignupPage'))
-const VerifyEmailPage = lazy(() => import('@/features/auth/VerifyEmailPage'))
-const SetPasswordPage = lazy(() => import('@/features/auth/SetPasswordPage'))
-const ForgotPasswordPage = lazy(() => import('@/features/auth/ForgotPasswordPage'))
+const LoginPage = preloadable(() => import('@/features/auth/LoginPage'))
+const SignupPage = preloadable(() => import('@/features/auth/SignupPage'))
+const VerifyEmailPage = preloadable(() => import('@/features/auth/VerifyEmailPage'))
+const SetPasswordPage = preloadable(() => import('@/features/auth/SetPasswordPage'))
+const ForgotPasswordPage = preloadable(() => import('@/features/auth/ForgotPasswordPage'))
 const WelcomePage = lazy(() => import('@/features/auth/WelcomePage'))
 const KycPage = lazy(() => import('@/features/kyc/KycPage'))
 const DestinationsPage = lazy(() => import('@/features/destinations/DestinationsPage'))
@@ -24,6 +25,9 @@ const StatementPage = lazy(() => import('@/features/transactions/StatementPage')
 const SettingsPage = lazy(() => import('@/features/settings/SettingsPage'))
 const NotificationsPage = lazy(() => import('@/features/notifications/NotificationsPage'))
 
+/** The screens that open over the landing page, fetched ahead so the card opens without a pause. */
+const authScreens = [LoginPage, SignupPage, ForgotPasswordPage, VerifyEmailPage, SetPasswordPage]
+
 export function App() {
   return (
     <Suspense
@@ -35,7 +39,7 @@ export function App() {
     >
       <Routes>
         <Route element={<PublicOnly />}>
-          <Route element={<PublicLayout />}>
+          <Route element={<PublicLayout screens={authScreens} />}>
             <Route path="/" element={null} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/signup" element={<SignupPage />} />

@@ -10,7 +10,7 @@ export function WalletCard({ wallet }: { wallet: Wallet }) {
   const hex = wallet.accentHex ?? DEFAULT_ACCENT
   return (
     <article
-      className="flex flex-col gap-4 rounded-[1.5rem] border p-3.5 shadow-card transition-[box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:shadow-lift sm:p-5"
+      className="flex flex-col gap-4 rounded-[1.5rem] border p-3.5 shadow-card transition-[box-shadow,transform] duration-150 hover:-translate-y-0.5 hover:shadow-lift sm:p-5"
       style={{ backgroundColor: `${hex}14`, borderColor: `${hex}40` }}
     >
       <div className="flex items-center gap-3">
@@ -42,7 +42,7 @@ export function WalletCard({ wallet }: { wallet: Wallet }) {
             aria-valuemax={100}
             className="h-2 overflow-hidden rounded-full bg-white/80"
           >
-            <div className="h-full rounded-full transition-[width] duration-700 ease-out" style={{ width: `${wallet.progress}%`, backgroundImage: `linear-gradient(90deg, ${hex}b3, ${hex})` }} />
+            <div className="h-full rounded-full transition-[width] duration-400 ease-out" style={{ width: `${wallet.progress}%`, backgroundImage: `linear-gradient(90deg, ${hex}b3, ${hex})` }} />
           </div>
         </div>
       ) : (

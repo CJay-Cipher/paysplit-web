@@ -21,7 +21,7 @@ export default function WelcomePage() {
         title={`Welcome to Paysplit${user ? `, ${user.firstName}` : ''}`}
         subtitle="Your account is ready. Two quick steps unlock automatic salary splitting."
         mark={
-          <span className="mb-4 grid size-20 animate-[pop_520ms_cubic-bezier(0.2,0.7,0.2,1)_200ms_backwards] place-items-center rounded-full bg-gradient-to-b from-primary-800 to-primary-500 text-white ring-8 ring-primary-50">
+          <span className="mb-4 grid size-20 animate-[pop_300ms_cubic-bezier(0.2,0.7,0.2,1)_60ms_backwards] place-items-center rounded-full bg-gradient-to-b from-primary-800 to-primary-500 text-white ring-8 ring-primary-50">
             <Check className="size-9" strokeWidth={3} aria-hidden />
           </span>
         }

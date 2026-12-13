@@ -9,9 +9,9 @@ const shares = [
 ]
 
 /** Milliseconds after load at which each row arrives, so the money is seen to leave one share at a time. */
-const rowAt = (i: number) => 900 + i * 260
+const rowAt = (i: number) => 420 + i * 130
 
-const popIn = 'animate-[pop_460ms_cubic-bezier(0.2,0.7,0.2,1)_backwards]'
+const popIn = 'animate-[pop_300ms_cubic-bezier(0.2,0.7,0.2,1)_backwards]'
 
 /** A picture of one payday being split, with sample figures. Decorative only, so it is hidden from screen readers. */
 export function ProductPreview() {
@@ -48,7 +48,7 @@ export function ProductPreview() {
                   <span className="block truncate text-[11px] text-muted">{rule}</span>
                 </span>
                 <span className="text-[13px] font-semibold tabular-nums">{amount}</span>
-                <span style={{ animationDelay: `${rowAt(i) + 320}ms` }} className={`${popIn} grid size-4 shrink-0 place-items-center rounded-full bg-success-ink text-white`}>
+                <span style={{ animationDelay: `${rowAt(i) + 170}ms` }} className={`${popIn} grid size-4 shrink-0 place-items-center rounded-full bg-success-ink text-white`}>
                   <Check className="size-2.5" strokeWidth={4} />
                 </span>
               </li>
@@ -65,13 +65,13 @@ export function ProductPreview() {
       </div>
 
       {/* two small cards that sit just off the edges, for depth */}
-      <div style={{ animationDelay: `${rowAt(shares.length) + 150}ms` }} className="hero-in absolute -bottom-14 -left-8 hidden lg:block">
+      <div style={{ animationDelay: `${rowAt(shares.length) + 80}ms` }} className="hero-in absolute -bottom-14 -left-8 hidden lg:block">
         <div className="float" style={{ animationDelay: '2.4s' }}>
           <div className="flex items-center gap-3 rounded-2xl border border-white/15 bg-[#0d1622]/90 p-3 pr-4 text-white shadow-[0_24px_40px_-16px_rgb(0_0_0/0.8)] backdrop-blur-md">
             <span className="relative grid size-11 place-items-center">
               <svg viewBox="0 0 36 36" className="absolute inset-0 -rotate-90" fill="none" strokeWidth="4">
                 <circle cx="18" cy="18" r="16" stroke="rgb(255 255 255 / 0.15)" />
-                <circle cx="18" cy="18" r="16" pathLength="100" stroke="#33a7f5" strokeLinecap="round" strokeDasharray="62 100" className="ring-in" style={{ animationDelay: '2.4s' }} />
+                <circle cx="18" cy="18" r="16" pathLength="100" stroke="#33a7f5" strokeLinecap="round" strokeDasharray="62 100" className="ring-in" style={{ animationDelay: '1.2s' }} />
               </svg>
               <span className="text-[11px] font-semibold">62%</span>
             </span>
@@ -83,7 +83,7 @@ export function ProductPreview() {
         </div>
       </div>
 
-      <div style={{ animationDelay: '700ms' }} className="hero-in absolute -top-12 right-8 hidden lg:block">
+      <div style={{ animationDelay: '320ms' }} className="hero-in absolute -top-12 right-8 hidden lg:block">
         <div className="float" style={{ animationDelay: '1.9s' }}>
           <div className="flex items-center gap-2.5 rounded-2xl bg-white p-2.5 pr-4 shadow-[0_24px_40px_-16px_rgb(0_0_0/0.8)] ring-1 ring-black/5">
             <span className="relative grid size-9 place-items-center rounded-xl bg-primary-50 text-base font-bold text-action-ink">

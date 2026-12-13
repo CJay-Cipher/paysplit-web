@@ -71,7 +71,7 @@ export function DatePicker({ value, onChange, label, placeholder = 'Select date'
             e.preventDefault()
             content.current?.querySelector<HTMLButtonElement>('[role="gridcell"][tabindex="0"]')?.focus()
           }}
-          className="z-[70] w-[min(21rem,calc(100vw-1.5rem))] rounded-[1.25rem] border border-line bg-surface p-3 shadow-modal outline-none data-[state=open]:animate-[rise_160ms_ease-out]"
+          className="z-[70] w-[min(21rem,calc(100vw-1.5rem))] rounded-[1.25rem] border border-line bg-surface p-3 shadow-modal outline-none data-[state=open]:animate-[rise_110ms_ease-out]"
         >
           <Calendar value={value} onSelect={pick} min={min} max={max} rangeFrom={rangeFrom} rangeTo={rangeTo} />
           <div className="mt-2 flex items-center justify-between border-t border-line pt-2">

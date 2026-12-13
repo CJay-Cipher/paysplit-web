@@ -25,9 +25,9 @@ export function AuthDialog({ open, onClose, wide = false, fadeIn = true, childre
       <Dialog.Portal>
         <Dialog.Overlay
           className={cn(
-            'fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-[#03060b]/70 backdrop-blur-md',
-            'data-[state=closed]:animate-[fade-out_220ms_ease-in_forwards]',
-            fadeIn && 'data-[state=open]:animate-[fade_300ms_ease-out]',
+            'fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-[#03060b]/70 backdrop-blur-sm',
+            'data-[state=closed]:animate-[fade-out_110ms_ease-in_forwards]',
+            fadeIn && 'data-[state=open]:animate-[fade_140ms_ease-out]',
           )}
         >
           <div className="grid min-h-full place-items-center px-5 py-6 sm:px-8 sm:py-10">
@@ -46,7 +46,7 @@ export function AuthDialog({ open, onClose, wide = false, fadeIn = true, childre
               onEscapeKeyDown={(event) => !onClose && event.preventDefault()}
               // A stray click beside the card must not throw away a half-filled form.
               onInteractOutside={(event) => event.preventDefault()}
-              className={cn('w-full outline-none data-[state=closed]:animate-[sink_220ms_ease-in_forwards]', wide ? 'max-w-[600px]' : 'max-w-[460px]')}
+              className={cn('w-full outline-none data-[state=closed]:animate-[sink_110ms_ease-in_forwards]', wide ? 'max-w-[600px]' : 'max-w-[460px]')}
             >
               {children}
             </Dialog.Content>

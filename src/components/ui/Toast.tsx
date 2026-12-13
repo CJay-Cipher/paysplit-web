@@ -32,7 +32,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           <div
             key={t.id}
             role={t.kind === 'error' ? 'alert' : 'status'}
-            className="pointer-events-auto flex max-w-md animate-[toast-in_180ms_ease-out] items-start gap-2.5 rounded-control bg-primary-850 px-4 py-3 text-sm text-white shadow-modal"
+            className="pointer-events-auto flex max-w-md animate-[toast-in_130ms_ease-out] items-start gap-2.5 rounded-control bg-primary-850 px-4 py-3 text-sm text-white shadow-modal"
           >
             {t.kind === 'success' ? (
               <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success" aria-hidden />

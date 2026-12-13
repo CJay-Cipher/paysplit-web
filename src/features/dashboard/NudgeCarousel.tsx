@@ -82,7 +82,7 @@ export function NudgeCarousel(props: NudgeCarouselProps) {
         aria-roledescription="slide"
         aria-label={`${index + 1} of ${slides.length}`}
         aria-live="polite"
-        className={cn('flex flex-col gap-2', direction === 'next' ? 'animate-[nudge-next_320ms_cubic-bezier(0.2,0.7,0.2,1)_backwards]' : 'animate-[nudge-prev_320ms_cubic-bezier(0.2,0.7,0.2,1)_backwards]')}
+        className={cn('flex flex-col gap-2', direction === 'next' ? 'animate-[nudge-next_200ms_cubic-bezier(0.2,0.7,0.2,1)_backwards]' : 'animate-[nudge-prev_200ms_cubic-bezier(0.2,0.7,0.2,1)_backwards]')}
       >
         <div className="flex items-center justify-between gap-3">
           <p className="flex items-center gap-2 text-xs font-medium text-white/70">
@@ -117,7 +117,7 @@ export function NudgeCarousel(props: NudgeCarouselProps) {
                 aria-current={i === index}
                 className="grid size-6 place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-white"
               >
-                <span className={cn('h-1.5 rounded-full transition-[width,background-color] duration-300 ease-out', i === index ? 'w-5 bg-primary-400' : 'w-1.5 bg-white/35')} />
+                <span className={cn('h-1.5 rounded-full transition-[width,background-color] duration-200 ease-out', i === index ? 'w-5 bg-primary-400' : 'w-1.5 bg-white/35')} />
               </button>
             ))}
           </div>

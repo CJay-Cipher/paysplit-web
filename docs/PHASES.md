@@ -340,6 +340,8 @@ No state library beyond TanStack Query and React context. No UI kit beyond small
 - Sign-in screens open as modals over the landing page, with a step indicator and a close button.
 - A new account now reaches the welcome screen instead of jumping to the dashboard.
 - Phones get a bottom tab bar in place of the slide-out menu; Transactions and wallet actions are more compact.
+- Each landing card animates its own drawing when reached, section headings ease in once, and one question opens at a time.
+- Shorter transitions across the app; the sign-in modal opens without the pause lazy loading added.
 
 **Planned commits:** `feat(landing): landing page with sign-in modals`, `style(app): tab bar and tighter phone layouts`
 

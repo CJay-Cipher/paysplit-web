@@ -5,6 +5,7 @@ import { DarkStage } from './DarkStage'
 import { Faq } from './Faq'
 import { Features } from './Features'
 import { HowItWorks } from './HowItWorks'
+import { after, enterOnce, playInView } from './play'
 import { ProductPreview } from './ProductPreview'
 
 const primary =
@@ -55,14 +56,14 @@ export default function LandingPage() {
         <DarkStage />
         <div className={`${wrap} flex min-h-0 flex-1 flex-col gap-8 pt-4 sm:gap-10 sm:pt-8 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center lg:gap-16 lg:py-8`}>
           <div className="flex shrink-0 flex-col items-center gap-5 text-center sm:gap-6 lg:items-start lg:text-left">
-            <h1 style={{ animationDelay: '80ms' }} className="hero-in max-w-[16ch] text-balance font-display text-[clamp(2.25rem,6vw,4rem)] font-bold leading-[1.06] tracking-tight lg:text-[clamp(2.5rem,4.2vw,4rem)]">
+            <h1 style={{ animationDelay: '50ms' }} className="hero-in max-w-[16ch] text-balance font-display text-[clamp(2.25rem,6vw,4rem)] font-bold leading-[1.06] tracking-tight lg:text-[clamp(2.5rem,4.2vw,4rem)]">
               We automate salary partitions that ignite{' '}
               <span className="sheen bg-[linear-gradient(100deg,#85caf9_0%,#33a7f5_35%,#e8f5fe_50%,#33a7f5_65%,#85caf9_100%)] bg-clip-text text-transparent">financial clarity.</span>
             </h1>
-            <p style={{ animationDelay: '200ms' }} className="hero-in max-w-[46ch] text-base leading-7 text-white/70 sm:text-lg">
+            <p style={{ animationDelay: '100ms' }} className="hero-in max-w-[46ch] text-base leading-7 text-white/70 sm:text-lg">
               Decide once where your salary should go. Paysplit moves it to your savings, bills and people every payday.
             </p>
-            <div style={{ animationDelay: '320ms' }} className="hero-in flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+            <div style={{ animationDelay: '150ms' }} className="hero-in flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
               <Link to="/signup" className={`${primary} focus-visible:outline-white`}>
                 Create account <ArrowRight className="size-4" aria-hidden />
               </Link>
@@ -85,17 +86,19 @@ export default function LandingPage() {
         <Faq className={wrap} />
 
         <div className={`${wrap} pb-20 sm:pb-28`}>
-          <section aria-labelledby="start-title" className="reveal relative isolate overflow-hidden rounded-card px-6 py-14 text-center text-white sm:py-20">
+          <section ref={playInView} aria-labelledby="start-title" className="reveal relative isolate overflow-hidden rounded-card px-6 py-14 text-center text-white sm:py-20">
             <DarkStage />
             <svg aria-hidden viewBox="0 0 400 400" className="pointer-events-none absolute left-1/2 top-0 -z-10 size-[640px] -translate-x-1/2 -translate-y-1/2 text-white opacity-10" fill="none" stroke="currentColor">
-              <circle cx="200" cy="200" r="80" />
-              <circle cx="200" cy="200" r="130" />
-              <circle cx="200" cy="200" r="180" />
+              {[80, 130, 180].map((r, i) => (
+                <circle key={r} cx="200" cy="200" r={r} style={after(i * 250)} className="play play-radar" />
+              ))}
             </svg>
-            <h2 id="start-title" className="mx-auto max-w-[18ch] text-balance font-display text-3xl font-bold leading-tight tracking-tight sm:text-5xl">
-              Give your next salary a plan
-            </h2>
-            <p className="mx-auto mt-4 max-w-[40ch] text-white/70 sm:text-lg">Setting up takes a few minutes.</p>
+            <div ref={enterOnce}>
+              <h2 id="start-title" className="mx-auto max-w-[18ch] text-balance font-display text-3xl font-bold leading-tight tracking-tight sm:text-5xl">
+                Give your next salary a plan
+              </h2>
+              <p className="mx-auto mt-4 max-w-[40ch] text-white/70 sm:text-lg">Setting up takes a few minutes.</p>
+            </div>
             <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
               <Link to="/signup" className={`${primary} focus-visible:outline-white`}>
                 Get started <ArrowRight className="size-4" aria-hidden />
@@ -108,8 +111,8 @@ export default function LandingPage() {
               </Link>
             </div>
             <ul className="mt-8 flex flex-col items-center justify-center gap-2 text-sm text-white/70 sm:flex-row sm:gap-6">
-              {['Fixed or percentage rules', 'Pause any time', 'Downloadable statements'].map((point) => (
-                <li key={point} className="flex items-center gap-2">
+              {['Fixed or percentage rules', 'Pause any time', 'Downloadable statements'].map((point, i) => (
+                <li key={point} style={after(500 + i * 220)} className="play play-pop flex items-center gap-2">
                   <Check className="size-4 text-primary-300" aria-hidden /> {point}
                 </li>
               ))}

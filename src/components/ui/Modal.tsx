@@ -56,13 +56,13 @@ export function Modal({
   return (
     <Dialog.Root open={open} onOpenChange={(next) => (dismissible || next) && onOpenChange(next)}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-40 bg-black/40 backdrop-blur-[4px] data-[state=open]:animate-[fade_150ms_ease-out]" />
+        <Dialog.Overlay className="fixed inset-0 z-40 bg-black/40 backdrop-blur-[4px] data-[state=open]:animate-[fade_100ms_ease-out]" />
         <Dialog.Content
           className={cn(
             'fixed z-50 flex max-h-[92dvh] w-full flex-col overflow-hidden bg-surface shadow-modal outline-none',
             'bottom-0 left-0 rounded-t-[1.25rem] sm:bottom-auto sm:rounded-modal',
             placements[placement],
-            'data-[state=open]:animate-[rise_180ms_ease-out]',
+            'data-[state=open]:animate-[rise_130ms_ease-out]',
             widths[size],
             className,
           )}

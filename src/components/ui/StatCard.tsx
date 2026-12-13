@@ -14,7 +14,7 @@ export function StatCard({ label, value, hint, icon: Icon, className }: StatCard
   return (
     <div
       className={cn(
-        'flex items-start justify-between gap-3 rounded-[1.25rem] border border-line bg-gradient-to-b from-surface to-panel p-3.5 shadow-card transition-[box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:shadow-lift sm:p-5',
+        'flex items-start justify-between gap-3 rounded-[1.25rem] border border-line bg-gradient-to-b from-surface to-panel p-3.5 shadow-card transition-[box-shadow,transform] duration-150 hover:-translate-y-0.5 hover:shadow-lift sm:p-5',
         className,
       )}
     >

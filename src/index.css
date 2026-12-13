@@ -60,6 +60,9 @@
   --color-warning-ink: #a64b00;
   --color-warning-tint: #fff3e6;
 
+  /* hover and colour changes, everywhere a duration is not given */
+  --default-transition-duration: 110ms;
+
   --radius-card: 2rem;
   --radius-modal: 1.25rem;
   --radius-control: 0.75rem;
@@ -217,17 +220,17 @@
 
 /* Page entrance: each top-level block of a page rises in, one after another. */
 .page-enter > * > * {
-  animation: page-in 420ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  animation: page-in 240ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
 }
-.page-enter > * > *:nth-child(2) { animation-delay: 50ms; }
-.page-enter > * > *:nth-child(3) { animation-delay: 100ms; }
-.page-enter > * > *:nth-child(4) { animation-delay: 150ms; }
-.page-enter > * > *:nth-child(5) { animation-delay: 200ms; }
-.page-enter > * > *:nth-child(n + 6) { animation-delay: 250ms; }
+.page-enter > * > *:nth-child(2) { animation-delay: 30ms; }
+.page-enter > * > *:nth-child(3) { animation-delay: 60ms; }
+.page-enter > * > *:nth-child(4) { animation-delay: 90ms; }
+.page-enter > * > *:nth-child(5) { animation-delay: 120ms; }
+.page-enter > * > *:nth-child(n + 6) { animation-delay: 150ms; }
 
 /* Content that swaps when a tab changes: a short fade and rise so it does not just pop in. */
 .tab-enter {
-  animation: tab-in 220ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  animation: tab-in 150ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
 }
 
 /* Landing hero: one short sequence on load. Delays are set where each piece is used. */
@@ -257,25 +260,25 @@
   50% { transform: translateY(-9px); }
 }
 .hero-in {
-  animation: hero-up 800ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  animation: hero-up 500ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 .preview-in {
-  animation: preview-up 1100ms cubic-bezier(0.16, 1, 0.3, 1) 260ms backwards;
+  animation: preview-up 650ms cubic-bezier(0.16, 1, 0.3, 1) 120ms backwards;
 }
 .grow-y {
   transform-origin: bottom;
-  animation: grow-y 700ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  animation: grow-y 450ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 .grow-x {
   transform-origin: left;
-  animation: grow-x 900ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  animation: grow-x 500ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 .ring-in {
-  animation: ring 1100ms cubic-bezier(0.3, 0.7, 0.2, 1) backwards;
+  animation: ring 700ms cubic-bezier(0.3, 0.7, 0.2, 1) backwards;
 }
 .sheen {
   background-size: 250% 100%;
-  animation: sheen 1600ms ease-out 700ms backwards;
+  animation: sheen 900ms ease-out 300ms backwards;
 }
 @media (min-width: 1024px) {
   .float {
@@ -293,12 +296,104 @@
   }
 }
 
-/* Sign-in cards: the card lifts in, then its heading, form and footer follow. */
+/*
+  Landing drawings: each plays when its card comes into view (see features/landing/play.ts).
+  The resting style is always the finished picture, so it still reads with motion off or no script.
+*/
+[data-watch]:not([data-play]) .play {
+  opacity: 0;
+}
+[data-play] :is(.play, .play-scan, .play-bounce) {
+  animation-duration: 360ms;
+  animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+  /* the steps in each drawing are written at an easy pace and played a good deal quicker */
+  animation-delay: calc(var(--d, 0ms) * 0.6);
+  animation-fill-mode: backwards;
+}
+[data-play] .play-pop { animation-name: play-pop; }
+[data-play] .play-left { animation-name: play-left; }
+[data-play] .play-right { animation-name: play-right; }
+[data-play] .play-fly { animation-name: play-fly; animation-duration: 450ms; }
+[data-play] .play-stamp { animation-name: play-stamp; animation-duration: 260ms; }
+[data-play] .play-print { animation-name: play-print; }
+[data-play] .play-type { animation-name: play-type; animation-duration: 650ms; animation-timing-function: steps(13, end); }
+[data-play] .play-grow-x { animation-name: play-grow-x; animation-duration: 550ms; transform-origin: left; }
+[data-play] .play-grow-y { animation-name: play-grow-y; animation-duration: 220ms; transform-origin: top; }
+[data-play] .play-ring { animation-name: play-ring; animation-duration: 650ms; }
+[data-play] .play-radar { animation-name: play-radar; animation-duration: 850ms; transform-box: fill-box; transform-origin: center; }
+[data-play] .play-scan { animation-name: play-scan; animation-duration: 420ms; animation-iteration-count: 2; }
+[data-play] .play-bounce { animation-name: play-bounce; animation-duration: 320ms; animation-iteration-count: 3; }
+
+@keyframes play-pop {
+  0% { opacity: 0; transform: scale(0.6); }
+  70% { opacity: 1; transform: scale(1.07); }
+}
+@keyframes play-left {
+  from { opacity: 0; transform: translateX(-26px); }
+}
+@keyframes play-right {
+  from { opacity: 0; transform: translateX(26px); }
+}
+@keyframes play-fly {
+  0% { opacity: 0; transform: translate(-40px, 14px) scale(0.94); }
+  65% { opacity: 1; transform: translate(6px, -2px); }
+}
+@keyframes play-stamp {
+  from { opacity: 0; transform: scale(1.9) rotate(-10deg); }
+}
+@keyframes play-print {
+  from { opacity: 0; transform: translateY(-100%); clip-path: inset(100% 0 0 0); }
+  to { clip-path: inset(0); }
+}
+@keyframes play-type {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
+}
+@keyframes play-grow-x {
+  from { transform: scaleX(0); }
+}
+@keyframes play-grow-y {
+  from { transform: scaleY(0); }
+}
+@keyframes play-ring {
+  from { stroke-dasharray: 0 100; }
+}
+@keyframes play-radar {
+  from { opacity: 0; transform: scale(0.35); }
+}
+@keyframes play-scan {
+  0% { opacity: 0.9; transform: scale(0.9); }
+  100% { opacity: 0; transform: scale(1.7); }
+}
+@keyframes play-bounce {
+  50% { transform: translateY(3px); }
+}
+
+/* Section headings ease in the first time they are reached (see features/landing/play.ts). */
+[data-enter='wait'] > * {
+  opacity: 0;
+}
+[data-enter='in'] > * {
+  animation: page-in 300ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+[data-enter='in'] > *:nth-child(2) { animation-delay: 50ms; }
+[data-enter='in'] > *:nth-child(3) { animation-delay: 100ms; }
+[data-enter='in'] > *:nth-child(4) { animation-delay: 150ms; }
+
+/*
+  While a dialog is open, the slow background movement holds still: redrawing it under a
+  blurred backdrop makes the dialog stutter.
+*/
+body[data-scroll-locked] :is(.ambient, .float) {
+  animation-play-state: paused;
+}
+
+/* Sign-in cards: the card lifts in with its contents close behind. */
 .auth-card {
-  animation: rise 420ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  animation: rise 180ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
 }
 .auth-card > * {
-  animation: page-in 420ms cubic-bezier(0.2, 0.7, 0.2, 1) 80ms backwards;
+  animation: page-in 180ms cubic-bezier(0.2, 0.7, 0.2, 1) 20ms backwards;
 }
-.auth-card > *:nth-child(2) { animation-delay: 140ms; }
-.auth-card > *:nth-child(3) { animation-delay: 200ms; }
+.auth-card > *:nth-child(2) { animation-delay: 40ms; }
+.auth-card > *:nth-child(3) { animation-delay: 60ms; }

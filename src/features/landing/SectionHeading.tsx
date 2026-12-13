@@ -1,3 +1,5 @@
+import { enterOnce } from './play'
+
 interface SectionHeadingProps {
   id: string
   eyebrow: string
@@ -9,7 +11,7 @@ interface SectionHeadingProps {
 export function SectionHeading({ id, eyebrow, title, lead, align = 'center' }: SectionHeadingProps) {
   const centred = align === 'center'
   return (
-    <div className={centred ? 'reveal mx-auto flex max-w-[40rem] flex-col items-center text-center' : 'reveal flex max-w-[30rem] flex-col items-start'}>
+    <div ref={enterOnce} className={centred ? 'mx-auto flex max-w-[40rem] flex-col items-center text-center' : 'flex max-w-[30rem] flex-col items-start'}>
       <p className="inline-flex items-center gap-2 rounded-full border border-primary-150 bg-primary-50 px-3 py-1 text-xs font-semibold text-action-ink">
         <span aria-hidden className="size-1.5 rounded-full bg-primary-500" />
         {eyebrow}

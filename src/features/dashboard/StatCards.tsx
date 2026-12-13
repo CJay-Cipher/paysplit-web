@@ -26,7 +26,7 @@ function Tile({ to, label, value, left, right, className }: TileProps) {
     <Link
       to={to}
       className={cn(
-        'group flex min-w-0 flex-col justify-between gap-2.5 rounded-[1.25rem] border border-primary-100 bg-gradient-to-b from-primary-50/80 to-primary-50/30 p-3.5 transition-[box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:shadow-card sm:p-4',
+        'group flex min-w-0 flex-col justify-between gap-2.5 rounded-[1.25rem] border border-primary-100 bg-gradient-to-b from-primary-50/80 to-primary-50/30 p-3.5 transition-[box-shadow,transform] duration-150 hover:-translate-y-0.5 hover:shadow-card sm:p-4',
         className,
       )}
     >

@@ -68,7 +68,7 @@ export function Segmented<T extends string>({ value, onValueChange, items, label
           ref={pillRef}
           aria-hidden
           style={{ opacity: 0, transitionDuration: '0ms' }}
-          className="pointer-events-none absolute bottom-1 left-0 top-1 rounded-full bg-surface shadow-sm transition-[transform,width] duration-300 ease-[cubic-bezier(0.3,0.7,0.2,1)]"
+          className="pointer-events-none absolute bottom-1 left-0 top-1 rounded-full bg-surface shadow-sm transition-[transform,width] duration-200 ease-[cubic-bezier(0.3,0.7,0.2,1)]"
         />
         {items.map((item) => (
           <RadixTabs.Trigger
@@ -77,7 +77,7 @@ export function Segmented<T extends string>({ value, onValueChange, items, label
             // These tabs are filters, there is no panel to point to (a dangling aria-controls is invalid ARIA)
             aria-controls={undefined}
             className={cn(
-              'relative z-10 shrink-0 whitespace-nowrap rounded-full font-medium text-muted transition-colors duration-200 hover:text-ink',
+              'relative z-10 shrink-0 whitespace-nowrap rounded-full font-medium text-muted transition-colors hover:text-ink',
               'data-[state=active]:text-ink',
               size === 'sm' ? 'h-8 px-3 text-[13px] sm:px-3.5' : 'h-10 px-3 text-sm sm:px-4',
             )}

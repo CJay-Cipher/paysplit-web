@@ -7,7 +7,7 @@ import LandingPage from './LandingPage'
  * The signed-out side of the app. The landing page stays in place and each sign-in screen
  * opens over it as a modal, so moving between the two never reloads the page behind.
  */
-export function PublicLayout() {
+export function PublicLayout({ screens }: { screens: { preload: () => Promise<void> }[] }) {
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const outlet = useOutlet()
@@ -16,11 +16,9 @@ export function PublicLayout() {
   const [shown, setShown] = useState({ pathname, outlet })
   if (open && shown.pathname !== pathname) setShown({ pathname, outlet })
 
-  // Fetch the two likeliest screens ahead of time, so the card opens without a pause.
   useEffect(() => {
-    void import('@/features/auth/LoginPage')
-    void import('@/features/auth/SignupPage')
-  }, [])
+    screens.forEach((screen) => void screen.preload())
+  }, [screens])
 
   return (
     <>
