@@ -71,7 +71,7 @@ export function AuthCard({ title, subtitle, children, footer, step, closeTo }: A
       <div className="px-4 pt-8 sm:px-9 sm:pt-9">
         {/* keyed so the heading animates again when a screen moves to its next step */}
         <div key={title} className="mb-6 flex flex-col items-center gap-2 text-center">
-          <LogoMark className="mb-1.5 size-9 drop-shadow-[0_10px_18px_rgb(51_167_245/0.4)]" />
+          <LogoMark className="mb-1.5 size-8 drop-shadow-[0_10px_18px_rgb(51_167_245/0.4)]" />
           <Dialog.Title asChild>
             <h1 className="font-display text-2xl font-bold leading-tight tracking-tight sm:text-[28px]">{title}</h1>
           </Dialog.Title>
