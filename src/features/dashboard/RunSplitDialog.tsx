@@ -107,19 +107,20 @@ function Review({ busy, setBusy, onCancel, onDone, onClose }: { busy: boolean; s
       ) : (
         preview && (
           <>
-            <dl className="grid grid-cols-3 gap-3 rounded-[1rem] bg-panel p-4 text-sm">
-              <div>
-                <dt className="text-muted">In your account</dt>
-                <dd className="mt-0.5 font-semibold tabular-nums text-ink">{formatKobo(balance)}</dd>
-              </div>
-              <div>
-                <dt className="text-muted">To be sent</dt>
-                <dd className="mt-0.5 font-semibold tabular-nums text-ink">{formatKobo(preview.allocated)}</dd>
-              </div>
-              <div>
-                <dt className="text-muted">Left over</dt>
-                <dd className="mt-0.5 font-semibold tabular-nums text-ink">{formatKobo(preview.remaining)}</dd>
-              </div>
+            {/* One line each on phones, side by side from sm, so no label or amount ever wraps. */}
+            <dl className="flex flex-col gap-2 rounded-[1rem] bg-panel px-4 py-3 text-sm sm:grid sm:grid-cols-3 sm:gap-3 sm:py-4">
+              {(
+                [
+                  ['In your account', balance],
+                  ['To be sent', preview.allocated],
+                  ['Left over', preview.remaining],
+                ] as const
+              ).map(([label, kobo]) => (
+                <div key={label} className="flex items-baseline justify-between gap-3 sm:block">
+                  <dt className="whitespace-nowrap text-muted">{label}</dt>
+                  <dd className="whitespace-nowrap font-semibold tabular-nums text-ink sm:mt-0.5">{formatKobo(kobo)}</dd>
+                </div>
+              ))}
             </dl>
             <ol aria-label="Rules in the order they run" className="divide-y divide-line rounded-[1rem] border border-line">
               {preview.rows.map((r, i) => (
