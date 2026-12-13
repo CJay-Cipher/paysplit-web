@@ -5,15 +5,14 @@ import { PageHeader } from '@/components/layout/PageHeader'
 import { Card } from '@/components/ui/Card'
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/Feedback'
 import { useToast } from '@/components/ui/toast-context'
-import { formatDate } from '@/lib/format'
 import { formatKobo } from '@/lib/money'
 import { useSalaryAccount, useIncome } from '@/features/dashboard/api'
 import { IncomeForm } from '@/features/dashboard/IncomeForm'
 import { useWallets } from '@/features/destinations/api'
 import { DEFAULT_ACCENT } from '@/features/destinations/WalletCard'
 import { useProfile } from './api'
-import { ChangePasswordForm } from './ChangePasswordForm'
 import { NotificationPreferences } from './NotificationPreferences'
+import { PasswordPanel } from './PasswordPanel'
 import { PersonalDetailsForm } from './PersonalDetailsForm'
 import { ProfileCard } from './ProfileCard'
 
@@ -239,8 +238,8 @@ export default function SettingsPage() {
             <Section id="notifications" icon={Bell} title="Notifications" description="Choose which events you want to hear about.">
               <NotificationPreferences />
             </Section>
-            <Section id="security" icon={Lock} title="Security" description={profile.data.passwordLastUpdated ? `Password last updated ${formatDate(profile.data.passwordLastUpdated)}.` : 'Use a strong password you do not use anywhere else.'}>
-              <ChangePasswordForm />
+            <Section id="security" icon={Lock} title="Security" description="Use a strong password you do not use anywhere else.">
+              <PasswordPanel lastUpdated={profile.data.passwordLastUpdated} />
             </Section>
           </div>
         </div>

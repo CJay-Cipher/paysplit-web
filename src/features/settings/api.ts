@@ -85,7 +85,11 @@ export interface ChangePasswordInput {
   confirmPassword: string
 }
 
-export const useChangePassword = () =>
-  useMutation({
+export const useChangePassword = () => {
+  const qc = useQueryClient()
+  return useMutation({
     mutationFn: (body: ChangePasswordInput) => request('/auth/password/change', { method: 'POST', body, keepSessionOn401: true, schema: unknownSchema }),
+    // So "Last updated" follows; not awaited, so the form closes straight away.
+    onSuccess: () => void qc.invalidateQueries({ queryKey: PROFILE_KEY }),
   })
+}
