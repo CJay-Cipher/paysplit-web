@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Check, Copy, FileText } from 'lucide-react'
+import { Check, Copy, Upload } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { StatusBadge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
@@ -18,19 +18,45 @@ interface Props {
   onClose: () => void
 }
 
+/** The panel under the avatar, as the design has it: the amount first, then who, what kind, when and the reference. */
 export function TransactionDetailModal({ id, onClose }: Props) {
   const query = useTransaction(id)
+  const navigate = useNavigate()
+  const tx = query.data
   return (
-    <Modal open={id !== null} onOpenChange={(open) => !open && onClose()} size="md" title="Transaction details" description="A record of this movement of money.">
+    <Modal
+      open={id !== null}
+      onOpenChange={(open) => !open && onClose()}
+      size="md"
+      placement="top-right"
+      align="left"
+      title="Transaction details"
+      footer={
+        tx && (
+          <div className="flex justify-end">
+            <Button
+              variant="ghost"
+              className="max-sm:w-full"
+              onClick={() => {
+                onClose()
+                navigate(`/transactions/${tx.id}/receipt`)
+              }}
+            >
+              <Upload className="size-4" aria-hidden /> Export receipt
+            </Button>
+          </div>
+        )
+      }
+    >
       {query.isPending ? (
-        <div role="status" aria-label="Loading transaction" className="flex flex-col gap-3">
-          <Skeleton className="mx-auto h-10 w-48" />
-          <Skeleton className="h-48 w-full rounded-[1rem]" />
+        <div role="status" aria-label="Loading transaction" className="flex flex-col gap-2 rounded-2xl bg-panel p-2">
+          <Skeleton className="h-36 w-full rounded-xl" />
+          <Skeleton className="h-48 w-full rounded-xl" />
         </div>
       ) : query.isError ? (
         <ErrorState error={query.error} title="We couldn't load this transaction" onRetry={() => void query.refetch()} className="py-6" />
       ) : (
-        <Details tx={query.data} onClose={onClose} />
+        <Details tx={query.data} />
       )}
     </Modal>
   )
@@ -72,39 +98,70 @@ export function AmountHeadline({ tx, className }: { tx: TransactionDetail; class
   )
 }
 
-function Details({ tx, onClose }: { tx: TransactionDetail; onClose: () => void }) {
-  const navigate = useNavigate()
+const DESTINATION_TYPE = { wallet: 'Wallet', beneficiary: 'Beneficiary', salary: 'Salary account', other: null }
+
+function Details({ tx }: { tx: TransactionDetail }) {
   const toast = useToast()
   const [copied, setCopied] = useState(false)
-  const copy = async () => {
-    if (!tx.reference) return
+  const copy = async (reference: string) => {
     try {
-      await navigator.clipboard.writeText(tx.reference)
+      await navigator.clipboard.writeText(reference)
       setCopied(true)
       window.setTimeout(() => setCopied(false), 2000)
+      toast.success('Reference copied.')
     } catch {
       toast.error("We couldn't copy that. Select the reference and copy it manually.")
     }
   }
+
+  // "Disbursed" or "received" would be untrue for money that is still pending, or failed.
+  const settled = tx.status === 'success'
+  const heading = !settled ? 'Amount' : tx.direction === 'out' ? 'Total disbursed amount' : 'Amount received'
+  const destination = tx.to ?? tx.title
+  const bank = [tx.toBank, tx.toAccount].filter(Boolean).join(' · ')
+  const reference = tx.reference
+  const rows: [string, React.ReactNode][] = [
+    ['Recipient / Destination', destination],
+    ['Destination type', DESTINATION_TYPE[tx.type]],
+    ['Bank', bank || null],
+    ['From', tx.from],
+    ['Description', tx.description !== destination ? tx.description : null],
+    ['Split rule', tx.ruleName],
+    ['Fee', tx.fee !== null ? formatKobo(tx.fee) : null],
+    ['Timestamp', formatDateTime(tx.createdAt)],
+    [
+      'Settlement reference',
+      reference && (
+        <span className="inline-flex items-center justify-end gap-1">
+          <span className="break-all">{reference}</span>
+          <button type="button" onClick={() => void copy(reference)} aria-label="Copy reference" className="-my-2 -mr-2 grid size-9 shrink-0 place-items-center rounded-full text-ink-soft hover:bg-primary-50 hover:text-action-ink">
+            {copied ? <Check className="size-4" aria-hidden /> : <Copy className="size-4" aria-hidden />}
+          </button>
+        </span>
+      ),
+    ],
+    ['Reason', tx.failureReason],
+  ]
+
   return (
-    <div className="flex flex-col gap-5">
-      <AmountHeadline tx={tx} />
-      <DetailRows tx={tx} />
-      <div className="flex flex-col gap-3 sm:flex-row">
-        {tx.reference && (
-          <Button variant="outline" fullWidth onClick={() => void copy()}>
-            {copied ? <Check className="size-4" aria-hidden /> : <Copy className="size-4" aria-hidden />} {copied ? 'Copied' : 'Copy reference'}
-          </Button>
-        )}
-        <Button
-          fullWidth
-          onClick={() => {
-            onClose()
-            navigate(`/transactions/${tx.id}/receipt`)
-          }}
-        >
-          <FileText className="size-4" aria-hidden /> View receipt
-        </Button>
+    <div className="rounded-2xl bg-panel p-2">
+      <div className="rounded-xl border border-line bg-surface">
+        <div className="flex flex-col items-center gap-2 border-b border-line px-4 py-5 text-center">
+          <p className="text-sm text-ink-soft">{heading}</p>
+          <p className="font-display text-[32px] font-bold leading-none tracking-tight tabular-nums text-ink">{formatKobo(tx.amount)}</p>
+          <StatusBadge status={tx.status} />
+        </div>
+        <dl className="px-4 py-2 text-sm">
+          {rows.map(
+            ([label, value]) =>
+              value && (
+                <div key={label} className="flex flex-wrap items-start justify-between gap-x-4 gap-y-0.5 py-2.5">
+                  <dt className="text-muted">{label}</dt>
+                  <dd className="ml-auto min-w-0 break-words text-right font-medium text-ink">{value}</dd>
+                </div>
+              ),
+          )}
+        </dl>
       </div>
     </div>
   )

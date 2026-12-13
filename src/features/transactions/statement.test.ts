@@ -11,6 +11,7 @@ const tx = (direction: 'in' | 'out', amount: number, status: string): Transactio
   status,
   createdAt: null,
   type: 'other',
+  category: null,
 })
 
 describe('statementTotals', () => {
