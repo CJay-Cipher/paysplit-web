@@ -393,4 +393,4 @@ No state library beyond TanStack Query and React context. No UI kit beyond small
 
 **13m (KYC polish):** narrow centred two-column layout, card with header and footer strips, white verification status card with a solid shield (`SecureShield`) and one bar per check, solid green ticks, loading skeleton shaped like the page.
 
-**13n (settings polish):** same two-column layout; left-aligned profile card with a soft header band and photo button, panel headings with icons, salary account shown as one block, wallet rows, skeleton shaped like the page.
+**13n (settings polish):** matches the Figma "Profile & Setting" columns: profile card, account details and wallets on the left (side by side on tablets); personal details, salary income, notifications and security on the right. The profile card has a light blue tint, name and tier, account ID with copy, member since and a full-width photo button. Wallet rows are tinted with their colour. The "Here to help" card is left out: the app has no support channel to link to.

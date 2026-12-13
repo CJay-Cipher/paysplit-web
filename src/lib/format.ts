@@ -21,6 +21,13 @@ export function formatDate(value: string | Date | null | undefined): string {
   return parts
 }
 
+/** "November 2025" */
+export function formatMonthYear(value: string | Date | null | undefined): string {
+  const date = toDate(value)
+  if (!date) return '-'
+  return new Intl.DateTimeFormat('en-US', { timeZone: LAGOS, month: 'long', year: 'numeric' }).format(date)
+}
+
 /** "Nov 21, 2025 | 12:00 PM" */
 export function formatDateTime(value: string | Date | null | undefined): string {
   const date = toDate(value)
