@@ -33,7 +33,9 @@ export function Refreshing({ busy, className, children }: { busy: boolean; class
 }
 
 export function Skeleton({ className }: { className?: string }) {
-  return <div aria-hidden className={cn('relative overflow-hidden rounded-lg bg-gray-100 before:absolute before:inset-0 before:-translate-x-full before:animate-[shimmer_1.5s_ease-in-out_infinite] before:bg-gradient-to-r before:from-transparent before:via-white/60 before:to-transparent', className)} />
+  // `cn` does not merge classes, so the default corner would beat a caller's `rounded-full`: leave it off then.
+  const shaped = /(^|\s)rounded-/.test(className ?? '')
+  return <div aria-hidden className={cn('relative overflow-hidden bg-gray-100 before:absolute before:inset-0 before:-translate-x-full before:animate-[shimmer_1.5s_ease-in-out_infinite] before:bg-gradient-to-r before:from-transparent before:via-white/60 before:to-transparent', !shaped && 'rounded-lg', className)} />
 }
 
 /** Loading state for a list: rows shaped like the ones that replace them. */

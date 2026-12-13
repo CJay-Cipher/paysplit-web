@@ -164,11 +164,16 @@ function SettingsSkeleton() {
           <Skeleton className="h-5 w-full" />
           <Skeleton className="h-10 w-full rounded-control sm:h-11" />
         </div>
-        <div className={`flex flex-col gap-3 p-4 sm:p-5 ${PANEL}`}>
-          <Skeleton className="h-5 w-32" />
-          <Skeleton className="h-9 w-48 max-w-full" />
-          <Skeleton className="h-9 w-full" />
-          <Skeleton className="h-9 w-full" />
+        <div className={PANEL}>
+          <div className="flex items-center gap-3 border-b border-line px-4 py-3.5 sm:px-5 sm:py-4">
+            <Skeleton className="size-9 shrink-0 rounded-xl sm:size-10" />
+            <Skeleton className="h-4 w-32" />
+          </div>
+          <div className="flex flex-col gap-3 p-4 sm:p-5">
+            <Skeleton className="h-9 w-48 max-w-full" />
+            <Skeleton className="h-9 w-full" />
+            <Skeleton className="h-9 w-full" />
+          </div>
         </div>
       </div>
       <div className="flex min-w-0 flex-col gap-4 sm:gap-5">
