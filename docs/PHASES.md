@@ -392,3 +392,5 @@ No state library beyond TanStack Query and React context. No UI kit beyond small
 **13l (KYC, international):** country list from `GET /kyc/countries` with a built-in copy as fallback, phone rule and dial code per country, document upload to `POST /kyc/identity/international`, large photos scaled to 2 MB, KYC screens tightened on phones. Run split summary stacks on phones.
 
 **13m (KYC polish):** narrow centred two-column layout, card with header and footer strips, white verification status card with a solid shield (`SecureShield`) and one bar per check, solid green ticks, loading skeleton shaped like the page.
+
+**13n (settings polish):** same two-column layout; left-aligned profile card with a soft header band and photo button, panel headings with icons, salary account shown as one block, wallet rows, skeleton shaped like the page.

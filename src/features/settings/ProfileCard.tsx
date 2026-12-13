@@ -1,11 +1,10 @@
 import { useRef, useState } from 'react'
-import { Camera, Trash2 } from 'lucide-react'
+import { Camera, Loader2, ShieldAlert, ShieldCheck } from 'lucide-react'
 import { Badge } from '@/components/ui/Badge'
 import { Avatar } from '@/components/ui/Avatar'
-import { Button } from '@/components/ui/Button'
-import { Card } from '@/components/ui/Card'
 import { FormError } from '@/components/ui/Feedback'
 import { useToast } from '@/components/ui/toast-context'
+import { kycStatusInfo } from '@/features/kyc/status'
 import { errorMessage } from '@/lib/api'
 import { formatDate } from '@/lib/format'
 import { useRemovePhoto, useUploadPhoto } from './api'
@@ -14,13 +13,15 @@ import type { Profile } from './types'
 const MAX_BYTES = 5 * 1024 * 1024
 const TYPES = ['image/png', 'image/jpeg', 'image/webp']
 
+/** Who the account belongs to: photo, name and verification, left aligned as the design has it. */
 export function ProfileCard({ profile }: { profile: Profile }) {
   const toast = useToast()
   const input = useRef<HTMLInputElement>(null)
   const upload = useUploadPhoto()
   const remove = useRemovePhoto()
   const [error, setError] = useState<string | null>(null)
-  const verified = profile.kycStatus === 'approved'
+  const status = kycStatusInfo(profile.kycStatus)
+  const verified = status.state === 'approved'
 
   const onFile = async (file: File | undefined) => {
     if (!file) return
@@ -47,38 +48,60 @@ export function ProfileCard({ profile }: { profile: Profile }) {
     }
   }
 
+  const StatusIcon = verified ? ShieldCheck : ShieldAlert
+  const facts = [
+    ['Member since', profile.memberSince ? formatDate(profile.memberSince) : '-'],
+    ['Account tier', profile.tier !== null ? `Tier ${profile.tier}` : '-'],
+  ]
+
   return (
-    <Card className="p-4 sm:p-6">
-      <div className="flex flex-col items-center gap-4 text-center">
-        <Avatar src={profile.profileImageUrl} firstName={profile.firstName} lastName={profile.lastName} className="size-20 text-2xl sm:size-24 sm:text-3xl" />
-        <div>
-          <h2 className="text-lg font-semibold text-ink sm:text-xl">
+    <div className="overflow-hidden rounded-[1.5rem] border border-line bg-surface shadow-card">
+      <div className="flex items-center gap-4 p-4 sm:p-5">
+        <div className="relative shrink-0">
+          <Avatar src={profile.profileImageUrl} firstName={profile.firstName} lastName={profile.lastName} className="size-[72px] text-2xl ring-2 ring-primary-200 ring-offset-2" />
+          <button
+            type="button"
+            onClick={() => input.current?.click()}
+            disabled={upload.isPending}
+            aria-label={profile.profileImageUrl ? 'Change photo' : 'Add photo'}
+            title="PNG, JPG or WebP, up to 5 MB"
+            className="absolute -bottom-1 -right-1 grid size-7 place-items-center rounded-full border-2 border-surface bg-action text-white transition-transform hover:scale-105"
+          >
+            {upload.isPending ? <Loader2 className="size-3.5 animate-spin" aria-hidden /> : <Camera className="size-3.5" aria-hidden />}
+          </button>
+          <input ref={input} type="file" accept={TYPES.join(',')} className="sr-only" aria-label="Upload profile photo" tabIndex={-1} onChange={(e) => void onFile(e.target.files?.[0])} />
+        </div>
+        <div className="min-w-0 flex-1">
+          <h2 className="break-words font-display text-lg font-bold leading-6 tracking-tight text-ink">
             {profile.firstName} {profile.lastName}
           </h2>
-          <p className="mt-0.5 break-all text-sm text-muted">{profile.email}</p>
+          <p className="break-all text-[13px] leading-5 text-muted">{profile.email}</p>
+          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+            <Badge tone={status.tone} className="gap-1">
+              <StatusIcon className="size-3.5" aria-hidden />
+              {verified ? 'Verified' : status.state === 'not_started' ? 'Not verified' : status.label}
+            </Badge>
+            {profile.profileImageUrl && (
+              <button type="button" onClick={() => void onRemove()} disabled={remove.isPending} className="rounded-full text-xs font-medium text-danger-ink hover:underline">
+                {remove.isPending ? 'Removing…' : 'Remove photo'}
+              </button>
+            )}
+          </div>
         </div>
-        <div className="flex flex-wrap items-center justify-center gap-2">
-          <Badge tone={verified ? 'success' : 'warning'}>{verified ? 'Identity verified' : 'Identity not verified'}</Badge>
-          {profile.tier !== null && <Badge tone="info">Tier {profile.tier}</Badge>}
-        </div>
-        {profile.memberSince && <p className="text-[13px] text-muted">Member since {formatDate(profile.memberSince)}</p>}
-
-        <input ref={input} type="file" accept={TYPES.join(',')} className="sr-only" aria-label="Upload profile photo" tabIndex={-1} onChange={(e) => void onFile(e.target.files?.[0])} />
-        <div className="flex w-full flex-col gap-2 sm:flex-row lg:flex-col xl:flex-row">
-          <Button variant="outline" size="sm" fullWidth loading={upload.isPending} onClick={() => input.current?.click()}>
-            <Camera className="size-4" aria-hidden /> {profile.profileImageUrl ? 'Change photo' : 'Add photo'}
-          </Button>
-          {profile.profileImageUrl && (
-            <Button variant="ghost" size="sm" fullWidth loading={remove.isPending} onClick={() => void onRemove()}>
-              <Trash2 className="size-4" aria-hidden /> Remove
-            </Button>
-          )}
-        </div>
-        <div className="w-full text-left">
+      </div>
+      {error && (
+        <div className="px-4 pb-4 sm:px-5">
           <FormError message={error} />
         </div>
-        <p className="text-xs text-muted">PNG, JPG or WebP, up to 5 MB.</p>
-      </div>
-    </Card>
+      )}
+      <dl className="grid grid-cols-2 divide-x divide-line border-t border-line bg-panel">
+        {facts.map(([label, value]) => (
+          <div key={label} className="px-4 py-3 sm:px-5">
+            <dt className="text-xs text-muted">{label}</dt>
+            <dd className="mt-0.5 text-sm font-semibold text-ink">{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
   )
 }
