@@ -123,7 +123,7 @@ function PanelBody({ onLeave }: { onLeave: () => void }) {
           <p className="font-medium text-ink">Your salary account isn't ready yet.</p>
           <p className="mt-1">
             {account?.actionRequired === 'add_bvn_or_nin'
-              ? 'We need your BVN or NIN to open it.'
+              ? 'We need to verify your identity to open it.'
               : account?.status === 'pending'
                 ? 'It is being set up and usually takes a few minutes.'
                 : 'Finish identity verification and we will open it for you.'}

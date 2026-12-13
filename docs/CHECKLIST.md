@@ -7,7 +7,7 @@ Status: **met** = built and checked, **note** = built with a caveat.
 | Requirement | Status | Where |
 |---|---|---|
 | Sign up and sign in | met | `src/features/auth` |
-| KYC verification flow wired to the API | met | `src/features/kyc` (Nigeria: BVN or NIN, selfie) |
+| KYC verification flow wired to the API | met | `src/features/kyc` (BVN or NIN in Nigeria, passport or driver's licence elsewhere, selfie) |
 | Dashboard: balances, next split, recent activity, verification status | met | `src/features/dashboard` |
 | Split-rule builder: fixed amount and percentage, clear validation, no over-allocation | met | `src/features/rules` |
 | Beneficiaries and wallets management | met | `src/features/destinations` |
@@ -18,7 +18,7 @@ Status: **met** = built and checked, **note** = built with a caveat.
 
 | PRD item | Status | Notes |
 |---|---|---|
-| FR-01 to FR-03 registration, email code with resend, profile and country | met | Nigeria phone format validated |
+| FR-01 to FR-03 registration, email code with resend, profile and country | met | phone format validated per country |
 | FR-04, FR-05 KYC steps and all verification statuses | met | `features/kyc/status.ts` maps provider words to the seven PRD states; pending is never shown as approved |
 | FR-06 restrictions explained in the UI | met | `KycNotice` on rules, destinations, wallet move, Run now. The backend still enforces it |
 | FR-07, FR-08 salary account details (copy, share) and expected salary date | met | Expected date labelled as an estimate; "awaiting salary" when it has passed with nothing to split |

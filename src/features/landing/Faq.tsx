@@ -6,7 +6,7 @@ import { SectionHeading } from './SectionHeading'
 const questions = [
   {
     q: 'What do I need to open an account?',
-    a: 'Your name and email to sign up. To get your salary account you then verify your identity with your BVN or NIN and a quick selfie. Only Nigerian identities can be verified for now.',
+    a: 'Your name and email to sign up. To get your salary account you then verify your identity and take a quick selfie. In Nigeria that is your BVN or NIN; in Ghana, Kenya, South Africa, the UK and the US it is a passport or driver’s licence.',
   },
   { q: 'When does the split happen?', a: 'When your salary reaches your salary account, your active rules run in the order you set. You can also run a split yourself.' },
   { q: "What if there isn't enough for every rule?", a: "Rules are paid in priority order. One that can't be paid in full is skipped, and your split history shows it." },

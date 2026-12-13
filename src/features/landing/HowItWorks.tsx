@@ -8,7 +8,7 @@ const float = 'shadow-[0_18px_34px_-18px_rgb(16_60_110/0.35)] ring-1 ring-black/
 function VerifyArt() {
   return (
     <div className={`w-[230px] rounded-2xl bg-white p-4 ${float}`}>
-      <p className="text-[11px] font-medium text-muted">BVN or NIN</p>
+      <p className="text-[11px] font-medium text-muted">BVN, NIN or passport</p>
       <p className="mt-1.5 rounded-xl border border-line px-3 py-2 text-sm font-semibold tracking-[0.18em] text-ink">
         <span className="play play-type inline-block">•••• •••• 482</span>
       </p>
@@ -73,7 +73,7 @@ function PaydayArt() {
 }
 
 const steps = [
-  { art: VerifyArt, title: 'Verify who you are', body: 'Confirm your identity with your BVN or NIN and a quick selfie. That opens your salary account.' },
+  { art: VerifyArt, title: 'Verify who you are', body: 'Confirm your identity with your BVN, NIN or passport and a quick selfie. That opens your salary account.' },
   { art: PlacesArt, title: 'Choose where money goes', body: 'Create wallets for your goals and add the people or bank accounts you pay every month.' },
   { art: PaydayArt, title: 'Let payday do the rest', body: 'When your salary lands, your rules share it out in the order you set.' },
 ]

@@ -5,7 +5,7 @@ This is the build plan for the PaySplit **web app** (frontend only). It shows th
 - **Role:** Frontend Engineer (assessment, 2-day timebox)
 - **Principle:** a smaller, polished, correct slice beats a large, rough one
 - **Out of scope:** admin app, mobile app, landing page, backend, analytics section
-- **Region:** Nigeria only (BVN/NIN). International ID is shown as "coming soon".
+- **Region:** Nigeria (BVN/NIN) and, since 13l, Ghana, Kenya, South Africa, UK and US (passport or driver's licence).
 
 ## Status at a glance
 
@@ -388,3 +388,5 @@ No state library beyond TanStack Query and React context. No UI kit beyond small
 2. Make the changes directly in the repository and provide the commit message.
 3. Commit and push.
 4. Update the status table at the top of this file.
+
+**13l (KYC, international):** country list from `GET /kyc/countries` with a built-in copy as fallback, phone rule and dial code per country, document upload to `POST /kyc/identity/international`, large photos scaled to 2 MB, KYC screens tightened on phones. Run split summary stacks on phones.

@@ -27,10 +27,19 @@ export const kycStatusSchema = z
   .passthrough()
 export type KycStatus = z.infer<typeof kycStatusSchema>
 
+export type DocumentType = 'passport' | 'drivers_license'
+
 export const kycApi = {
   status: () => request('/kyc/status', { schema: kycStatusSchema }),
   saveProfile: (body: { countryCode: string; phoneNumber: string }) => request('/kyc/profile', { method: 'PUT', body }),
   verifyNigeria: (body: { method: 'bvn' | 'nin'; idNumber: string }) => request('/kyc/identity/nigeria', { method: 'POST', body }),
+  verifyInternational: ({ documentType, front, back }: { documentType: DocumentType; front: File; back?: File }) => {
+    const form = new FormData()
+    form.append('documentType', documentType)
+    form.append('front', front, front.name)
+    if (back) form.append('back', back, back.name)
+    return request('/kyc/identity/international', { method: 'POST', form, timeoutMs: 60_000 })
+  },
   liveness: (selfie: Blob) => {
     const form = new FormData()
     form.append('selfie', selfie, 'selfie.jpg')

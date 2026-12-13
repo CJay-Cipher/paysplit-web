@@ -14,7 +14,7 @@ This repository is the **user-facing web app only**. It is built against the pro
 |---|---|
 | Landing page | What the product does, how it works and common questions. Sign-in screens open over it |
 | Sign up and sign in | Email sign-up with a 6-digit code, password rules checklist, sign in with "remember me", forgot password |
-| KYC (Nigeria) | BVN or NIN, then a liveness selfie, with progress and clear errors. Shows every status (not started, in progress, pending review, action required, approved, rejected, re-verification) with the next step. "International ID" is shown as coming soon. Screens that lead to money movement explain what is on hold until you are verified |
+| KYC | Nigeria: BVN or NIN. Ghana, Kenya, South Africa, UK and US: photos of a passport or driver's licence. Then a liveness selfie, with progress and clear errors. Large photos are scaled down to the 2 MB limit. Shows every status (not started, in progress, pending review, action required, approved, rejected, re-verification) with the next step. Screens that lead to money movement explain what is on hold until you are verified |
 | Dashboard | Salary account balance (hide/show), expected next split (labelled as an estimate, with a "awaiting salary" state), salary received for the chosen period, summary cards, cash-flow chart (with a table view), salary partition, recent activity, wallets, setup checklist wizard, copy or share salary account details |
 | Split rules | Add, edit, pause, delete rules by fixed amount or percentage, priority, live check that rules never allocate more than the salary. **Run split now** shows what will happen first (rules in order, what runs, what would be skipped), then the result for each rule |
 | Destinations | Wallets (target, colour, **Move to Salary Account** with a review step) and beneficiaries (bank lookup, narration), with detail pages and history |
@@ -102,7 +102,7 @@ tests/           design-token contrast test
 | Buttons use a slightly deeper blue (`#0a7ac5`) instead of `#33A7F5`; links use `#0b6cb0` | White on `#33A7F5` is only 2.6:1. The deeper blue keeps the same hue and passes 4.5:1. The brand blue is still used for icons, charts, glows and the logo |
 | Secondary text and status colours slightly darker | The Figma greys and tinted-badge text fall under 4.5:1 |
 | Notification preferences are one table, not tabs | Matches how the API returns them (channels by event) and is easier to use with a keyboard |
-| BVN one-time-code frame, "Link account" step and international ID upload skipped | The API has no endpoint for them in the Nigeria flow |
+| BVN one-time-code frame and "Link account" step skipped | The API has no endpoint for them |
 | Tablet and phone layouts designed from the desktop frames | The Figma has desktop frames only |
 | Wallet form buttons read "Save wallet" and "Save and add rule" | Clearer than "Save" and "Create Rule" |
 
@@ -118,7 +118,6 @@ The PRD describes the full product. The provided API implements a slice of it, s
 | Statements as CSV and PDF | CSV only | CSV from the API, plus a print-to-PDF statement page |
 | Skipped rule shows requested and available amounts | Depends on the run detail | Shown when the API returns them |
 | Notification channels: email, push, SMS | Only email is delivered | All preferences are shown, with a note that only email is sent |
-| International identity fields | Nigeria flow only in this build | International ID shown as "Coming soon" |
 | Fees on a Wallet to salary move | The API shows none before the move | The review step says no fee applies. This is an internal move |
 | Admin dashboard | Separate app | Out of scope for this repository |
 

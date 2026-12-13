@@ -8,7 +8,7 @@ Speak plainly. Say what you are doing and why, not every click.
 |---|---|---|
 | 0:00 | Live URL, landing page | "This is PaySplit: it splits your salary into savings wallets and payments to people, automatically. I built the web app against the provided API and Figma, deployed on Vercel." Mention the stack in one line: React, TypeScript, Vite, TanStack Query, Tailwind. |
 | 0:20 | Sign up | Create an account. Show the live password checklist and an inline error (for example a bad email). Enter the 6-digit email code, set a password. |
-| 0:55 | KYC | Open **Complete KYC**. Nigeria is selected, International ID is "coming soon". Enter BVN or NIN, then the selfie step. Show the progress and what happens on an error. |
+| 0:55 | KYC | Open **Complete KYC**. Pick the country (Nigeria uses BVN or NIN; the others use a passport or driver's licence). Enter BVN or NIN, then the selfie step. Show the progress and what happens on an error. |
 | 1:25 | Dashboard, new account | Point out the empty states and the setup checklist. Open **Complete onboarding** and add salary income (employer, monthly amount, payday). |
 | 1:50 | Destinations | Create a wallet with a target, then add a beneficiary (bank lookup shows the account name). Mention the custom controls (calendar, select). |
 | 2:20 | Split rules | Add a rule by percentage and one by fixed amount. Try to over-allocate: show the clear validation that blocks it, and the "left to spend" bar. |

@@ -51,7 +51,7 @@ export function WelcomeBackDialog({ open, onClose, onboarding, onContinueSetup }
     >
       <SetupSteps
         steps={[
-          { title: 'Verify your identity', body: verified ? 'Your identity is verified.' : reviewing ? 'We are reviewing your details.' : 'BVN or NIN, plus a selfie.', done: verified },
+          { title: 'Verify your identity', body: verified ? 'Your identity is verified.' : reviewing ? 'We are reviewing your details.' : 'Your ID, plus a selfie.', done: verified },
           { title: 'Set up your splits', body: progress.setupCompleted ? 'All set.' : missing.length ? `Still to add: ${inWords(missing)}.` : 'Almost there.', done: progress.setupCompleted },
         ]}
       />

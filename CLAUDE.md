@@ -26,7 +26,7 @@ Run and pass before saying a task is done:
 ## Conventions
 
 - Money is integer kobo. Dates use Lagos time (`lagosToday()`, `toApiDate`).
-- Nigeria KYC only. International ID stays disabled, "Coming soon".
+- KYC covers Nigeria (BVN or NIN) and Ghana, Kenya, South Africa, UK, US (passport or driver's licence). The profile country decides which. Money stays in naira.
 - Normalise API data tolerantly (`lib/loose.ts` plus each feature's `normalize.ts`). Real response shapes are not all confirmed.
 - Every data screen needs loading, empty, error and success states.
 - Rules must never over-allocate the salary. One rule per destination.

@@ -2,13 +2,12 @@ import { useEffect, useRef, useState } from 'react'
 import { Camera, ImageUp, ScanFace } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { cn } from '@/lib/cn'
+import { fitImage, MAX_IMAGE_BYTES } from './image'
 
 interface LivenessProps {
   busy: boolean
   onCapture: (blob: Blob) => void
 }
-
-const MAX_BYTES = 2 * 1024 * 1024
 
 const cameraSupported = () => typeof navigator !== 'undefined' && typeof navigator.mediaDevices?.getUserMedia === 'function'
 
@@ -60,7 +59,7 @@ export function Liveness({ busy, onCapture }: LivenessProps) {
     ctx.drawImage(v, (v.videoWidth - size) / 2, (v.videoHeight - size) / 2, size, size, 0, 0, size, size)
     canvas.toBlob(
       (blob) => {
-        if (blob && blob.size <= MAX_BYTES) onCapture(blob)
+        if (blob && blob.size <= MAX_IMAGE_BYTES) onCapture(blob)
         else setProblem('That photo is larger than 2 MB. Please try again.')
       },
       'image/jpeg',
@@ -71,11 +70,13 @@ export function Liveness({ busy, onCapture }: LivenessProps) {
   // With no camera there is nothing to shoot, so uploading becomes the main action.
   const noCamera = Boolean(problem) && !ready
 
-  const onFile = (file?: File) => {
+  const onFile = async (file?: File) => {
     if (!file) return
-    if (!/^image\/(png|jpe?g)$/.test(file.type)) return setProblem('Use a PNG or JPG image.')
-    if (file.size > MAX_BYTES) return setProblem('The image must be 2 MB or smaller.')
-    onCapture(file)
+    try {
+      onCapture(await fitImage(file))
+    } catch (e) {
+      setProblem(e instanceof Error ? e.message : 'We could not read that image.')
+    }
   }
 
   return (
@@ -110,7 +111,7 @@ export function Liveness({ busy, onCapture }: LivenessProps) {
           <ImageUp className="size-4" aria-hidden />
           {noCamera ? 'Upload a selfie' : 'Upload a selfie instead'}
         </Button>
-        <input ref={picker} type="file" accept="image/png,image/jpeg" className="hidden" onChange={(e) => onFile(e.target.files?.[0])} />
+        <input ref={picker} type="file" accept="image/png,image/jpeg" className="hidden" onChange={(e) => void onFile(e.target.files?.[0])} />
       </div>
     </div>
   )

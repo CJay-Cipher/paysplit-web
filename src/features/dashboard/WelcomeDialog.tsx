@@ -6,7 +6,7 @@ import { useAuth } from '@/features/auth/auth-context'
 import { SetupSteps } from './SetupSteps'
 
 const steps = [
-  { title: 'Verify your identity', body: 'BVN or NIN, plus a selfie.' },
+  { title: 'Verify your identity', body: 'Your ID, plus a selfie.' },
   { title: 'Set up your splits', body: 'Income, wallets and rules.' },
 ]
 
