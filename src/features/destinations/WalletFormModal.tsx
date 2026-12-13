@@ -47,9 +47,7 @@ export function WalletFormModal({ open, onOpenChange, wallet, saveOnly }: Wallet
       open={open}
       onOpenChange={onOpenChange}
       size="xl"
-      align="left"
       title={wallet ? 'Edit Wallet' : 'Create New Wallet'}
-      description={wallet ? 'Update how this wallet looks and what you are saving towards.' : 'A wallet is a pot your salary is split into automatically.'}
     >
       {open && <WalletForm wallet={wallet} saveOnly={saveOnly} onClose={() => onOpenChange(false)} />}
     </Modal>
@@ -110,10 +108,10 @@ function WalletForm({ wallet, saveOnly, onClose }: { wallet?: Wallet; saveOnly?:
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
       <FormError message={formError} />
-      <Field label="Wallet name" error={errors.name?.message} required>
-        <Input placeholder="e.g. Emergency fund" maxLength={60} autoFocus {...register('name')} />
-      </Field>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid items-start gap-4 sm:grid-cols-2">
+        <Field label="Wallet name" error={errors.name?.message} required>
+          <Input placeholder="e.g. Emergency fund" maxLength={60} autoFocus {...register('name')} />
+        </Field>
         <Field label="Category" error={errors.categoryId?.message} required>
           {(a11y) => (
             <Controller
@@ -131,6 +129,14 @@ function WalletForm({ wallet, saveOnly, onClose }: { wallet?: Wallet; saveOnly?:
             />
           )}
         </Field>
+        <div className="flex flex-col gap-2">
+          <Field label="Budget target" error={errors.target?.message}>
+            {(a11y) => (
+              <Controller control={control} name="target" render={({ field }) => <MoneyInput {...a11y} value={field.value} onValueChange={field.onChange} disabled={noTarget} />} />
+            )}
+          </Field>
+          <Checkbox label="No targeted amount" {...register('noTarget')} />
+        </div>
         <Field label="Accent colour" error={errors.accentColor?.message}>
           {(a11y) => (
             <Controller
@@ -148,14 +154,8 @@ function WalletForm({ wallet, saveOnly, onClose }: { wallet?: Wallet; saveOnly?:
           )}
         </Field>
       </div>
-      <Field label="Budget target" error={errors.target?.message} hint={noTarget ? 'This wallet will have no goal.' : 'The amount you want to reach.'}>
-        {(a11y) => (
-          <Controller control={control} name="target" render={({ field }) => <MoneyInput {...a11y} value={field.value} onValueChange={field.onChange} disabled={noTarget} />} />
-        )}
-      </Field>
-      <Checkbox label="No targeted amount" {...register('noTarget')} />
 
-      <div className="mt-2 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+      <div className="-mx-4 mt-2 flex flex-col-reverse gap-3 border-t border-line px-4 pt-4 sm:-mx-6 sm:grid sm:auto-cols-fr sm:grid-flow-col sm:px-6 sm:pt-5">
         {wallet ? (
           <>
             <Button variant="outline" size="lg" onClick={onClose}>

@@ -45,9 +45,8 @@ export function BeneficiaryFormModal({ open, onOpenChange, beneficiary, saveOnly
       open={open}
       onOpenChange={onOpenChange}
       size="xl"
-      align="left"
       title={beneficiary ? 'Edit Recipient' : 'Add Recipient'}
-      description={beneficiary ? 'Bank details cannot be changed. Add a new recipient if the account changed.' : 'Choose where a share of your salary should be sent.'}
+      description={beneficiary ? 'Bank details cannot be changed. Add a new recipient if the account changed.' : undefined}
     >
       {open && (beneficiary ? <EditForm beneficiary={beneficiary} onClose={() => onOpenChange(false)} /> : <CreateForm saveOnly={saveOnly} onClose={() => onOpenChange(false)} />)}
     </Modal>
@@ -109,53 +108,58 @@ function CreateForm({ saveOnly, onClose }: { saveOnly?: boolean; onClose: () => 
           />
         )}
       </Field>
-      <Field label="Account number" error={errors.accountNumber?.message} required>
-        <Input
-          inputMode="numeric"
-          autoComplete="off"
-          maxLength={10}
-          placeholder="0123456789"
-          {...register('accountNumber', { onChange: (e) => (e.target.value = e.target.value.replace(/\D/g, '')) })}
-        />
-      </Field>
-      <div aria-live="polite" className="-mt-2 min-h-5 text-sm">
-        {checking && (
-          <span className="inline-flex items-center gap-2 text-muted">
-            <Loader2 className="size-4 animate-spin" aria-hidden /> Verifying account…
-          </span>
-        )}
-        {!checking && verified && (
-          <span className="inline-flex items-center gap-2 font-medium text-success-ink">
-            <CheckCircle2 className="size-4" aria-hidden /> {resolved.data}
-          </span>
-        )}
-        {!checking && resolved.isError && (
-          <span className="inline-flex items-center gap-2 text-danger-ink">
-            <XCircle className="size-4" aria-hidden /> We couldn&apos;t verify this account. Check the bank and number.
-          </span>
-        )}
-      </div>
-      <Field label="Category" error={errors.categoryId?.message} required>
-        {(a11y) => (
-          <Controller
-            control={control}
-            name="categoryId"
-            render={({ field }) => (
-              <Select
-                {...a11y}
-                value={field.value}
-                onValueChange={field.onChange}
-                placeholder={categories.isPending ? 'Loading…' : 'Select category'}
-                options={(categories.data ?? []).map((c) => ({ value: c.id, label: c.name }))}
-              />
+      <div className="grid items-start gap-4 sm:grid-cols-2">
+        <div className="flex flex-col gap-1.5">
+          <Field label="Account number" error={errors.accountNumber?.message} required>
+            <Input
+              inputMode="numeric"
+              autoComplete="off"
+              maxLength={10}
+              placeholder="0123456789"
+              {...register('accountNumber', { onChange: (e) => (e.target.value = e.target.value.replace(/\D/g, '')) })}
+            />
+          </Field>
+          {/* The account holder's name, as the bank returns it. */}
+          <div aria-live="polite" className="text-sm empty:hidden">
+            {checking && (
+              <span className="inline-flex items-center gap-2 text-muted">
+                <Loader2 className="size-4 animate-spin" aria-hidden /> Verifying account…
+              </span>
             )}
-          />
-        )}
-      </Field>
+            {!checking && verified && (
+              <span className="inline-flex items-center gap-2 font-medium text-success-ink">
+                <CheckCircle2 className="size-4" aria-hidden /> {resolved.data}
+              </span>
+            )}
+            {!checking && resolved.isError && (
+              <span className="inline-flex items-start gap-2 text-danger-ink">
+                <XCircle className="mt-0.5 size-4 shrink-0" aria-hidden /> We couldn&apos;t verify this account. Check the bank and number.
+              </span>
+            )}
+          </div>
+        </div>
+        <Field label="Category" error={errors.categoryId?.message} required>
+          {(a11y) => (
+            <Controller
+              control={control}
+              name="categoryId"
+              render={({ field }) => (
+                <Select
+                  {...a11y}
+                  value={field.value}
+                  onValueChange={field.onChange}
+                  placeholder={categories.isPending ? 'Loading…' : 'Select category'}
+                  options={(categories.data ?? []).map((c) => ({ value: c.id, label: c.name }))}
+                />
+              )}
+            />
+          )}
+        </Field>
+      </div>
       <Field label="Narration" error={errors.narration?.message} optionalLabel hint="Shown on the transfer, for example “Rent for March”.">
         <Input maxLength={100} placeholder="What is this for?" {...register('narration')} />
       </Field>
-      <div className="mt-2 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+      <div className="-mx-4 mt-2 flex flex-col-reverse gap-3 border-t border-line px-4 pt-4 sm:-mx-6 sm:grid sm:auto-cols-fr sm:grid-flow-col sm:px-6 sm:pt-5">
         {saveOnly ? (
           <Button type="submit" size="lg" disabled={!verified || isSubmitting} loading={isSubmitting}>
             Save recipient
@@ -247,7 +251,7 @@ function EditForm({ beneficiary, onClose }: { beneficiary: Beneficiary; onClose:
         </div>
         <Switch checked={paused} onCheckedChange={setPaused} label="Pause this recipient" />
       </div>
-      <div className="mt-2 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+      <div className="-mx-4 mt-2 flex flex-col-reverse gap-3 border-t border-line px-4 pt-4 sm:-mx-6 sm:grid sm:auto-cols-fr sm:grid-flow-col sm:px-6 sm:pt-5">
         <Button variant="outline" size="lg" onClick={onClose}>
           Cancel
         </Button>
