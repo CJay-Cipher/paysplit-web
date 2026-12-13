@@ -9,6 +9,7 @@ const rule = (over: Partial<SplitRule>): SplitRule => ({
   walletId: 'w',
   beneficiaryId: null,
   destinationName: 'Savings',
+  destinationBank: null,
   method: 'fixed',
   value: 0,
   status: 'active',

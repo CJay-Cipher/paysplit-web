@@ -6,6 +6,7 @@ import type { RuleSummary, SplitRule } from './types'
 export function toRule(raw: Raw): SplitRule {
   const wallet = obj(raw, 'wallet')
   const beneficiary = obj(raw, 'beneficiary')
+  const bank = beneficiary ? obj(beneficiary, 'bank') : null
   const typeText = (str(raw, 'destinationType', 'destination_type', 'type') ?? '').toLowerCase()
   const destinationType = typeText.includes('benef') || (!typeText && beneficiary) ? 'beneficiary' : 'wallet'
   const status = (str(raw, 'status') ?? 'active').toLowerCase()
@@ -19,6 +20,7 @@ export function toRule(raw: Raw): SplitRule {
     beneficiaryId: str(raw, 'beneficiaryId') ?? (beneficiary ? str(beneficiary, 'id') : null),
     destinationName:
       str(raw, 'destinationName') ?? (wallet ? str(wallet, 'name') : null) ?? (beneficiary ? str(beneficiary, 'accountName', 'name') : null),
+    destinationBank: beneficiary ? (str(beneficiary, 'bankName') ?? (bank ? str(bank, 'name') : null)) : null,
     method: method.startsWith('percent') ? 'percentage' : 'fixed',
     value: num(raw, 'value') ?? 0,
     status: status === 'paused' ? 'paused' : 'active',

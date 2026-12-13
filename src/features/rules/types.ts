@@ -11,6 +11,8 @@ export interface SplitRule {
   walletId: string | null
   beneficiaryId: string | null
   destinationName: string | null
+  /** The recipient's bank, when the rule carries it */
+  destinationBank: string | null
   method: RuleMethod
   /** Kobo for fixed rules, percent of salary for percentage rules */
   value: number

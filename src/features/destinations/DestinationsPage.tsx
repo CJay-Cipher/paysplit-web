@@ -7,7 +7,7 @@ import { PageHeader } from '@/components/layout/PageHeader'
 import { KycNotice } from '@/features/kyc/KycNotice'
 import { BeneficiariesTab } from './BeneficiariesTab'
 import { BeneficiaryFormModal } from './BeneficiaryFormModal'
-import { PagePanel } from './PagePanel'
+import { PagePanel } from '@/components/layout/PagePanel'
 import { WalletFormModal } from './WalletFormModal'
 import { WalletsTab } from './WalletsTab'
 

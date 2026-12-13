@@ -1,21 +1,19 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { Landmark, Pencil, Plus, Trash2, Wallet as WalletIcon, Workflow } from 'lucide-react'
-import { Badge } from '@/components/ui/Badge'
+import { Pause, Pencil, Play, Plus, Trash2, Workflow } from 'lucide-react'
+import { StatusBadge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
-import { Card } from '@/components/ui/Card'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
-import { EmptyState, ErrorState, ListSkeleton, Refreshing } from '@/components/ui/Feedback'
+import { EmptyState, ErrorState, Refreshing, Skeleton } from '@/components/ui/Feedback'
+import { LedgerTray } from '@/components/ui/LedgerTray'
 import { Pagination } from '@/components/ui/Pagination'
 import { SearchBox } from '@/components/ui/SearchBox'
-import { Switch } from '@/components/ui/Switch'
 import { Segmented } from '@/components/ui/Tabs'
 import { useToast } from '@/components/ui/toast-context'
-import { cn } from '@/lib/cn'
-import { formatDate } from '@/lib/format'
+import { LedgerSurface } from '@/features/transactions/LedgerSurface'
+import { formatDateTime } from '@/lib/format'
 import { formatKobo } from '@/lib/money'
 import { useDeleteRule, useRules, useSetRuleStatus } from './api'
-import { describeMethod } from './describe'
 import { ruleErrorMessage } from './errors'
 import type { SplitRule } from './types'
 
@@ -24,6 +22,47 @@ type Status = 'all' | 'active' | 'paused'
 interface RulesTableProps {
   onAdd: () => void
   onEdit: (rule: SplitRule) => void
+}
+
+const ACTION = 'grid size-9 place-items-center rounded-full text-ink-soft hover:bg-gray-50 disabled:opacity-50'
+
+/** "Rent (wallet)", or "Funke Adebayo (GTBank)" when the rule says which bank. */
+function destinationText(r: SplitRule) {
+  const name = r.destinationName ?? (r.destinationType === 'wallet' ? 'Wallet' : 'Beneficiary')
+  const note = r.destinationType === 'wallet' ? 'wallet' : (r.destinationBank ?? 'beneficiary')
+  return `${name} (${note})`
+}
+
+const methodText = (r: SplitRule) => (r.method === 'percentage' ? `${r.value}%` : formatKobo(r.value))
+const thisMonth = (r: SplitRule) => (r.allocatedThisMonth === null ? '—' : formatKobo(r.allocatedThisMonth))
+
+function Priority({ rule }: { rule: SplitRule }) {
+  return (
+    <span className="grid h-5 min-w-7 shrink-0 place-items-center rounded-md bg-primary-50 px-1.5 text-[11px] font-semibold text-primary-800">
+      <span className="sr-only">Priority </span>#{rule.priority}
+    </span>
+  )
+}
+
+function Rows() {
+  return (
+    <LedgerSurface>
+      <div role="status" aria-label="Loading rules" className="divide-y divide-line">
+        {[0, 1, 2].map((i) => (
+          <div key={i} className="flex items-center gap-3 px-3 py-3.5 sm:px-4">
+            <Skeleton className="h-5 w-7" />
+            <div className="flex min-w-0 flex-1 flex-col gap-2">
+              <Skeleton className="h-3.5 w-44 max-w-full" />
+              <Skeleton className="h-3 w-28 md:hidden" />
+            </div>
+            <Skeleton className="hidden h-3.5 w-32 md:block" />
+            <Skeleton className="h-4 w-14" />
+            <Skeleton className="hidden h-8 w-24 md:block" />
+          </div>
+        ))}
+      </div>
+    </LedgerSurface>
+  )
 }
 
 export function RulesTable({ onAdd, onEdit }: RulesTableProps) {
@@ -38,6 +77,7 @@ export function RulesTable({ onAdd, onEdit }: RulesTableProps) {
   const setRuleStatus = useSetRuleStatus()
   const remove = useDeleteRule()
   const [deleting, setDeleting] = useState<SplitRule | null>(null)
+  const filtered = search !== '' || status !== 'all'
 
   // The header search can send a rule's name here while this page is already open.
   if (linked !== seenLink) {
@@ -48,7 +88,8 @@ export function RulesTable({ onAdd, onEdit }: RulesTableProps) {
     }
   }
 
-  const toggle = (rule: SplitRule, on: boolean) =>
+  const toggle = (rule: SplitRule) => {
+    const on = rule.status !== 'active'
     setRuleStatus.mutate(
       { id: rule.id, status: on ? 'active' : 'paused' },
       {
@@ -56,17 +97,14 @@ export function RulesTable({ onAdd, onEdit }: RulesTableProps) {
         onError: (e) => toast.error(ruleErrorMessage(e)),
       },
     )
-
-  const destination = (r: SplitRule) => (
-    <span className="inline-flex items-center gap-2">
-      {r.destinationType === 'wallet' ? <WalletIcon className="size-4 shrink-0 text-action-ink" aria-hidden /> : <Landmark className="size-4 shrink-0 text-action-ink" aria-hidden />}
-      <span className="truncate">{r.destinationName ?? (r.destinationType === 'wallet' ? 'Wallet' : 'Beneficiary')}</span>
-    </span>
-  )
+  }
 
   const actions = (r: SplitRule) => (
-    <div className="flex items-center justify-end gap-1">
-      <button type="button" aria-label={`Edit ${r.name}`} onClick={() => onEdit(r)} className="grid size-9 place-items-center rounded-full text-ink-soft hover:bg-gray-50">
+    <div className="flex items-center justify-end">
+      <button type="button" aria-label={`${r.status === 'active' ? 'Pause' : 'Activate'} ${r.name}`} onClick={() => toggle(r)} disabled={setRuleStatus.isPending} className={ACTION}>
+        {r.status === 'active' ? <Pause className="size-4" aria-hidden /> : <Play className="size-4" aria-hidden />}
+      </button>
+      <button type="button" aria-label={`Edit ${r.name}`} onClick={() => onEdit(r)} className={ACTION}>
         <Pencil className="size-4" aria-hidden />
       </button>
       <button type="button" aria-label={`Delete ${r.name}`} onClick={() => setDeleting(r)} className="grid size-9 place-items-center rounded-full text-danger-ink hover:bg-danger-tint">
@@ -75,22 +113,26 @@ export function RulesTable({ onAdd, onEdit }: RulesTableProps) {
     </div>
   )
 
-  const statusControl = (r: SplitRule) => (
-    <div className="flex items-center gap-2.5">
-      <Switch checked={r.status === 'active'} onCheckedChange={(on) => toggle(r, on)} label={`${r.name} is ${r.status}`} disabled={setRuleStatus.isPending} />
-      <span className={cn('text-[13px]', r.status === 'active' ? 'text-success-ink' : 'text-warning-ink')}>{r.status === 'active' ? 'Active' : 'Paused'}</span>
-    </div>
-  )
-
   return (
-    <Card className="p-3 sm:p-5">
-      <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <h2 className="text-[15px] font-semibold sm:text-lg">All Salary Rules</h2>
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+    <LedgerTray
+      title="All Salary Rules"
+      tools={
+        <>
+          <SearchBox
+            key={seenLink ?? ''}
+            defaultValue={search}
+            label="Search rules"
+            placeholder="Search"
+            className="sm:w-56"
+            onSearch={(v) => {
+              setSearch(v)
+              setPage(1)
+            }}
+          />
           <Segmented
             label="Filter rules by status"
-            size="sm"
             fill
+            className="border border-line"
             value={status}
             onValueChange={(v) => {
               setStatus(v)
@@ -102,97 +144,91 @@ export function RulesTable({ onAdd, onEdit }: RulesTableProps) {
               { value: 'paused', label: 'Paused' },
             ]}
           />
-          <SearchBox
-            key={seenLink ?? ''}
-            defaultValue={search}
-            label="Search rules"
-            placeholder="Search rules"
-            className="sm:w-64"
-            onSearch={(v) => {
-              setSearch(v)
-              setPage(1)
-            }}
-          />
-        </div>
-      </div>
-
+        </>
+      }
+    >
       {list.isPending ? (
-        <ListSkeleton label="Loading rules" />
+        <Rows />
       ) : list.isError ? (
-        <ErrorState error={list.error} onRetry={() => void list.refetch()} />
+        <LedgerSurface>
+          <ErrorState error={list.error} onRetry={() => void list.refetch()} />
+        </LedgerSurface>
       ) : list.data.items.length === 0 ? (
-        <EmptyState
-          icon={Workflow}
-          title={search || status !== 'all' ? 'No matching rules' : 'No split rules yet'}
-          description={search || status !== 'all' ? 'Try another search or filter.' : 'A rule tells Paysplit how much of each salary goes to a wallet or a person, automatically.'}
-          action={
-            !search && status === 'all' ? (
-              <Button onClick={onAdd}>
-                <Plus className="size-4" aria-hidden /> Add New Rule
-              </Button>
-            ) : undefined
-          }
-        />
+        <LedgerSurface>
+          <EmptyState
+            icon={Workflow}
+            title={filtered ? 'No matching rules' : 'No split rules yet'}
+            description={filtered ? 'Try another search or filter.' : 'A rule tells Paysplit how much of each salary goes to a wallet or a person, automatically.'}
+            action={
+              filtered ? undefined : (
+                <Button onClick={onAdd}>
+                  <Plus className="size-4" aria-hidden /> Add New Rule
+                </Button>
+              )
+            }
+          />
+        </LedgerSurface>
       ) : (
         <Refreshing busy={list.isPlaceholderData}>
-          <table className="hidden w-full text-left text-sm lg:table">
-            <caption className="sr-only">Split rules in priority order</caption>
-            <thead>
-              <tr className="border-b border-line text-[13px] text-muted">
-                <th scope="col" className="px-3 py-3 font-medium">Rule</th>
-                <th scope="col" className="px-3 py-3 font-medium">Destination</th>
-                <th scope="col" className="px-3 py-3 font-medium">Method</th>
-                <th scope="col" className="px-3 py-3 font-medium">Created</th>
-                <th scope="col" className="px-3 py-3 font-medium">This month</th>
-                <th scope="col" className="px-3 py-3 font-medium">Status</th>
-                <th scope="col" className="px-3 py-3 text-right font-medium">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {list.data.items.map((r) => (
-                <tr key={r.id} className="border-b border-line/70 last:border-0">
-                  <td className="px-3 py-3.5">
-                    <div className="flex items-center gap-3">
-                      <Badge tone="info" className="shrink-0">
-                        <span className="sr-only">Priority </span>#{r.priority}
-                      </Badge>
-                      <span className="font-medium text-ink">{r.name}</span>
-                    </div>
-                  </td>
-                  <td className="max-w-[220px] px-3 py-3.5 text-ink-soft">{destination(r)}</td>
-                  <td className="px-3 py-3.5 text-ink-soft">{describeMethod(r)}</td>
-                  <td className="whitespace-nowrap px-3 py-3.5 text-ink-soft">{formatDate(r.createdAt)}</td>
-                  <td className="px-3 py-3.5 tabular-nums text-ink-soft">{r.allocatedThisMonth === null ? '—' : formatKobo(r.allocatedThisMonth)}</td>
-                  <td className="px-3 py-3.5">{statusControl(r)}</td>
-                  <td className="px-3 py-2.5">{actions(r)}</td>
+          <LedgerSurface>
+            {/* Tablet and desktop: table. The date and this month's total join as there is room. */}
+            <table className="hidden w-full text-left text-sm md:table">
+              <caption className="sr-only">Split rules in priority order</caption>
+              <thead>
+                <tr className="border-b border-line text-xs text-muted">
+                  <th scope="col" className="px-4 py-3 font-medium">Rule name</th>
+                  <th scope="col" className="px-3 py-3 font-medium">Destination</th>
+                  <th scope="col" className="px-3 py-3 font-medium">Method</th>
+                  <th scope="col" className="hidden px-3 py-3 font-medium xl:table-cell">Date created</th>
+                  <th scope="col" className="hidden px-3 py-3 font-medium lg:table-cell">Allocated this month</th>
+                  <th scope="col" className="px-4 py-3 text-right font-medium">Actions</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {list.data.items.map((r) => (
+                  <tr key={r.id} className="border-b border-line last:border-0 hover:bg-primary-50/50">
+                    <td className="px-4 py-2">
+                      <div className="flex items-center gap-3">
+                        <Priority rule={r} />
+                        <span className="font-medium text-ink">{r.name}</span>
+                        {r.status === 'paused' && <StatusBadge status="paused" />}
+                      </div>
+                    </td>
+                    <td className="px-3 py-2 text-ink-soft">{destinationText(r)}</td>
+                    <td className="whitespace-nowrap px-3 py-2 text-ink">{methodText(r)}</td>
+                    <td className="hidden whitespace-nowrap px-3 py-2 text-ink-soft xl:table-cell">{formatDateTime(r.createdAt)}</td>
+                    <td className="hidden whitespace-nowrap px-3 py-2 font-semibold tabular-nums text-ink lg:table-cell">{thisMonth(r)}</td>
+                    <td className="px-3 py-2">{actions(r)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
 
-          <ul className="flex flex-col divide-y divide-line lg:hidden">
-            {list.data.items.map((r) => (
-              <li key={r.id} className="flex flex-col gap-3 py-4">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="flex items-center gap-2 font-medium text-ink">
-                      <Badge tone="info">
-                        <span className="sr-only">Priority </span>#{r.priority}
-                      </Badge>
-                      <span className="truncate">{r.name}</span>
-                    </p>
-                    <p className="mt-1.5 text-[13px] text-ink-soft">{destination(r)}</p>
+            <ul className="flex flex-col divide-y divide-line md:hidden">
+              {list.data.items.map((r) => (
+                <li key={r.id} className="px-3 pb-1.5 pt-3">
+                  <div className="flex items-start gap-3">
+                    <Priority rule={r} />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium text-ink">{r.name}</p>
+                      <p className="truncate text-xs text-muted">{destinationText(r)}</p>
+                    </div>
+                    <p className="shrink-0 text-[13px] font-semibold tabular-nums text-ink">{methodText(r)}</p>
                   </div>
-                  <p className="shrink-0 text-right text-sm font-semibold">{describeMethod(r)}</p>
-                </div>
-                <div className="flex items-center justify-between">
-                  {statusControl(r)}
-                  {actions(r)}
-                </div>
-              </li>
-            ))}
-          </ul>
-          <Pagination info={list.data.pagination} onPageChange={setPage} noun="rules" />
+                  <div className="flex items-center justify-between gap-2 pl-10">
+                    <span className="flex min-w-0 items-center gap-2 text-xs text-muted">
+                      {r.status === 'paused' && <StatusBadge status="paused" />}
+                      {r.allocatedThisMonth !== null && <span className="truncate">{thisMonth(r)} this month</span>}
+                    </span>
+                    {actions(r)}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </LedgerSurface>
+          <div className="px-2 pb-1">
+            <Pagination info={list.data.pagination} onPageChange={setPage} noun="rules" />
+          </div>
         </Refreshing>
       )}
 
@@ -208,6 +244,6 @@ export function RulesTable({ onAdd, onEdit }: RulesTableProps) {
           toast.success('Rule deleted.')
         }}
       />
-    </Card>
+    </LedgerTray>
   )
 }

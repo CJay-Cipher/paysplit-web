@@ -65,7 +65,6 @@ export function RuleFormModal({ open, onOpenChange, rule, preset }: RuleFormModa
       open={open}
       onOpenChange={onOpenChange}
       size="xl"
-      align="left"
       title={rule ? 'Edit Split Rule' : 'Create Split Rule'}
       description="Tell Paysplit how much of each salary goes where. Rules run in priority order."
     >
@@ -104,7 +103,7 @@ function RuleFormLoader({ rule, preset, onClose }: { rule?: SplitRule; preset?: 
       preset={preset}
       summary={summary.data}
       rules={allRules.data}
-      wallets={wallets.data.map((w) => ({ id: w.id, name: w.name }))}
+      wallets={wallets.data.map((w) => ({ id: w.id, name: w.name, note: `balance ${formatKobo(w.balance)}` }))}
       beneficiaries={beneficiaries.data.map((b) => ({ id: b.id, name: b.name }))}
       onClose={onClose}
     />
@@ -114,6 +113,8 @@ function RuleFormLoader({ rule, preset, onClose }: { rule?: SplitRule; preset?: 
 interface Dest {
   id: string
   name: string
+  /** Shown after the name in the list */
+  note?: string
 }
 
 function RuleForm({
@@ -168,7 +169,10 @@ function RuleForm({
   // Destinations that already have a (different) rule cannot take a second one.
   const taken = new Set(rules.filter((r) => r.id !== rule?.id).flatMap((r) => [r.walletId, r.beneficiaryId].filter(Boolean) as string[]))
   const destinations = type === 'wallet' ? wallets : beneficiaries
-  const options = destinations.map((d) => ({ value: d.id, label: taken.has(d.id) ? `${d.name} (already has a rule)` : d.name, disabled: taken.has(d.id) }))
+  const options = destinations.map((d) => {
+    const note = taken.has(d.id) ? 'already has a rule' : d.note
+    return { value: d.id, label: note ? `${d.name} (${note})` : d.name, disabled: taken.has(d.id) }
+  })
 
   // Live check against the salary.
   const parsed = method === 'fixed' ? nairaToKobo(value) : parsePercent(value)
@@ -229,18 +233,21 @@ function RuleForm({
         <div className="grid gap-3 sm:grid-cols-2">
           {(
             [
-              ['wallet', 'Move to Wallet', 'Set money aside for a goal', WalletIcon],
-              ['beneficiary', 'Send to Beneficiary', 'Pay a person or account', Landmark],
+              ['wallet', 'Move to Wallet', 'Budgets and savings goals', WalletIcon],
+              ['beneficiary', 'Send to Beneficiary', 'External bank payout', Landmark],
             ] as const
           ).map(([val, title, body, Icon]) => (
             <label key={val} className="cursor-pointer">
               <input type="radio" value={val} className="peer sr-only" {...register('destinationType', { onChange: () => setValue('destinationId', '') })} />
-              <span className="flex items-start gap-3 rounded-control border border-line p-3.5 transition-colors hover:bg-gray-50 peer-checked:border-action peer-checked:bg-primary-50 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary-700">
-                <Icon className="mt-0.5 size-5 shrink-0 text-action-ink" aria-hidden />
-                <span>
+              <span className="flex h-full items-center gap-3 rounded-control border border-line p-3 transition-colors hover:bg-gray-50 peer-checked:border-ink peer-focus-visible:outline-2 peer-focus-visible:outline-solid peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary-700 peer-checked:[&>[data-mark]]:border-[6px] peer-checked:[&>[data-mark]]:border-ink">
+                <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-gray-50 text-ink">
+                  <Icon className="size-4" aria-hidden />
+                </span>
+                <span className="min-w-0 flex-1">
                   <span className="block text-sm font-semibold text-ink">{title}</span>
                   <span className="block text-[13px] text-muted">{body}</span>
                 </span>
+                <span data-mark aria-hidden className="size-5 shrink-0 self-start rounded-full border border-gray-300 bg-surface transition-[border-width]" />
               </span>
             </label>
           ))}
@@ -270,9 +277,7 @@ function RuleForm({
       {destinationId && taken.has(destinationId) && <p className="-mt-2 text-[13px] text-danger-ink">This destination already has a rule. Edit that rule instead.</p>}
 
       <div className="flex flex-col gap-1.5">
-        <span className="text-sm font-medium text-ink-soft" id="method-label">
-          How much?
-        </span>
+        <span className="text-sm font-medium text-ink-soft">Allocation method &amp; value</span>
         <Controller
           control={control}
           name="method"
@@ -322,10 +327,12 @@ function RuleForm({
         </div>
       )}
 
-      <div className="mt-2 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-        <Button variant="outline" size="lg" onClick={onClose}>
-          Cancel
-        </Button>
+      <div className="-mx-4 mt-2 flex flex-col-reverse gap-3 border-t border-line px-4 pt-4 sm:-mx-6 sm:grid sm:auto-cols-fr sm:grid-flow-col sm:px-6 sm:pt-5">
+        {rule && (
+          <Button variant="outline" size="lg" onClick={onClose}>
+            Cancel
+          </Button>
+        )}
         <Button type="submit" size="lg" loading={isSubmitting} disabled={blocked}>
           {rule ? 'Save changes' : 'Activate Split Rule'}
         </Button>

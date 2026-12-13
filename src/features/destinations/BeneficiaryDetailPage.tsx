@@ -18,9 +18,9 @@ import { AccountCard } from './AccountCard'
 import { useBeneficiary, useBeneficiaryHistory, useDeleteBeneficiary } from './api'
 import { BeneficiaryFormModal } from './BeneficiaryFormModal'
 import { DetailHeading } from './DetailHeading'
-import { LedgerTray } from './LedgerTray'
+import { LedgerTray } from '@/components/ui/LedgerTray'
 import { LinkedRuleCard } from './LinkedRuleCard'
-import { PagePanel } from './PagePanel'
+import { PagePanel } from '@/components/layout/PagePanel'
 
 const LIST = '/destinations?tab=beneficiaries'
 /** Recipient details beside their history on wide screens; above it, two across, when there is less room. */

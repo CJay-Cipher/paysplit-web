@@ -7,7 +7,7 @@ import { Segmented } from '@/components/ui/Tabs'
 import { LedgerTable } from '@/features/transactions/LedgerTable'
 import { TransactionDetailModal } from '@/features/transactions/TransactionDetailModal'
 import { useWalletActivity, useWallets } from './api'
-import { LedgerTray } from './LedgerTray'
+import { LedgerTray } from '@/components/ui/LedgerTray'
 import { WalletCard } from './WalletCard'
 
 type Direction = 'all' | 'in' | 'out'

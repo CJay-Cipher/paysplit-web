@@ -13,7 +13,7 @@ import { LedgerSurface } from '@/features/transactions/LedgerSurface'
 import { formatDate, initials } from '@/lib/format'
 import { useBeneficiaries, useDeleteBeneficiary } from './api'
 import { BeneficiaryFormModal } from './BeneficiaryFormModal'
-import { LedgerTray } from './LedgerTray'
+import { LedgerTray } from '@/components/ui/LedgerTray'
 import type { Beneficiary } from './types'
 
 type Status = 'all' | 'active' | 'paused'
