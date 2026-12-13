@@ -18,15 +18,17 @@ import { PersonalDetailsForm } from './PersonalDetailsForm'
 import { ProfileCard } from './ProfileCard'
 
 const PANEL = 'rounded-[1.5rem] border border-line bg-surface shadow-card'
+/** A narrow gutter round the wallet rows, so their icons line up with the heading and the profile photo. */
+const WALLETS_BODY = 'px-2 pb-4 pt-2 sm:px-2.5 sm:pt-2.5'
 /** As the design has it: who you are, your account and wallets on the left; the forms on the right. */
 const LAYOUT = 'grid grid-cols-1 items-start gap-4 sm:gap-5 lg:grid-cols-[340px_minmax(0,1fr)]'
 /** On a tablet the profile and account cards sit side by side. */
 const SIDE = 'grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-1'
 
 /** The strip at the top of a panel: an icon, the heading and a line about it. */
-function PanelHeader({ icon: Icon, titleId, title, description }: { icon: LucideIcon; titleId?: string; title: string; description?: string }) {
+function PanelHeader({ icon: Icon, titleId, title, description, inset }: { icon: LucideIcon; titleId?: string; title: string; description?: string; inset: string }) {
   return (
-    <div className="flex items-center gap-3 border-b border-line px-4 py-3.5 sm:px-6 sm:py-4">
+    <div className={`flex items-center gap-3 border-b border-line px-4 py-3.5 sm:py-4 ${inset}`}>
       <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary-50 text-action-ink sm:size-10">
         <Icon className="size-[18px] sm:size-5" />
       </span>
@@ -40,11 +42,11 @@ function PanelHeader({ icon: Icon, titleId, title, description }: { icon: Lucide
   )
 }
 
-function Section({ id, icon, title, description, className = '', children }: { id: string; icon: LucideIcon; title: string; description?: string; className?: string; children: ReactNode }) {
+function Section({ id, icon, title, description, className = '', side, children }: { id: string; icon: LucideIcon; title: string; description?: string; className?: string; side?: string; children: ReactNode }) {
   return (
     <section id={id} aria-labelledby={`${id}-title`} className={`scroll-mt-24 ${PANEL} ${className}`}>
-      <PanelHeader icon={icon} titleId={`${id}-title`} title={title} description={description} />
-      <div className="px-4 py-4 sm:px-6 sm:py-5">{children}</div>
+      <PanelHeader icon={icon} titleId={`${id}-title`} title={title} description={description} inset={side ? 'sm:px-5' : 'sm:px-6'} />
+      <div className={side ?? 'px-4 py-4 sm:px-6 sm:py-5'}>{children}</div>
     </section>
   )
 }
@@ -124,7 +126,7 @@ function WalletsSection() {
           const hex = w.accentHex ?? DEFAULT_ACCENT
           return (
             <li key={w.id}>
-              <Link to={`/destinations/wallets/${w.id}`} className="flex items-center gap-3 rounded-2xl p-2.5 transition-transform hover:translate-x-0.5" style={{ backgroundColor: `${hex}14` }}>
+              <Link to={`/destinations/wallets/${w.id}`} className="flex items-center gap-3 rounded-2xl px-2 py-2.5 transition-transform hover:translate-x-0.5 sm:px-2.5" style={{ backgroundColor: `${hex}14` }}>
                 <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-xl text-white sm:size-10" style={{ backgroundColor: hex }}>
                   <Wallet className="size-[18px]" />
                 </span>
@@ -139,7 +141,7 @@ function WalletsSection() {
           )
         })}
       </ul>
-      <Link to="/destinations" className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-action-ink hover:underline">
+      <Link to="/destinations" className="ml-2 mt-3 inline-flex items-center gap-1 text-sm font-medium text-action-ink hover:underline sm:ml-2.5">
         Manage wallets <ArrowRight className="size-3.5" aria-hidden />
       </Link>
     </>
@@ -220,10 +222,10 @@ export default function SettingsPage() {
         <div className={LAYOUT}>
           <div className={SIDE}>
             <ProfileCard profile={profile.data} />
-            <Section id="salary-account" icon={Landmark} title="Account details">
+            <Section id="salary-account" icon={Landmark} title="Account details" side="p-4 sm:p-5">
               <SalaryAccountSection />
             </Section>
-            <Section id="wallets" icon={PiggyBank} title="Wallets" className="sm:col-span-2 lg:col-span-1">
+            <Section id="wallets" icon={PiggyBank} title="Wallets" className="sm:col-span-2 lg:col-span-1" side={WALLETS_BODY}>
               <WalletsSection />
             </Section>
           </div>
