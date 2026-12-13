@@ -71,14 +71,17 @@ export default function TransactionsPage() {
         crumbs={[{ label: 'Dashboard', to: '/dashboard' }, { label: 'Transactions' }]}
         actions={
           view === 'transactions' && (
-            <>
-              <Button variant="outline" onClick={() => navigate('/transactions/statement' + statementQuery(filters))} disabled={Boolean(dateError)} className="w-full sm:w-auto">
+            <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:gap-3">
+              <Button variant="outline" onClick={() => navigate('/transactions/statement' + statementQuery(filters))} disabled={Boolean(dateError)} className="whitespace-nowrap">
                 <FileText className="size-4" aria-hidden /> Statement PDF
               </Button>
-              <Button variant="outline" onClick={() => void exportCsv()} loading={exporting} disabled={Boolean(dateError)} className="w-full sm:w-auto">
-                <Download className="size-4" aria-hidden /> Export Statement CSV
+              <Button variant="outline" onClick={() => void exportCsv()} loading={exporting} disabled={Boolean(dateError)} className="whitespace-nowrap">
+                <Download className="size-4" aria-hidden />
+                <span>
+                  Export <span className="hidden sm:inline">Statement </span>CSV
+                </span>
               </Button>
-            </>
+            </div>
           )
         }
       />
@@ -120,6 +123,7 @@ export default function TransactionsPage() {
                 <div className="sm:w-44">
                   <Select aria-label="Status" value={status} onValueChange={reset(setStatus)} options={STATUS_OPTIONS} />
                 </div>
+                <div className="grid grid-cols-2 gap-3 sm:contents">
                 <div className="flex flex-col gap-1 text-[13px] text-muted sm:w-44">
                   <span aria-hidden>From</span>
                   <DatePicker size="sm" label="From" value={from} max={to || undefined} rangeFrom={from} rangeTo={to} onChange={reset(setFrom)} />
@@ -127,6 +131,7 @@ export default function TransactionsPage() {
                 <div className="flex flex-col gap-1 text-[13px] text-muted sm:w-44">
                   <span aria-hidden>To</span>
                   <DatePicker size="sm" label="To" value={to} min={from || undefined} rangeFrom={from} rangeTo={to} onChange={reset(setTo)} />
+                </div>
                 </div>
                 {filtered && (
                   <Button

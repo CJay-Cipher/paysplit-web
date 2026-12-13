@@ -69,10 +69,10 @@ export default function WalletDetailPage() {
         crumbs={[{ label: 'Dashboard', to: '/dashboard' }, { label: 'Destinations', to: '/destinations' }, { label: w.name }]}
         actions={
           <>
-            <Button variant="outline" onClick={() => setEditOpen(true)}>
+            <Button variant="outline" onClick={() => setEditOpen(true)} className="flex-1 sm:flex-none">
               <Pencil className="size-4" aria-hidden /> Edit Wallet
             </Button>
-            <Button onClick={() => setMoveOpen(true)}>
+            <Button onClick={() => setMoveOpen(true)} className="order-first w-full sm:order-none sm:w-auto">
               <ArrowDownToLine className="size-4" aria-hidden /> Move to Salary Account
             </Button>
             <Button variant="ghost" aria-label={`Delete ${w.name}`} className="text-danger-ink hover:bg-danger-tint" onClick={() => setDeleteOpen(true)}>

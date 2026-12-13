@@ -7,7 +7,7 @@ import { cn } from '@/lib/cn'
 import { useAuth } from '@/features/auth/auth-context'
 import { AccountPanel } from './AccountPanel'
 import { useUnreadCount } from './useUnreadCount'
-import { MobileNav } from './MobileNav'
+import { BottomNav } from './BottomNav'
 import { navLinks } from './nav-links'
 import { SignOutDialog } from './SignOutDialog'
 
@@ -64,15 +64,15 @@ export function AppShell() {
               </span>
               <span className="sr-only">{user ? `${user.firstName}, your account` : 'Your account'}</span>
             </button>
-            <MobileNav unread={unread} onSignOut={() => setSignOutOpen(true)} />
           </div>
         </div>
       </header>
-      <main id="main" className="mx-auto w-full max-w-[1440px] px-3 pb-16 pt-5 sm:px-5 sm:pt-6 lg:px-6">
+      <main id="main" className="mx-auto w-full max-w-[1440px] px-3 pb-28 pt-4 sm:px-5 sm:pt-6 md:pb-16 lg:px-6">
         <div key={pathname} className="page-enter">
           <Outlet />
         </div>
       </main>
+      <BottomNav />
       <AccountPanel open={accountOpen} onOpenChange={setAccountOpen} onSignOut={() => setSignOutOpen(true)} />
       <SignOutDialog open={signOutOpen} onOpenChange={setSignOutOpen} />
     </div>

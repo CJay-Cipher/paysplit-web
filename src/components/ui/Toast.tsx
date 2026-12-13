@@ -26,7 +26,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       <div
         aria-live="polite"
-        className="pointer-events-none fixed inset-x-0 bottom-4 z-[70] flex flex-col items-center gap-2 px-4 sm:items-end sm:px-6"
+        className="pointer-events-none fixed inset-x-0 bottom-24 md:bottom-4 z-[70] flex flex-col items-center gap-2 px-4 sm:items-end sm:px-6"
       >
         {items.map((t) => (
           <div
