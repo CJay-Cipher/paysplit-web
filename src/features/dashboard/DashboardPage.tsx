@@ -4,13 +4,13 @@ import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Skeleton } from '@/components/ui/Feedback'
 import { useToast } from '@/components/ui/toast-context'
+import { AccountPanel } from '@/components/layout/AccountPanel'
 import { SignOutDialog } from '@/components/layout/SignOutDialog'
 import { errorMessage } from '@/lib/api'
 import { formatLongDate, greeting } from '@/lib/format'
 import { useAuth } from '@/features/auth/auth-context'
 import { WalletFormModal } from '@/features/destinations/WalletFormModal'
 import { exportStatement } from '@/features/transactions/api'
-import { AccountDetailsModal } from './AccountDetailsModal'
 import { useDashboardSummary, useSalaryAccount } from './api'
 import { BalanceHero } from './BalanceHero'
 import { NudgeCarousel } from './NudgeCarousel'
@@ -115,7 +115,7 @@ export default function DashboardPage() {
         <WalletsPanel onCreate={() => setWalletOpen(true)} />
       </div>
 
-      <AccountDetailsModal open={accountOpen} onOpenChange={setAccountOpen} account={account.data} onSignOut={() => setSignOutOpen(true)} />
+      <AccountPanel open={accountOpen} onOpenChange={setAccountOpen} onSignOut={() => setSignOutOpen(true)} />
       <SignOutDialog open={signOutOpen} onOpenChange={setSignOutOpen} />
       <RunSplitDialog open={runOpen} onOpenChange={setRunOpen} />
       <SimulateCreditModal open={simulateOpen} onOpenChange={setSimulateOpen} />

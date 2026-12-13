@@ -1,11 +1,11 @@
 import { useState } from 'react'
-import { Bell, LogOut, Settings, User } from 'lucide-react'
-import * as Dropdown from '@radix-ui/react-dropdown-menu'
+import { Bell } from 'lucide-react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { Avatar } from '@/components/ui/Avatar'
 import { Logo } from '@/components/ui/Logo'
 import { cn } from '@/lib/cn'
 import { useAuth } from '@/features/auth/auth-context'
+import { AccountPanel } from './AccountPanel'
 import { useUnreadCount } from './useUnreadCount'
 import { MobileNav } from './MobileNav'
 import { navLinks } from './nav-links'
@@ -14,6 +14,7 @@ import { SignOutDialog } from './SignOutDialog'
 export function AppShell() {
   const { user } = useAuth()
   const [signOutOpen, setSignOutOpen] = useState(false)
+  const [accountOpen, setAccountOpen] = useState(false)
   const unread = useUnreadCount().data ?? 0
   const { pathname } = useLocation()
 
@@ -51,41 +52,18 @@ export function AppShell() {
               <Bell className="size-5" aria-hidden />
               {unread > 0 && <span aria-hidden className="absolute right-2 top-2 size-2.5 rounded-full border-2 border-surface bg-danger-ink" />}
             </Link>
-            <Dropdown.Root>
-              <Dropdown.Trigger
-                className="flex h-10 items-center gap-2 rounded-full border border-line bg-surface py-1 pl-1 pr-1 hover:bg-gray-50 lg:pr-3"
-              >
-                <Avatar src={user?.profileImageUrl} firstName={user?.firstName} lastName={user?.lastName} className="size-8 text-xs" />
-                <span aria-hidden className="hidden max-w-[10ch] truncate text-sm font-medium lg:block">
-                  {user?.firstName}
-                </span>
-                <span className="sr-only">{user ? `${user.firstName}, account menu` : 'Account menu'}</span>
-              </Dropdown.Trigger>
-              <Dropdown.Portal>
-                <Dropdown.Content
-                  align="end"
-                  sideOffset={8}
-                  className="z-50 min-w-48 rounded-control border border-line bg-surface p-1.5 shadow-modal"
-                >
-                  <Dropdown.Item asChild>
-                    <Link to="/settings" className="flex h-10 items-center gap-2.5 rounded-lg px-3 text-sm outline-none data-[highlighted]:bg-primary-50">
-                      <User className="size-4" aria-hidden /> Profile &amp; settings
-                    </Link>
-                  </Dropdown.Item>
-                  <Dropdown.Item asChild>
-                    <Link to="/settings#notifications" className="flex h-10 items-center gap-2.5 rounded-lg px-3 text-sm outline-none data-[highlighted]:bg-primary-50">
-                      <Settings className="size-4" aria-hidden /> Notification settings
-                    </Link>
-                  </Dropdown.Item>
-                  <Dropdown.Item
-                    onSelect={() => setSignOutOpen(true)}
-                    className="flex h-10 cursor-pointer items-center gap-2.5 rounded-lg px-3 text-sm text-danger-ink outline-none data-[highlighted]:bg-danger-tint"
-                  >
-                    <LogOut className="size-4" aria-hidden /> Sign out
-                  </Dropdown.Item>
-                </Dropdown.Content>
-              </Dropdown.Portal>
-            </Dropdown.Root>
+            <button
+              type="button"
+              onClick={() => setAccountOpen(true)}
+              aria-haspopup="dialog"
+              className="flex h-10 items-center gap-2 rounded-full border border-line bg-surface py-1 pl-1 pr-1 hover:bg-gray-50 lg:pr-3"
+            >
+              <Avatar src={user?.profileImageUrl} firstName={user?.firstName} lastName={user?.lastName} className="size-8 text-xs" />
+              <span aria-hidden className="hidden max-w-[10ch] truncate text-sm font-medium lg:block">
+                {user?.firstName}
+              </span>
+              <span className="sr-only">{user ? `${user.firstName}, your account` : 'Your account'}</span>
+            </button>
             <MobileNav unread={unread} onSignOut={() => setSignOutOpen(true)} />
           </div>
         </div>
@@ -95,6 +73,7 @@ export function AppShell() {
           <Outlet />
         </div>
       </main>
+      <AccountPanel open={accountOpen} onOpenChange={setAccountOpen} onSignOut={() => setSignOutOpen(true)} />
       <SignOutDialog open={signOutOpen} onOpenChange={setSignOutOpen} />
     </div>
   )

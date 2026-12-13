@@ -48,7 +48,7 @@ export function MobileNav({ unread, onSignOut }: MobileNavProps) {
         </button>
       </Dialog.Trigger>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-40 bg-primary-850/40 data-[state=closed]:animate-[fade-out_200ms_ease-in_forwards] data-[state=open]:animate-[fade_220ms_ease-out] md:hidden" />
+        <Dialog.Overlay className="fixed inset-0 z-40 bg-black/40 backdrop-blur-[4px] data-[state=closed]:animate-[fade-out_200ms_ease-in_forwards] data-[state=open]:animate-[fade_220ms_ease-out] md:hidden" />
         <Dialog.Content
           aria-describedby={undefined}
           className="fixed inset-y-0 right-0 z-50 flex w-[min(88vw,320px)] flex-col bg-surface shadow-modal outline-none data-[state=closed]:animate-[drawer-out_200ms_ease-in_forwards] data-[state=open]:animate-[drawer-in_260ms_cubic-bezier(0.2,0.7,0.2,1)] md:hidden"

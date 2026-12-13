@@ -292,6 +292,15 @@ No state library beyond TanStack Query and React context. No UI kit beyond small
 
 **Planned commit:** `fix(ui): repair the bank picker and select dropdowns`
 
+**13b. Account panel and dialog backdrop (Done)**
+- The avatar opens the account panel from the Figma, top-right on larger screens and a bottom sheet on phones: name, tier, account number (copy and share), account name, bank, then Log Out and View Profile. It replaces the small dropdown menu; notification settings are under View Profile.
+- The sign-out question uses the same top-right position.
+- Dialogs and the phone menu sit on the Figma backdrop: the page blurred under 40% black.
+- Focus returns to the right button when one dialog replaces another.
+- Removed the unused dropdown-menu package.
+
+**Planned commit:** `feat(ui): account panel and dialog backdrop from the design`
+
 ---
 
 ## Deliberate design corrections to Figma

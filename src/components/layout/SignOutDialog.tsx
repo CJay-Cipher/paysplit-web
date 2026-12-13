@@ -11,8 +11,11 @@ export function SignOutDialog({ open, onOpenChange }: { open: boolean; onOpenCha
       open={open}
       onOpenChange={onOpenChange}
       size="sm"
+      placement="top-right"
+      align="left"
+      hideClose
       title="Sign out of Paysplit?"
-      description="You'll need to sign in again to see your salary splits."
+      description="If you sign out, you'll need to sign in again to access your account."
       footer={
         <div className="flex gap-3">
           <Button variant="outline" fullWidth onClick={() => onOpenChange(false)}>

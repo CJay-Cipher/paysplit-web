@@ -4,6 +4,18 @@ import { useRef, type ReactNode } from 'react'
 import { cn } from '@/lib/cn'
 
 const widths = { sm: 'sm:max-w-[400px]', md: 'sm:max-w-[480px]', lg: 'sm:max-w-[540px]', xl: 'sm:max-w-[678px]' }
+const placements = {
+  center: 'sm:left-1/2 sm:top-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2',
+  // Under the avatar, where the Figma puts the account, sign-out and setup panels.
+  'top-right': 'sm:left-auto sm:right-4 sm:top-4 lg:right-6',
+}
+
+// The last thing focused on the page itself. One dialog can replace another (account panel, then sign out), and by
+// then the button that opened the second one is gone, so focus goes back here instead.
+let pageFocus: HTMLElement | null = null
+document.addEventListener('focusin', (e) => {
+  if (e.target instanceof HTMLElement && !e.target.closest('[role="dialog"]')) pageFocus = e.target
+})
 
 interface ModalProps {
   open: boolean
@@ -11,6 +23,7 @@ interface ModalProps {
   title: string
   description?: string
   size?: keyof typeof widths
+  placement?: keyof typeof placements
   /** Hide the visible title (it stays available to screen readers) */
   hideTitle?: boolean
   hideClose?: boolean
@@ -29,6 +42,7 @@ export function Modal({
   title,
   description,
   size = 'lg',
+  placement = 'center',
   hideTitle,
   hideClose,
   footer,
@@ -42,11 +56,12 @@ export function Modal({
   return (
     <Dialog.Root open={open} onOpenChange={(next) => (dismissible || next) && onOpenChange(next)}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-40 bg-primary-850/55 backdrop-blur-[3px] data-[state=open]:animate-[fade_150ms_ease-out]" />
+        <Dialog.Overlay className="fixed inset-0 z-40 bg-black/40 backdrop-blur-[4px] data-[state=open]:animate-[fade_150ms_ease-out]" />
         <Dialog.Content
           className={cn(
             'fixed z-50 flex max-h-[92dvh] w-full flex-col overflow-hidden bg-surface shadow-modal outline-none',
-            'bottom-0 left-0 rounded-t-[1.25rem] sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-modal',
+            'bottom-0 left-0 rounded-t-[1.25rem] sm:bottom-auto sm:rounded-modal',
+            placements[placement],
             'data-[state=open]:animate-[rise_180ms_ease-out]',
             widths[size],
             className,
@@ -56,7 +71,9 @@ export function Modal({
           }}
           onCloseAutoFocus={(e) => {
             e.preventDefault()
-            opener.current?.focus()
+            const own = opener.current
+            const target = own?.isConnected && own !== document.body ? own : pageFocus
+            target?.focus()
           }}
           onEscapeKeyDown={(e) => {
             // Escape first closes an open suggestion list (SearchSelect), and only then the dialog.
@@ -75,7 +92,8 @@ export function Modal({
             </Dialog.Close>
           )}
           <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-5 pt-6 sm:px-6">
-            <header className={cn('mb-5 flex flex-col gap-1.5', align === 'center' ? 'items-center text-center' : 'items-start pr-8')}>
+            {/* A hidden title with no description takes no room: the content brings its own heading. */}
+            <header className={hideTitle && !description ? 'sr-only' : cn('mb-5 flex flex-col gap-1.5', align === 'center' ? 'items-center text-center' : 'items-start pr-8')}>
               <Dialog.Title className={cn('font-display text-[22px] font-bold leading-tight text-ink sm:text-2xl', hideTitle && 'sr-only')}>
                 {title}
               </Dialog.Title>
