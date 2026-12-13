@@ -28,13 +28,13 @@ const steps: { id: StepId; title: string; body: string; icon: LucideIcon }[] = [
 
 const LAYOUT = 'mx-auto grid w-full max-w-[600px] gap-4 sm:gap-5 lg:max-w-[880px] lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-6'
 
-// The status card reads like an official record: brand navy, a shield, and one bar per check.
-const statusLooks: Record<ReturnType<typeof kycStatusInfo>['tone'], { ink: string; mark: ShieldMark }> = {
-  neutral: { ink: 'text-white', mark: 'lock' },
-  info: { ink: 'text-primary-300', mark: 'lock' },
-  warning: { ink: 'text-[#ffbd7a]', mark: 'alert' },
-  success: { ink: 'text-[#6ee7a0]', mark: 'check' },
-  danger: { ink: 'text-[#ffa3a5]', mark: 'alert' },
+// A white card with a solid shield and one bar per check: it looks official without competing with the form.
+const statusLooks: Record<ReturnType<typeof kycStatusInfo>['tone'], { ink: string; tint: string; mark: ShieldMark }> = {
+  neutral: { ink: 'text-ink-soft', tint: 'bg-gray-50', mark: 'lock' },
+  info: { ink: 'text-action-ink', tint: 'bg-primary-50', mark: 'lock' },
+  warning: { ink: 'text-warning-ink', tint: 'bg-warning-tint', mark: 'alert' },
+  success: { ink: 'text-success-ink', tint: 'bg-success-tint', mark: 'check' },
+  danger: { ink: 'text-danger-ink', tint: 'bg-danger-tint', mark: 'alert' },
 }
 
 export default function KycPage() {
@@ -165,23 +165,23 @@ export default function KycPage() {
           </ol>
 
           {!allDone && (
-            <section aria-label="Verification status" className="rounded-2xl bg-primary-850 px-3.5 py-3 text-white shadow-card lg:p-4">
+            <section aria-label="Verification status" className="rounded-2xl border border-line bg-surface px-3.5 py-3 shadow-card lg:p-4">
               <div className="flex items-center gap-3">
-                <span className={cn('grid size-10 shrink-0 place-items-center rounded-xl bg-white/10 ring-1 ring-inset ring-white/15', look.ink)}>
+                <span className={cn('grid size-10 shrink-0 place-items-center rounded-xl', look.tint, look.ink)}>
                   <SecureShield mark={mark} className="size-6" />
                 </span>
                 <p className="min-w-0">
-                  <span className="block text-xs leading-4 text-white/70">Verification status</span>{' '}
+                  <span className="block text-xs leading-4 text-muted">Verification status</span>{' '}
                   <span className={cn('block text-[15px] font-semibold leading-5', look.ink)}>{overall.label}</span>
                 </p>
               </div>
               <div aria-hidden className="mt-3 flex gap-1.5">
                 {steps.map((s) => (
-                  <span key={s.id} className={cn('h-1 flex-1 rounded-full', done[s.id] ? 'bg-success' : 'bg-white/15')} />
+                  <span key={s.id} className={cn('h-1 flex-1 rounded-full', done[s.id] ? 'bg-success-ink' : 'bg-gray-100')} />
                 ))}
               </div>
               {/* The pending screen already explains itself. Phones skip the advice while nothing is wrong. */}
-              {activeState !== 'pending_review' && <p className={cn('mt-3 text-xs leading-[18px] text-white/75', routine && 'max-sm:sr-only')}>{overall.next}</p>}
+              {activeState !== 'pending_review' && <p className={cn('mt-3 text-xs leading-[18px] text-muted', routine && 'max-sm:sr-only')}>{overall.next}</p>}
             </section>
           )}
         </div>
@@ -389,9 +389,6 @@ function LivenessStep({ attemptsRemaining, onDone }: { attemptsRemaining?: numbe
   )
 }
 
-/** Placeholder blocks for the navy status card, where the grey ones would not show. */
-const onNavy = 'block rounded bg-white/10 motion-safe:animate-pulse'
-
 /** The page's own shape while the status loads, so nothing moves when it arrives. */
 function KycSkeleton() {
   return (
@@ -412,20 +409,20 @@ function KycSkeleton() {
             </div>
           ))}
         </div>
-        <div className="rounded-2xl bg-primary-850 px-3.5 py-3 lg:p-4">
+        <div className="rounded-2xl border border-line bg-surface px-3.5 py-3 shadow-card lg:p-4">
           <div className="flex items-center gap-3">
-            <span className="size-10 shrink-0 rounded-xl bg-white/10 motion-safe:animate-pulse" />
-            <span className="flex flex-col gap-2">
-              <span className={cn(onNavy, 'h-3 w-24')} />
-              <span className={cn(onNavy, 'h-3.5 w-20')} />
-            </span>
+            <Skeleton className="size-10 shrink-0 rounded-xl" />
+            <div className="flex flex-col gap-2">
+              <Skeleton className="h-3 w-24" />
+              <Skeleton className="h-3.5 w-20" />
+            </div>
           </div>
           <div className="mt-3 flex gap-1.5">
             {steps.map((step) => (
-              <span key={step.id} className="h-1 flex-1 rounded-full bg-white/15" />
+              <span key={step.id} className="h-1 flex-1 rounded-full bg-gray-100" />
             ))}
           </div>
-          <span className={cn(onNavy, 'mt-3 h-3 w-4/5 max-sm:hidden')} />
+          <Skeleton className="mt-3 h-3 w-4/5 max-sm:hidden" />
         </div>
       </div>
 

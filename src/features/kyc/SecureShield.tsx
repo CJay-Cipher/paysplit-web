@@ -1,7 +1,7 @@
 export type ShieldMark = 'lock' | 'check' | 'clock' | 'alert'
 
-// Drawn in the card's navy so it stands out on the filled shield.
-const MARK = '#0f324a'
+// White, so it stands out on the filled shield.
+const MARK = '#fff'
 
 /** A solid shield with a mark on it, in the current text colour. It reads as "protected" at a glance. */
 export function SecureShield({ mark, className }: { mark: ShieldMark; className?: string }) {
