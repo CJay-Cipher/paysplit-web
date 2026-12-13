@@ -301,6 +301,16 @@ No state library beyond TanStack Query and React context. No UI kit beyond small
 
 **Planned commit:** `feat(ui): account panel and dialog backdrop from the design`
 
+**13c. Verification page layout (Done)**
+- Figma layout: one card with the step list on the left and the form on the right, with **Previous** and **Skip for now** above the form and a full-width main button.
+- On phones and tablets the three steps sit in one row, so the page no longer scrolls sideways.
+- With no camera, **Upload a selfie** becomes the main button.
+- The phone field is properly labelled and linked to its error.
+- Breadcrumbs sit under the page title on all pages.
+- The approval pop-up opens with focus on Continue; "1 attempt remaining" reads correctly.
+
+**Planned commit:** `fix(kyc): match the design layout and work on phones`
+
 ---
 
 ## Deliberate design corrections to Figma

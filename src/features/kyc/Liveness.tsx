@@ -14,6 +14,7 @@ const cameraSupported = () => typeof navigator !== 'undefined' && typeof navigat
 /** Oval camera preview with "Take shot". Falls back to a file picker when there is no camera or permission is denied. */
 export function Liveness({ busy, onCapture }: LivenessProps) {
   const video = useRef<HTMLVideoElement>(null)
+  const picker = useRef<HTMLInputElement>(null)
   const stream = useRef<MediaStream | null>(null)
   const [ready, setReady] = useState(false)
   const [problem, setProblem] = useState<string | null>(() =>
@@ -66,6 +67,9 @@ export function Liveness({ busy, onCapture }: LivenessProps) {
     )
   }
 
+  // With no camera there is nothing to shoot, so uploading becomes the main action.
+  const noCamera = Boolean(problem) && !ready
+
   const onFile = (file?: File) => {
     if (!file) return
     if (!/^image\/(png|jpe?g)$/.test(file.type)) return setProblem('Use a PNG or JPG image.')
@@ -74,15 +78,17 @@ export function Liveness({ busy, onCapture }: LivenessProps) {
   }
 
   return (
-    <div className="flex flex-col items-center gap-5">
-      <div className="relative aspect-square w-full max-w-[320px] overflow-hidden rounded-full bg-gray-100 ring-4 ring-primary-100">
-        <video ref={video} playsInline muted aria-label="Camera preview" className="size-full -scale-x-100 object-cover" />
-        {!ready && !problem && (
-          <div className="absolute inset-0 grid place-items-center text-sm text-muted">
-            <Camera className="size-8" aria-hidden />
-            <span className="sr-only">Starting camera</span>
-          </div>
-        )}
+    <div className="flex flex-col items-center gap-4">
+      <div className="grid w-full place-items-center rounded-[1.25rem] bg-gray-50 px-4 py-4 sm:py-6">
+        <div className="relative aspect-square w-full max-w-[180px] overflow-hidden rounded-full bg-gray-100 ring-4 ring-primary-100 sm:max-w-[260px]">
+          <video ref={video} playsInline muted aria-label="Camera preview" className="size-full -scale-x-100 object-cover" />
+          {!ready && (
+            <div className="absolute inset-0 grid place-items-center text-sm text-muted">
+              <Camera className="size-8" aria-hidden />
+              {!problem && <span className="sr-only">Starting camera</span>}
+            </div>
+          )}
+        </div>
       </div>
       <p className="text-center text-sm text-muted">Position your face inside the oval, in good light, with no hat or glasses.</p>
       {problem && (
@@ -90,15 +96,17 @@ export function Liveness({ busy, onCapture }: LivenessProps) {
           {problem}
         </p>
       )}
-      <div className="flex w-full max-w-[320px] flex-col gap-2.5">
-        <Button size="lg" onClick={shoot} disabled={!ready} loading={busy} fullWidth>
-          <Camera className="size-4" aria-hidden /> Take shot
-        </Button>
-        <label className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-control border border-line text-sm font-medium text-ink hover:bg-gray-50 focus-within:outline-2 focus-within:outline-offset-2">
+      <div className="flex w-full flex-col gap-2.5">
+        {!noCamera && (
+          <Button size="lg" onClick={shoot} disabled={!ready} loading={busy} fullWidth>
+            <Camera className="size-4" aria-hidden /> Take shot
+          </Button>
+        )}
+        <Button size="lg" variant={noCamera ? 'primary' : 'outline'} fullWidth disabled={busy} loading={noCamera && busy} onClick={() => picker.current?.click()}>
           <ImageUp className="size-4" aria-hidden />
-          Upload a selfie instead
-          <input type="file" accept="image/png,image/jpeg" className="sr-only" disabled={busy} onChange={(e) => onFile(e.target.files?.[0])} />
-        </label>
+          {noCamera ? 'Upload a selfie' : 'Upload a selfie instead'}
+        </Button>
+        <input ref={picker} type="file" accept="image/png,image/jpeg" className="hidden" onChange={(e) => onFile(e.target.files?.[0])} />
       </div>
     </div>
   )
