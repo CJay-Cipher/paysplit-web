@@ -15,7 +15,7 @@ export function OnboardingBanner({ onboarding, onOpen }: { onboarding: Onboardin
           <p className="mt-0.5 text-sm text-ink-soft">You are {Math.round(onboarding.progress.percent)}% done. Verify your identity and set up your first split to start saving automatically.</p>
         </div>
       </div>
-      <Button onClick={onOpen} className="w-full sm:w-auto">
+      <Button onClick={onOpen} className="w-full shrink-0 whitespace-nowrap sm:w-auto">
         Complete Onboarding
       </Button>
     </section>

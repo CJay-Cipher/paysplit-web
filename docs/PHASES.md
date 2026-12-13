@@ -327,6 +327,14 @@ No state library beyond TanStack Query and React context. No UI kit beyond small
 
 **Planned commit:** `style(auth): smoother sign-in screens`
 
+**13f. Dashboard in the design's layout (Done)**
+- Dark band with the greeting, the next-step card, Export and Create Wallet, lined up with the cards below.
+- Balance sits beside three summary cards that open the pages behind their numbers.
+- Cash flow draws wallets above zero and beneficiaries below it, in the design's blue and black.
+- Partition card links to the rules and to each destination list; wallet rows take each wallet's colour.
+
+**Planned commit:** `style(dashboard): follow the design layout`
+
 ---
 
 ## Deliberate design corrections to Figma

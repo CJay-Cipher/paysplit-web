@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { ArrowDownRight, ArrowUpRight, BarChart3 } from 'lucide-react'
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis, type TooltipContentProps } from 'recharts'
+import { Bar, BarChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis, type BarShapeProps, type TooltipContentProps } from 'recharts'
 import { addDays, addMonths, format, parse, startOfMonth } from 'date-fns'
 import { Card } from '@/components/ui/Card'
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/Feedback'
@@ -33,6 +33,8 @@ interface Point {
   full: string
   wallets: number
   beneficiaries: number
+  /** Beneficiaries drawn downwards. */
+  out: number
 }
 
 function toPoints(data: CashFlow): Point[] {
@@ -45,6 +47,7 @@ function toPoints(data: CashFlow): Point[] {
       full: monthly ? format(date, 'MMMM yyyy') : format(date, 'EEEE, d MMMM yyyy'),
       wallets: b.toWallets,
       beneficiaries: b.toBeneficiaries,
+      out: -b.toBeneficiaries,
     }
   })
 }
@@ -72,6 +75,20 @@ function CashTooltip({ active, payload }: TooltipContentProps) {
   )
 }
 
+/** As in the design: a soft column with a solid cap at its value; the latest and hovered ones are filled in. */
+function CapBar({ x, y, width, height, color, solid }: BarShapeProps & { color: string; solid: boolean }) {
+  const down = height < 0
+  const top = down ? y + height : y
+  const size = Math.abs(height)
+  if (size < 1 || width <= 0) return null
+  return (
+    <g>
+      <rect x={x} y={top} width={width} height={size} rx={8} fill={color} opacity={solid ? 1 : 0.14} />
+      {!solid && <rect x={x} y={down ? top + size - 3 : top} width={width} height={3} rx={1.5} fill={color} />}
+    </g>
+  )
+}
+
 export function CashFlowCard() {
   const [range, setRange] = useState<Range>('6m')
   const [view, setView] = useState<'chart' | 'table'>('chart')
@@ -79,7 +96,12 @@ export function CashFlowCard() {
   const query = useCashFlow(from, to)
   const data = query.data
   const points = useMemo(() => (data ? toPoints(data) : []), [data])
-  const ticks = useMemo(() => niceTicks(Math.max(0, ...points.map((p) => p.wallets + p.beneficiaries))), [points])
+  // The same scale above and below zero; nothing below if no beneficiary has been paid.
+  const ticks = useMemo(() => {
+    const up = niceTicks(Math.max(0, ...points.map((p) => Math.max(p.wallets, p.beneficiaries))))
+    const down = points.some((p) => p.beneficiaries > 0) ? up.slice(1).reverse().map((v) => -v) : []
+    return [...down, ...up]
+  }, [points])
   const total = data ? data.totalToWallets + data.totalToBeneficiaries : 0
   const received = data ? data.buckets.reduce((sum, b) => sum + b.inflow, 0) : 0
   const rangeLabel = (RANGES.find((r) => r.value === range)?.label ?? '').toLowerCase()
@@ -88,10 +110,9 @@ export function CashFlowCard() {
 
   return (
     <Card className="p-3.5 sm:p-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between lg:flex-col xl:flex-row">
         <div>
-          <h2 className="text-base font-semibold text-ink">Cash Flow</h2>
-          <p className="mt-0.5 text-[13px] text-muted">Salary moved out to your destinations</p>
+          <h2 className="text-base font-semibold text-ink">Salary Allocation &amp; Split Cash Flow</h2>
           {data && <p className="mt-0.5 text-[13px] text-muted">Salary received, {rangeLabel}: <span className="font-medium text-ink-soft">{formatKobo(received)}</span></p>}
           <p className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
             <span className="text-2xl font-semibold tracking-tight text-ink sm:text-[28px]">{formatKobo(total)}</span>
@@ -99,12 +120,12 @@ export function CashFlowCard() {
               <span className={cn('inline-flex items-center gap-1 text-[13px] font-medium', change >= 0 ? 'text-success-ink' : 'text-danger-ink')}>
                 {change >= 0 ? <ArrowUpRight className="size-4" aria-hidden /> : <ArrowDownRight className="size-4" aria-hidden />}
                 {change >= 0 ? '+' : ''}
-                {change}% vs last month
+                {change}% from last month
               </span>
             )}
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+        <div className="flex flex-wrap items-center gap-2 sm:justify-end lg:justify-start xl:justify-end">
           <div className="w-44">
             <Select aria-label="Date range" value={range} onValueChange={(v) => setRange(v as Range)} options={RANGES} />
           </div>
@@ -121,13 +142,13 @@ export function CashFlowCard() {
         </div>
       </div>
 
-      <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-1.5 text-[13px] text-ink-soft">
+      <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-[13px] text-ink-soft sm:justify-end">
         <li className="flex items-center gap-2">
-          <span aria-hidden className="size-2.5 rounded-sm" style={{ backgroundColor: WALLET_COLOR }} />
+          <span aria-hidden className="size-2 rounded-full" style={{ backgroundColor: WALLET_COLOR }} />
           Wallets {data ? formatKobo(data.totalToWallets) : ''}
         </li>
         <li className="flex items-center gap-2">
-          <span aria-hidden className="size-2.5 rounded-sm" style={{ backgroundColor: BENEFICIARY_COLOR }} />
+          <span aria-hidden className="size-2 rounded-full" style={{ backgroundColor: BENEFICIARY_COLOR }} />
           Beneficiaries {data ? formatKobo(data.totalToBeneficiaries) : ''}
         </li>
       </ul>
@@ -164,15 +185,32 @@ export function CashFlowCard() {
             </table>
           </div>
         ) : (
-          <div role="img" aria-label={`Bar chart of salary moved to wallets and beneficiaries. Total ${formatKobo(total)}. Switch to the table view for every value.`} className="h-[260px] w-full">
+          <div role="img" aria-label={`Bar chart of salary moved to wallets, above the zero line, and to beneficiaries, below it. Total ${formatKobo(total)}. Switch to the table view for every value.`} className="h-[260px] w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={points} margin={{ top: 8, right: 4, bottom: 0, left: 0 }} barCategoryGap="30%">
-                <CartesianGrid vertical={false} stroke="#ebebeb" strokeWidth={1} />
+              <BarChart data={points} margin={{ top: 8, right: 4, bottom: 0, left: 0 }} barCategoryGap="28%" stackOffset="sign">
+                <CartesianGrid stroke="#ebebeb" strokeWidth={1} strokeDasharray="3 4" horizontal={false} />
                 <XAxis dataKey="axis" tickLine={false} axisLine={false} tick={{ fill: '#626a78', fontSize: 12 }} interval="preserveStartEnd" />
-                <YAxis width={56} ticks={ticks} domain={[0, ticks[ticks.length - 1]]} tickLine={false} axisLine={false} tick={{ fill: '#626a78', fontSize: 12 }} tickFormatter={(v: number) => formatCompactKobo(v)} />
-                <Tooltip content={CashTooltip} cursor={{ fill: '#f5f5f5' }} />
-                <Bar dataKey="wallets" stackId="flow" fill={WALLET_COLOR} stroke="#ffffff" strokeWidth={2} maxBarSize={24} isAnimationActive={false} />
-                <Bar dataKey="beneficiaries" stackId="flow" fill={BENEFICIARY_COLOR} stroke="#ffffff" strokeWidth={2} maxBarSize={24} radius={[4, 4, 0, 0]} isAnimationActive={false} />
+                <YAxis width={56} ticks={ticks} domain={[ticks[0], ticks[ticks.length - 1]]} tickLine={false} axisLine={false} tick={{ fill: '#626a78', fontSize: 12 }} tickFormatter={(v: number) => formatCompactKobo(v)} />
+                <ReferenceLine y={0} stroke="#9a9a9a" strokeDasharray="5 5" />
+                <Tooltip content={CashTooltip} cursor={{ fill: 'rgb(10 122 197 / 0.05)', stroke: 'none' }} />
+                <Bar
+                  dataKey="wallets"
+                  stackId="flow"
+                  fill={WALLET_COLOR}
+                  maxBarSize={44}
+                  isAnimationActive={false}
+                  shape={(bar: BarShapeProps) => <CapBar {...bar} color={WALLET_COLOR} solid={bar.index === points.length - 1} />}
+                  activeBar={(bar: BarShapeProps) => <CapBar {...bar} color={WALLET_COLOR} solid />}
+                />
+                <Bar
+                  dataKey="out"
+                  stackId="flow"
+                  fill={BENEFICIARY_COLOR}
+                  maxBarSize={44}
+                  isAnimationActive={false}
+                  shape={(bar: BarShapeProps) => <CapBar {...bar} color={BENEFICIARY_COLOR} solid={bar.index === points.length - 1} />}
+                  activeBar={(bar: BarShapeProps) => <CapBar {...bar} color={BENEFICIARY_COLOR} solid />}
+                />
               </BarChart>
             </ResponsiveContainer>
           </div>

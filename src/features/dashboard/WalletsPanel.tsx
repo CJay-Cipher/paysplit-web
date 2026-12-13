@@ -35,13 +35,13 @@ export function WalletsPanel({ onCreate }: { onCreate: () => void }) {
             }
           />
         ) : (
-          <ul className="divide-y divide-line">
+          <ul className="flex flex-col gap-2">
             {query.data.slice(0, 5).map((w) => {
               const hex = w.accentHex ?? DEFAULT_ACCENT
               return (
                 <li key={w.id}>
-                  <Link to={`/destinations/wallets/${w.id}`} className="flex items-center gap-3 rounded-control py-3 hover:bg-panel sm:px-2">
-                    <span className="grid size-10 shrink-0 place-items-center rounded-full" style={{ backgroundColor: `${hex}26`, color: hex }}>
+                  <Link to={`/destinations/wallets/${w.id}`} className="flex items-center gap-3 rounded-2xl p-2.5 transition-transform hover:translate-x-0.5" style={{ backgroundColor: `${hex}14` }}>
+                    <span className="grid size-10 shrink-0 place-items-center rounded-xl text-white" style={{ backgroundColor: hex }}>
                       <WalletIcon className="size-[18px]" aria-hidden />
                     </span>
                     <span className="min-w-0 flex-1">
@@ -54,7 +54,7 @@ export function WalletsPanel({ onCreate }: { onCreate: () => void }) {
                             aria-valuenow={w.progress}
                             aria-valuemin={0}
                             aria-valuemax={100}
-                            className="h-1.5 w-full max-w-[120px] overflow-hidden rounded-full bg-gray-100"
+                            className="h-1.5 w-full max-w-[120px] overflow-hidden rounded-full bg-white"
                           >
                             <span className="block h-full rounded-full" style={{ width: `${w.progress}%`, backgroundColor: hex }} />
                           </span>

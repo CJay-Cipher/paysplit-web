@@ -5,5 +5,5 @@
  * because every segment is also listed with its amount.
  */
 export const WALLET_COLOR = '#2986C4'
-export const BENEFICIARY_COLOR = '#8B3DF5'
+export const BENEFICIARY_COLOR = '#1A1D23'
 export const REMAINING_COLOR = '#C2C2C2'

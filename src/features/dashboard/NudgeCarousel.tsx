@@ -1,12 +1,13 @@
 import { useState } from 'react'
-import { ArrowRight, Bell, ChevronLeft, ChevronRight, Landmark, PiggyBank, Scissors, ShieldCheck, Sparkles, UserPlus, type LucideIcon } from 'lucide-react'
+import { Bell, ChevronLeft, ChevronRight, Landmark, PiggyBank, Scissors, ShieldCheck, Sparkles, UserPlus, type LucideIcon } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { Button } from '@/components/ui/Button'
 import { cn } from '@/lib/cn'
 import type { Onboarding } from '@/features/auth/schemas'
 
 interface Slide {
   id: string
+  /** The small line above the title, e.g. "Notification". */
+  label: string
   icon: LucideIcon
   title: string
   body: string
@@ -25,25 +26,25 @@ function buildSlides({ onboarding, unread, onOpenWizard }: NudgeCarouselProps): 
   const slides: Slide[] = []
   const list = onboarding?.setupChecklist
   if (onboarding && !onboarding.progress.kycCompleted) {
-    slides.push({ id: 'kyc', icon: ShieldCheck, title: 'Verify your identity', body: 'It takes about two minutes and opens your salary account.', cta: 'Complete KYC', to: '/kyc' })
+    slides.push({ id: 'kyc', label: 'Next step', icon: ShieldCheck, title: 'Verify your identity', body: 'It takes about two minutes and opens your salary account.', cta: 'Complete KYC', to: '/kyc' })
   }
   if (list && !list.salaryDateSet) {
-    slides.push({ id: 'income', icon: Landmark, title: 'Tell us about your salary', body: 'Your pay amount and payday let us check every rule against what you earn.', cta: 'Add salary details', onClick: onOpenWizard })
+    slides.push({ id: 'income', label: 'Next step', icon: Landmark, title: 'Tell us about your salary', body: 'Your pay amount and payday let us check every rule against what you earn.', cta: 'Add salary details', onClick: onOpenWizard })
   }
   if (list && !list.hasWallet) {
-    slides.push({ id: 'wallet', icon: PiggyBank, title: 'Create your first wallet', body: 'Wallets are pots like rent, savings or travel that fill up on payday.', cta: 'Open setup', onClick: onOpenWizard })
+    slides.push({ id: 'wallet', label: 'Next step', icon: PiggyBank, title: 'Create your first wallet', body: 'Wallets are pots like rent, savings or travel that fill up on payday.', cta: 'Open setup', onClick: onOpenWizard })
   }
   if (list && !list.hasBeneficiary) {
-    slides.push({ id: 'recipient', icon: UserPlus, title: 'Add someone to pay', body: 'Send part of your salary straight to a landlord, family or your other bank account.', cta: 'Open setup', onClick: onOpenWizard })
+    slides.push({ id: 'recipient', label: 'Next step', icon: UserPlus, title: 'Add someone to pay', body: 'Send part of your salary straight to a landlord, family or your other bank account.', cta: 'Open setup', onClick: onOpenWizard })
   }
   if (list && !list.hasSplitRule) {
-    slides.push({ id: 'rule', icon: Scissors, title: 'Write your first split rule', body: 'Choose how much goes where, as a fixed amount or a percentage.', cta: 'Create a rule', to: '/split-rules?new=wallet' })
+    slides.push({ id: 'rule', label: 'Next step', icon: Scissors, title: 'Write your first split rule', body: 'Choose how much goes where, as a fixed amount or a percentage.', cta: 'Create a rule', to: '/split-rules?new=wallet' })
   }
   if (unread > 0) {
-    slides.push({ id: 'unread', icon: Bell, title: `You have ${unread} unread ${unread === 1 ? 'notification' : 'notifications'}`, body: 'Salary credits, completed splits and account updates land here.', cta: 'View notifications', to: '/notifications' })
+    slides.push({ id: 'unread', label: 'Notification', icon: Bell, title: `You have ${unread} unread ${unread === 1 ? 'notification' : 'notifications'}`, body: 'Salary credits, completed splits and account updates land here.', cta: 'View notifications', to: '/notifications' })
   }
   if (slides.length === 0) {
-    slides.push({ id: 'ready', icon: Sparkles, title: "You're all set", body: 'Your next salary will be split automatically. You can also run a split any time from the balance card.', cta: 'Review split rules', to: '/split-rules' })
+    slides.push({ id: 'ready', label: 'All set', icon: Sparkles, title: "You're all set", body: 'Your next salary will be split automatically. You can also run a split any time from your balance below.', cta: 'Review split rules', to: '/split-rules' })
   }
   return slides
 }
@@ -62,11 +63,18 @@ export function NudgeCarousel(props: NudgeCarouselProps) {
     setRequested((next + slides.length) % slides.length)
   }
 
+  const ctaClass = '-mr-2 inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-1 text-[13px] font-medium text-primary-300 hover:bg-white/10 focus-visible:outline-white'
+  const arrow = 'grid size-8 place-items-center rounded-full text-white/70 hover:bg-white/10 hover:text-white focus-visible:outline-white'
+
   return (
     <section
       aria-roledescription="carousel"
       aria-label="Next steps"
-      className="flex h-full flex-col justify-between gap-5 overflow-hidden rounded-[1.5rem] border border-primary-100 bg-gradient-to-br from-primary-50 via-white to-primary-100/70 p-5 shadow-card sm:rounded-card sm:p-6"
+      className={cn(
+        'flex flex-col justify-between gap-3 overflow-hidden rounded-t-[1.25rem] bg-white/[0.07] px-5 pt-4 ring-1 ring-inset ring-white/10 backdrop-blur-md lg:min-h-[196px]',
+        // a fixed height only when there are several messages, so the card does not jump between them
+        slides.length > 1 ? 'min-h-[196px] pb-2.5' : 'pb-5',
+      )}
     >
       <div
         key={slide.id}
@@ -74,27 +82,32 @@ export function NudgeCarousel(props: NudgeCarouselProps) {
         aria-roledescription="slide"
         aria-label={`${index + 1} of ${slides.length}`}
         aria-live="polite"
-        className={cn('flex flex-col gap-3', direction === 'next' ? 'animate-[nudge-next_320ms_cubic-bezier(0.2,0.7,0.2,1)_backwards]' : 'animate-[nudge-prev_320ms_cubic-bezier(0.2,0.7,0.2,1)_backwards]')}
+        className={cn('flex flex-col gap-2', direction === 'next' ? 'animate-[nudge-next_320ms_cubic-bezier(0.2,0.7,0.2,1)_backwards]' : 'animate-[nudge-prev_320ms_cubic-bezier(0.2,0.7,0.2,1)_backwards]')}
       >
-        <span className="grid size-11 place-items-center rounded-full bg-surface text-action-ink shadow-card">
-          <Icon className="size-5" aria-hidden />
-        </span>
-        <h2 className="text-lg font-semibold leading-snug text-ink">{slide.title}</h2>
-        <p className="text-sm leading-5 text-ink-soft">{slide.body}</p>
-        {slide.to ? (
-          <Link to={slide.to} className="inline-flex w-fit items-center gap-1.5 rounded-control bg-action px-4 py-2.5 text-sm font-medium text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.2),0_8px_16px_-8px_rgb(10_122_197/0.6)] transition-[background-color,transform] hover:bg-action-hover active:scale-[0.98]">
-            {slide.cta} <ArrowRight className="size-4" aria-hidden />
-          </Link>
-        ) : (
-          <Button onClick={slide.onClick} className="w-fit">
-            {slide.cta} <ArrowRight className="size-4" aria-hidden />
-          </Button>
-        )}
+        <div className="flex items-center justify-between gap-3">
+          <p className="flex items-center gap-2 text-xs font-medium text-white/70">
+            <Icon className="size-4" aria-hidden /> {slide.label}
+          </p>
+          {slide.to ? (
+            <Link to={slide.to} className={ctaClass}>
+              {slide.cta} <ChevronRight className="size-4" aria-hidden />
+            </Link>
+          ) : (
+            <button type="button" onClick={slide.onClick} className={ctaClass}>
+              {slide.cta} <ChevronRight className="size-4" aria-hidden />
+            </button>
+          )}
+        </div>
+        <h2 className="text-base font-semibold leading-snug text-white">{slide.title}</h2>
+        <p className="text-[13px] leading-5 text-white/75">{slide.body}</p>
       </div>
 
       {slides.length > 1 && (
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
+          <button type="button" onClick={() => go(index - 1, 'prev')} aria-label="Previous step" className={arrow}>
+            <ChevronLeft className="size-4" aria-hidden />
+          </button>
+          <div className="flex items-center gap-1">
             {slides.map((s, i) => (
               <button
                 key={s.id}
@@ -102,20 +115,15 @@ export function NudgeCarousel(props: NudgeCarouselProps) {
                 onClick={() => go(i, i >= index ? 'next' : 'prev')}
                 aria-label={`Show step ${i + 1}: ${s.title}`}
                 aria-current={i === index}
-                className="grid size-6 place-items-center rounded-full focus-visible:outline-2"
+                className="grid size-6 place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-white"
               >
-                <span className={cn('h-2 rounded-full transition-[width,background-color] duration-300 ease-out', i === index ? 'w-5 bg-action' : 'w-2 bg-primary-300')} />
+                <span className={cn('h-1.5 rounded-full transition-[width,background-color] duration-300 ease-out', i === index ? 'w-5 bg-primary-400' : 'w-1.5 bg-white/35')} />
               </button>
             ))}
           </div>
-          <div className="flex gap-1">
-            <button type="button" onClick={() => go(index - 1, 'prev')} aria-label="Previous step" className="grid size-9 place-items-center rounded-full text-ink-soft hover:bg-surface">
-              <ChevronLeft className="size-5" aria-hidden />
-            </button>
-            <button type="button" onClick={() => go(index + 1, 'next')} aria-label="Next step" className="grid size-9 place-items-center rounded-full text-ink-soft hover:bg-surface">
-              <ChevronRight className="size-5" aria-hidden />
-            </button>
-          </div>
+          <button type="button" onClick={() => go(index + 1, 'next')} aria-label="Next step" className={arrow}>
+            <ChevronRight className="size-4" aria-hidden />
+          </button>
         </div>
       )}
     </section>

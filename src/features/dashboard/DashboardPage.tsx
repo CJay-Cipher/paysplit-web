@@ -12,7 +12,8 @@ import { useAuth } from '@/features/auth/auth-context'
 import { WalletFormModal } from '@/features/destinations/WalletFormModal'
 import { exportStatement } from '@/features/transactions/api'
 import { useDashboardSummary, useSalaryAccount } from './api'
-import { BalanceHero } from './BalanceHero'
+import { BalanceSummary } from './BalanceSummary'
+import { DashboardHero } from './DashboardHero'
 import { NudgeCarousel } from './NudgeCarousel'
 import { OnboardingBanner } from './OnboardingBanner'
 import { RecentActivityCard } from './RecentActivityCard'
@@ -70,38 +71,31 @@ export default function DashboardPage() {
 
   return (
     <div className="flex flex-col gap-4 sm:gap-5">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="text-sm text-muted">
-            {date.weekday}, {date.rest}
-          </p>
-          <h1 className="mt-1 font-display text-2xl font-bold tracking-tight text-ink sm:text-[32px] sm:leading-10">
-            {greeting()}
-            {name && `, ${name}`}
-          </h1>
-        </div>
-        <div className="grid grid-cols-2 gap-3 sm:flex">
-          <Button variant="outline" onClick={() => void exportCsv()} loading={exporting} className="w-full sm:w-auto">
-            <Download className="size-4" aria-hidden /> Export
-          </Button>
-          <Button onClick={() => setWalletOpen(true)} className="w-full sm:w-auto">
-            <Plus className="size-4" aria-hidden /> Create Wallet
-          </Button>
-        </div>
-      </div>
+      <DashboardHero
+        title={`${greeting()}${name && `, ${name}`}!`}
+        date={`${date.weekday}, ${date.rest}`}
+        actions={
+          <>
+            <Button variant="onDark" onClick={() => void exportCsv()} loading={exporting} className="w-full whitespace-nowrap focus-visible:outline-white sm:w-auto">
+              <Download className="size-4" aria-hidden /> Export
+            </Button>
+            <Button onClick={() => setWalletOpen(true)} className="w-full whitespace-nowrap focus-visible:outline-white sm:w-auto">
+              <Plus className="size-4" aria-hidden /> Create Wallet
+            </Button>
+          </>
+        }
+      >
+        <NudgeCarousel onboarding={onboarding} unread={summary.data?.unreadNotifications ?? 0} onOpenWizard={() => setWizardOpen(true)} />
+      </DashboardHero>
 
       <OnboardingBanner onboarding={onboarding} onOpen={() => setProgressOpen(true)} />
 
-      <div className="grid gap-4 sm:gap-5 lg:grid-cols-3">
-        <div className="lg:col-span-2">
-          <BalanceHero query={account} onAccountDetails={() => setAccountOpen(true)} onRunSplit={() => setRunOpen(true)} onSimulate={() => setSimulateOpen(true)} />
-        </div>
-        <NudgeCarousel onboarding={onboarding} unread={summary.data?.unreadNotifications ?? 0} onOpenWizard={() => setWizardOpen(true)} />
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,3fr)] lg:items-center lg:gap-5">
+        <BalanceSummary query={account} onAccountDetails={() => setAccountOpen(true)} onRunSplit={() => setRunOpen(true)} onSimulate={() => setSimulateOpen(true)} />
+        <StatCards query={summary} />
       </div>
 
-      <StatCards query={summary} />
-
-      <div className="grid gap-4 sm:gap-5 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+      <div className="grid gap-4 sm:gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <Suspense fallback={<ChartFallback label="Loading cash flow" />}>
           <CashFlowCard />
         </Suspense>
