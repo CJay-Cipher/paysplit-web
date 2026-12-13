@@ -2,7 +2,8 @@ import { ArrowRight, Check, Star } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
 import { useAuth } from './auth-context'
-import { AuthCard, AuthLayout } from './AuthLayout'
+import LandingPage from '@/features/landing/LandingPage'
+import { AuthCard, AuthDialog } from './AuthLayout'
 
 const steps = [
   { title: 'Profile & identity verification', body: 'Your BVN or NIN, and a quick selfie.' },
@@ -13,7 +14,9 @@ export default function WelcomePage() {
   const { user } = useAuth()
   const navigate = useNavigate()
   return (
-    <AuthLayout centered>
+    <>
+      <LandingPage />
+      <AuthDialog open wide fadeIn={false}>
       <AuthCard
         title={`Welcome to Paysplit${user ? `, ${user.firstName}` : ''}`}
         subtitle="Your account is ready. Two quick steps unlock automatic salary splitting."
@@ -43,6 +46,7 @@ export default function WelcomePage() {
           </Button>
         </div>
       </AuthCard>
-    </AuthLayout>
+      </AuthDialog>
+    </>
   )
 }

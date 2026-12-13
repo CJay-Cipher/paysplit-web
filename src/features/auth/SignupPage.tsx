@@ -41,6 +41,8 @@ export default function SignupPage() {
   return (
     <AuthCard
       title="Create an account"
+      closeTo="/"
+      step={{ current: 1, total: 3 }}
       subtitle="Start automating your salary in a few minutes."
       footer={
         <>

@@ -2,7 +2,7 @@
 
 The web app for **PaySplit**, a fintech product that automatically splits a user's salary into wallets (savings) and beneficiaries (transfers to other people) using rules the user defines.
 
-This repository is the **user-facing web app only**. It is built against the provided PaySplit API and Figma design. The admin app, mobile app, landing page, analytics section and backend are out of scope.
+This repository is the **user-facing web app only**. It is built against the provided PaySplit API and Figma design. The admin app, mobile app, analytics section and backend are out of scope.
 
 - **Live app:** _add your Vercel URL here after deploying_
 - **API used:** the provided dev sandbox (`https://paysplit-be-dev-14573850302.europe-west1.run.app`, docs at `/docs`)
@@ -12,6 +12,7 @@ This repository is the **user-facing web app only**. It is built against the pro
 
 | Area | What is there |
 |---|---|
+| Landing page | What the product does, how it works and common questions. Sign-in screens open over it |
 | Sign up and sign in | Email sign-up with a 6-digit code, password rules checklist, sign in with "remember me", forgot password |
 | KYC (Nigeria) | BVN or NIN, then a liveness selfie, with progress and clear errors. Shows every status (not started, in progress, pending review, action required, approved, rejected, re-verification) with the next step. "International ID" is shown as coming soon. Screens that lead to money movement explain what is on hold until you are verified |
 | Dashboard | Salary account balance (hide/show), expected next split (labelled as an estimate, with a "awaiting salary" state), salary received for the chosen period, summary cards, cash-flow chart (with a table view), salary partition, recent activity, wallets, setup checklist wizard, copy or share salary account details |

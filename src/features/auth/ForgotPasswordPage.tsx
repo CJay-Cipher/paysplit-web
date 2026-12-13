@@ -77,6 +77,8 @@ export default function ForgotPasswordPage() {
   return (
     <AuthCard
       title={titles[step][0]}
+      closeTo="/"
+      step={{ current: step === 'email' ? 1 : step === 'code' ? 2 : 3, total: 3 }}
       subtitle={titles[step][1]}
       footer={
         <Link to="/login" className="font-medium text-action-ink hover:underline">

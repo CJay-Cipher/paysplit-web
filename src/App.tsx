@@ -1,9 +1,9 @@
 import { lazy, Suspense } from 'react'
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Route, Routes } from 'react-router-dom'
 import { AppShell } from '@/components/layout/AppShell'
 import { PublicOnly, RequireAuth } from '@/components/layout/Guards'
 import { Spinner } from '@/components/ui/Feedback'
-import { AuthLayout } from '@/features/auth/AuthLayout'
+import { PublicLayout } from '@/features/landing/PublicLayout'
 
 const LoginPage = lazy(() => import('@/features/auth/LoginPage'))
 const SignupPage = lazy(() => import('@/features/auth/SignupPage'))
@@ -35,7 +35,8 @@ export function App() {
     >
       <Routes>
         <Route element={<PublicOnly />}>
-          <Route element={<AuthLayout />}>
+          <Route element={<PublicLayout />}>
+            <Route path="/" element={null} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/signup" element={<SignupPage />} />
             <Route path="/signup/verify" element={<VerifyEmailPage />} />
@@ -59,7 +60,6 @@ export function App() {
             <Route path="/notifications" element={<NotificationsPage />} />
           </Route>
         </Route>
-        <Route path="/" element={<Navigate to="/dashboard" replace />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </Suspense>

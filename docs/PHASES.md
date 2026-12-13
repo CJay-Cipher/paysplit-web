@@ -335,6 +335,14 @@ No state library beyond TanStack Query and React context. No UI kit beyond small
 
 **Planned commit:** `style(dashboard): follow the design layout`
 
+**13g. Landing page, sign-in modals and phone navigation (Done)**
+- New landing page at `/` for signed-out visitors: a one-screen hero with a picture of a payday split and a short load sequence, then how it works, a feature grid, common questions and a closing call to action.
+- Sign-in screens open as modals over the landing page, with a step indicator and a close button.
+- A new account now reaches the welcome screen instead of jumping to the dashboard.
+- Phones get a bottom tab bar in place of the slide-out menu; Transactions and wallet actions are more compact.
+
+**Planned commits:** `feat(landing): landing page with sign-in modals`, `style(app): tab bar and tighter phone layouts`
+
 ---
 
 ## Deliberate design corrections to Figma

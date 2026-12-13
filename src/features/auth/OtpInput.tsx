@@ -64,7 +64,7 @@ export function OtpInput({ value, onChange, length = 6, disabled, invalid, label
           onPaste={onPaste}
           onFocus={(e) => e.target.select()}
           className={cn(
-            'size-11 rounded-control border border-line bg-surface text-center text-xl font-medium text-ink outline-none transition-colors sm:size-[52px]',
+            'h-11 w-full min-w-0 max-w-11 sm:h-[52px] sm:max-w-[52px] rounded-control border border-line bg-surface text-center text-xl font-medium text-ink outline-none transition-colors',
             'focus:border-primary-600 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-primary-700',
             digit && 'border-gray-300',
             invalid && 'border-danger-ink',

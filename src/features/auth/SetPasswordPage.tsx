@@ -44,7 +44,7 @@ export default function SetPasswordPage() {
   })
 
   return (
-    <AuthCard title="Create your password" subtitle="You'll use it to sign in to Paysplit.">
+    <AuthCard title="Create your password" subtitle="You'll use it to sign in to Paysplit." step={{ current: 3, total: 3 }}>
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
         <FormError message={formError} />
         <Field label="Password" error={errors.password?.message}>

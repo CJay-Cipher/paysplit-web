@@ -61,6 +61,8 @@ export default function VerifyEmailPage() {
   return (
     <AuthCard
       title="Please check your email"
+      closeTo="/"
+      step={{ current: 2, total: 3 }}
       subtitle={
         <>
           We sent a 6-digit code to <strong className="font-medium text-ink">{email}</strong>.

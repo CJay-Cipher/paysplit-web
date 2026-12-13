@@ -52,6 +52,7 @@ export default function LoginPage() {
   return (
     <AuthCard
       title="Welcome back!"
+      closeTo="/"
       subtitle="Log in to see your salary partitions."
       footer={
         <>
