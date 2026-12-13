@@ -102,8 +102,8 @@ export default function TransactionsPage() {
         />
       </div>
 
-      <Card className="p-1.5 sm:p-3">
-        <div key={view} className="tab-enter rounded-[1.25rem] border border-line bg-panel pb-1.5">
+      <Card className="max-sm:p-0">
+        <div key={view} className="tab-enter pb-1.5 sm:rounded-[1.25rem] sm:border sm:border-line sm:bg-panel">
           {view === 'runs' ? (
             <>
               <h2 className="px-3 py-3.5 text-[15px] font-semibold text-ink sm:px-4 sm:text-base">Split runs</h2>
@@ -137,7 +137,7 @@ export default function TransactionsPage() {
                     label="Transaction type"
                     value={type}
                     onValueChange={reset(setType)}
-                    className="border border-line"
+                    className="border border-line max-[359px]:[&>button]:px-1.5"
                     items={[
                       { value: 'all', label: 'All' },
                       { value: 'wallet', label: 'Wallet' },
