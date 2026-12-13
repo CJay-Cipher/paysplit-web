@@ -1,5 +1,5 @@
 import { useId, useState } from 'react'
-import { Download, FileText, SlidersHorizontal } from 'lucide-react'
+import { SlidersHorizontal } from 'lucide-react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { Button } from '@/components/ui/Button'
@@ -12,6 +12,7 @@ import { useToast } from '@/components/ui/toast-context'
 import { SplitRunsPanel } from '@/features/splits/SplitRunsPanel'
 import { errorMessage } from '@/lib/api'
 import { exportStatement, useTransactions, type TransactionParams } from './api'
+import { ExportMenu } from './ExportMenu'
 import { LedgerTable } from './LedgerTable'
 import { statementQuery } from './statement'
 import { TransactionDetailModal } from './TransactionDetailModal'
@@ -73,19 +74,10 @@ export default function TransactionsPage() {
       <PageHeader
         title="Transactions"
         crumbs={[{ label: 'Dashboard', to: '/dashboard' }, { label: 'Transactions' }]}
+        besideTitle
         actions={
           view === 'transactions' && (
-            <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:gap-3">
-              <Button variant="outline" onClick={() => navigate('/transactions/statement' + statementQuery(filters))} disabled={Boolean(dateError)} className="whitespace-nowrap">
-                <FileText className="size-4" aria-hidden /> Statement PDF
-              </Button>
-              <Button onClick={() => void exportCsv()} loading={exporting} disabled={Boolean(dateError)} className="whitespace-nowrap">
-                <Download className="size-4" aria-hidden />
-                <span>
-                  Export <span className="hidden sm:inline">Statement </span>CSV
-                </span>
-              </Button>
-            </div>
+            <ExportMenu onCsv={() => void exportCsv()} onPdf={() => navigate('/transactions/statement' + statementQuery(filters))} busy={exporting} disabled={Boolean(dateError)} />
           )
         }
       />
