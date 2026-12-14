@@ -477,6 +477,9 @@ A lone next-step message no longer has cards stacked behind it. With no verifica
 **Fix 40. Messages drop in from the top (Done)**
 Toasts show just under the top bar instead of at the foot of the screen.
 
+**Fix 41. Rules show where the money goes (Done)**
+The live API nests a rule's wallet or recipient under `destination`, which the app did not read. The rules table and split preview showed "Wallet" or "Beneficiary" instead of the name, Edit lost the chosen destination, and a second rule could be added for one that already had a rule. Found by testing on the live account.
+
 ## Phase 13: Admin access, shell and settings (Done)
 
 The admin dashboard was added to the scope here (PRD FR-29 to FR-33). It follows the Figma layout, drawn with the web app's components.

@@ -9,6 +9,14 @@ describe('toRule', () => {
     const r = toRule({ id: 'r2', destinationType: 'beneficiary', beneficiaryId: 'b1', destinationName: 'Ali Dabbs', method: 'fixed', value: 3_000_000, status: 'PAUSED' })
     expect(r).toMatchObject({ destinationType: 'beneficiary', beneficiaryId: 'b1', status: 'paused' })
   })
+  // Shape copied from the live API. Without the ids, Edit lost its destination and a second rule could be added for it.
+  it('reads the nested destination the server sends', () => {
+    const wallet = toRule({ id: 'r4', destinationType: 'wallet', destination: { type: 'wallet', id: 'w9', name: 'Rent', label: 'Rent (wallet)' } })
+    expect(wallet).toMatchObject({ walletId: 'w9', beneficiaryId: null, destinationName: 'Rent', destinationBank: null })
+
+    const person = toRule({ id: 'r5', destination: { type: 'beneficiary', id: 'b9', name: 'Ada Obi', label: 'Ada Obi (Access bank)' } })
+    expect(person).toMatchObject({ destinationType: 'beneficiary', walletId: null, beneficiaryId: 'b9', destinationName: 'Ada Obi', destinationBank: 'Access bank' })
+  })
   it('unwraps the { rule, onboarding } create response', () => {
     expect(toRuleFromResponse({ rule: { id: 'r3', name: 'X' }, onboarding: {} }).id).toBe('r3')
   })

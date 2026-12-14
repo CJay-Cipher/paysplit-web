@@ -3,24 +3,39 @@ import type { RuleSummary, SplitRule } from './types'
 
 /** Same idea as destinations/normalize.ts: the one place that knows what a rule looks like. */
 
+/** The server's label is "Name (Access bank)" for a recipient; the bank is only given there. */
+function bankInLabel(label: string | null, name: string | null): string | null {
+  if (!label || !name || !label.startsWith(`${name} (`) || !label.endsWith(')')) return null
+  return label.slice(name.length + 2, -1)
+}
+
 export function toRule(raw: Raw): SplitRule {
+  // The live API nests { type, id, name, label } under `destination`; the other shapes are kept as fallbacks.
+  const target = obj(raw, 'destination')
   const wallet = obj(raw, 'wallet')
   const beneficiary = obj(raw, 'beneficiary')
   const bank = beneficiary ? obj(beneficiary, 'bank') : null
-  const typeText = (str(raw, 'destinationType', 'destination_type', 'type') ?? '').toLowerCase()
+  const typeText = (str(raw, 'destinationType', 'destination_type', 'type') ?? (target ? str(target, 'type') : null) ?? '').toLowerCase()
   const destinationType = typeText.includes('benef') || (!typeText && beneficiary) ? 'beneficiary' : 'wallet'
   const status = (str(raw, 'status') ?? 'active').toLowerCase()
   const method = (str(raw, 'method') ?? 'fixed').toLowerCase()
+  const targetId = target ? str(target, 'id') : null
+  const targetName = target ? str(target, 'name') : null
+  const toBeneficiary = destinationType === 'beneficiary'
   return {
     id: str(raw, 'id') ?? '',
     name: str(raw, 'name') ?? 'Untitled rule',
     priority: num(raw, 'priority') ?? 100,
     destinationType,
-    walletId: str(raw, 'walletId') ?? (wallet ? str(wallet, 'id') : null),
-    beneficiaryId: str(raw, 'beneficiaryId') ?? (beneficiary ? str(beneficiary, 'id') : null),
+    walletId: str(raw, 'walletId') ?? (wallet ? str(wallet, 'id') : null) ?? (toBeneficiary ? null : targetId),
+    beneficiaryId: str(raw, 'beneficiaryId') ?? (beneficiary ? str(beneficiary, 'id') : null) ?? (toBeneficiary ? targetId : null),
     destinationName:
-      str(raw, 'destinationName') ?? (wallet ? str(wallet, 'name') : null) ?? (beneficiary ? str(beneficiary, 'accountName', 'name') : null),
-    destinationBank: beneficiary ? (str(beneficiary, 'bankName') ?? (bank ? str(bank, 'name') : null)) : null,
+      str(raw, 'destinationName') ?? (wallet ? str(wallet, 'name') : null) ?? (beneficiary ? str(beneficiary, 'accountName', 'name') : null) ?? targetName,
+    destinationBank: beneficiary
+      ? (str(beneficiary, 'bankName') ?? (bank ? str(bank, 'name') : null))
+      : toBeneficiary && target
+        ? bankInLabel(str(target, 'label'), targetName)
+        : null,
     method: method.startsWith('percent') ? 'percentage' : 'fixed',
     value: num(raw, 'value') ?? 0,
     status: status === 'paused' ? 'paused' : 'active',
