@@ -26,6 +26,7 @@ This is the build plan for the PaySplit **web app** (frontend only). It shows th
 | 12 | Motion and navigation polish | Done |
 | - | Fixes and polish | Ongoing |
 | 13 | Admin: access, shell and settings | Done |
+| 14 | Admin: overview and salary payments | Done |
 
 ## Stack (and why)
 
@@ -441,6 +442,18 @@ The admin dashboard was added to the scope here (PRD FR-29 to FR-33). It follows
 **Differences from the design:** no notification bell (the API has no admin notifications) and one phone field rather than a country-code list.
 
 **Commit:** `feat(admin): sign-in, protected shell and settings`
+
+## Phase 14: Admin overview and salary payments (Done)
+
+**Delivers** (FR-30 totals, FR-31 salary transactions)
+- Overview as the design has it: greeting, four figures that open the list behind them, then Recent Users and Recent Salary Payments, each with search.
+- Salary payments ledger: search, status and date filters, pages, and a link-in filter for one user.
+- Payment details with the pay ID and provider reference (both copyable), the salary account masked, and what each split rule did when the API sends it.
+- Printable receipt for a payment.
+
+**Differences from the design:** no row checkboxes (there is nothing to do with a selection), and amounts have no minus sign, since a salary is money paid in.
+
+**Commit:** `feat(admin): overview and salary payments`
 
 ---
 

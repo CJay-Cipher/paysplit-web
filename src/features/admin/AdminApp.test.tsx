@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
@@ -81,5 +81,42 @@ describe('admin dashboard access', () => {
     open('/admin/settings')
     expect(await screen.findByRole('button', { name: 'Try again' })).toBeInTheDocument()
     expect(getAdminToken()).toBe('boss')
+  })
+})
+
+describe('admin overview', () => {
+  const list = (data: unknown[]) => ({ data, pagination: { total: data.length, page: 1, limit: 5, pages: 1 } })
+  const payment = { reference: 'pay-sal-1', amount: 85000000, status: 'success', user: { id: 'u1', firstName: 'Samuel', lastName: 'Osie', email: 's@example.com' } }
+
+  beforeEach(() => setAdminToken('boss', false))
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    clearAdminToken()
+  })
+
+  it('shows the totals and the newest records, and opens a payment', async () => {
+    mockApi({
+      'GET /admin/me': [200, me],
+      'GET /admin/overview': [200, { totalUsers: 8, verifiedUsers: 5, totalSalaryPaid: 5561250000 }],
+      'GET /admin/users': [200, list([{ id: 'u1', firstName: 'Samuel', lastName: 'Osie', email: 's@example.com', kycStatus: 'approved' }])],
+      'GET /admin/salary-payments': [200, list([payment])],
+      'GET /admin/salary-payments/pay-sal-1': [200, { ...payment, providerReference: 'MNFY-9' }],
+    })
+    open('/admin/overview')
+    expect(await screen.findByText('₦55,612,500')).toBeInTheDocument()
+    expect(screen.getByText('63% verification rate')).toBeInTheDocument()
+    const user = userEvent.setup()
+    await user.click((await screen.findAllByRole('button', { name: 'View payment to Samuel Osie' }))[0])
+    const dialog = await screen.findByRole('dialog')
+    expect(await within(dialog).findByText('MNFY-9')).toBeInTheDocument()
+    expect(within(dialog).getByText('No split results were returned for this payment.')).toBeInTheDocument()
+  })
+
+  it('keeps the rest of the page when the totals fail', async () => {
+    mockApi({ 'GET /admin/me': [200, me], 'GET /admin/overview': [500, {}], 'GET /admin/users': [200, list([])], 'GET /admin/salary-payments': [200, list([])] })
+    open('/admin/overview')
+    expect(await screen.findByText("We couldn't load the totals")).toBeInTheDocument()
+    expect(await screen.findByText('No users yet')).toBeInTheDocument()
+    expect(screen.getByText('No salary payments yet')).toBeInTheDocument()
   })
 })

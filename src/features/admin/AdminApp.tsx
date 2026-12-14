@@ -8,6 +8,9 @@ import { AdminPublicOnly, RequireAdmin } from './AdminGuards'
 import AdminLoginPage from './AdminLoginPage'
 import { AdminShell } from './AdminShell'
 
+const AdminOverviewPage = lazy(() => import('./AdminOverviewPage'))
+const SalaryPaymentsPage = lazy(() => import('./SalaryPaymentsPage'))
+const AdminReceiptPage = lazy(() => import('./AdminReceiptPage'))
 const AdminSettingsPage = lazy(() => import('./AdminSettingsPage'))
 const AdminNotFound = lazy(() => import('./AdminNotFound'))
 
@@ -23,9 +26,11 @@ export default function AdminApp() {
           </Route>
         </Route>
         <Route element={<RequireAdmin />}>
+          <Route path="receipts/:reference" element={<AdminReceiptPage />} />
           <Route element={<AdminShell />}>
             <Route index element={<Navigate to="/admin/overview" replace />} />
-            <Route path="overview" element={<EmptyState title="Overview" description="This page is being built." />} />
+            <Route path="overview" element={<AdminOverviewPage />} />
+            <Route path="overview/payments" element={<SalaryPaymentsPage />} />
             <Route path="users" element={<EmptyState title="Manage Users" description="This page is being built." />} />
             <Route path="settings" element={<AdminSettingsPage />} />
             <Route path="*" element={<AdminNotFound />} />

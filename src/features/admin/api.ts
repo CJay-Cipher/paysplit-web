@@ -1,9 +1,10 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { z } from 'zod'
 import { request, type RequestOptions } from '@/lib/api'
+import type { Paged } from '@/features/destinations/api'
 import { ADMIN_ME_KEY } from './auth-context'
-import { toAdminProfile } from './normalize'
-import type { AdminProfile } from './types'
+import { toAdminProfile, toAdminUser, toOverview, toPaged, toSalaryPayment, toSalaryPaymentDetail } from './normalize'
+import type { AdminProfile, AdminUser, Overview, SalaryPayment, SalaryPaymentDetail } from './types'
 
 /** Every admin request carries the admin token, never the customer one. */
 export const adminRequest = <T = unknown>(path: string, opts: RequestOptions<T> = {}) => request<T>(`/admin${path}`, { auth: 'admin', ...opts })
@@ -38,3 +39,52 @@ export const useUpdateAdminProfile = () => {
     },
   })
 }
+
+const unknown = z.unknown()
+
+export const useOverview = () =>
+  useQuery({ queryKey: ['admin', 'overview'], queryFn: async (): Promise<Overview> => toOverview(await adminRequest('/overview', { schema: unknown })) })
+
+export interface UsersParams {
+  page: number
+  limit?: number
+  search?: string
+  verification?: 'all' | 'verified' | 'unverified'
+}
+
+export const useAdminUsers = ({ page, limit = 10, search, verification }: UsersParams) =>
+  useQuery({
+    queryKey: ['admin', 'users', { page, limit, search, verification }],
+    placeholderData: keepPreviousData,
+    queryFn: async (): Promise<Paged<AdminUser>> => {
+      const query = { page, limit, search, verification: verification === 'all' ? undefined : verification }
+      return toPaged(await adminRequest('/users', { query, schema: unknown }), toAdminUser, { page, limit })
+    },
+  })
+
+export interface PaymentsParams {
+  page: number
+  limit?: number
+  search?: string
+  status?: string
+  userId?: string
+  from?: string
+  to?: string
+}
+
+export const useSalaryPayments = ({ page, limit = 10, search, status, userId, from, to }: PaymentsParams) =>
+  useQuery({
+    queryKey: ['admin', 'payments', { page, limit, search, status, userId, from, to }],
+    placeholderData: keepPreviousData,
+    queryFn: async (): Promise<Paged<SalaryPayment>> => {
+      const query = { page, limit, search, status, userId, from, to }
+      return toPaged(await adminRequest('/salary-payments', { query, schema: unknown }), toSalaryPayment, { page, limit })
+    },
+  })
+
+export const useSalaryPayment = (reference: string | null) =>
+  useQuery({
+    queryKey: ['admin', 'payment', reference],
+    enabled: Boolean(reference),
+    queryFn: async (): Promise<SalaryPaymentDetail> => toSalaryPaymentDetail(await adminRequest(`/salary-payments/${encodeURIComponent(reference ?? '')}`, { schema: unknown })),
+  })
