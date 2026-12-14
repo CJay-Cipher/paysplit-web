@@ -139,7 +139,7 @@ export function SearchSelect({ id, value, onValueChange, options, placeholder = 
                 onClick={() => choose(option)}
                 onMouseMove={() => i !== active && setActive(i)}
                 className={cn(
-                  'flex min-h-10 cursor-pointer items-center justify-between gap-2 rounded-lg px-3 py-1.5 text-[15px]',
+                  'flex min-h-10 cursor-pointer items-center justify-between gap-2 rounded-lg px-3 py-1.5 text-sm',
                   i === active && 'bg-primary-50',
                   option.value === value && 'font-medium',
                 )}

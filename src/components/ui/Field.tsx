@@ -55,8 +55,10 @@ export const compactClass =
   'h-10 w-full rounded-full border border-line bg-surface pl-3.5 pr-3 text-[13px] font-medium text-ink outline-none transition-[border-color,box-shadow] duration-150 hover:border-gray-300 ' +
   'focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-primary-700 disabled:bg-gray-50 disabled:text-muted'
 
+// Typed text stays 16px on phones, as anything smaller makes iOS zoom in on tap; the placeholder
+// and every larger screen match the 14px label.
 export const controlClass =
-  'h-11 sm:h-12 w-full rounded-control border border-line bg-surface px-4 text-base text-ink outline-none sm:text-[15px] transition-[border-color,box-shadow] duration-150 focus:shadow-[0_0_0_4px_rgb(10_122_197/0.12)] ' +
+  'h-11 sm:h-12 w-full rounded-control border border-line bg-surface px-4 text-base text-ink outline-none max-sm:placeholder:text-sm sm:text-sm transition-[border-color,box-shadow] duration-150 focus:shadow-[0_0_0_4px_rgb(10_122_197/0.12)] ' +
   'hover:border-gray-300 focus:border-primary-600 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-primary-700 ' +
   'aria-[invalid=true]:border-danger-ink disabled:bg-gray-50 disabled:text-muted'
 

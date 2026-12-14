@@ -26,7 +26,7 @@ export const PercentInput = forwardRef<HTMLInputElement, PercentInputProps>(func
         className={cn(controlClass, 'pr-10', className)}
         {...rest}
       />
-      <span aria-hidden className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[15px] text-muted">
+      <span aria-hidden className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-base text-muted sm:text-sm">
         %
       </span>
     </div>

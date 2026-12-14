@@ -68,10 +68,10 @@ export function AuthCard({ title, subtitle, children, footer, step, closeTo }: A
           <X className="size-5" aria-hidden />
         </Link>
       )}
-      <div className="px-4 pt-8 sm:px-9 sm:pt-9">
+      <div className="px-6 pt-8 max-[359px]:px-4 sm:px-11 sm:pt-10">
         {/* keyed so the heading animates again when a screen moves to its next step */}
         <div key={title} className="mb-6 flex flex-col items-center gap-2 text-center">
-          <LogoMark className="mb-1.5 size-8 drop-shadow-[0_10px_18px_rgb(51_167_245/0.4)]" />
+          <LogoMark className="mb-1.5 size-8 brightness-0" />
           <Dialog.Title asChild>
             <h1 className="font-display text-2xl font-bold leading-tight tracking-tight sm:text-[28px]">{title}</h1>
           </Dialog.Title>
@@ -86,8 +86,8 @@ export function AuthCard({ title, subtitle, children, footer, step, closeTo }: A
         </div>
         {children}
       </div>
-      {footer && <div className="px-4 pt-5 text-center text-sm text-ink-soft sm:px-9">{footer}</div>}
-      <div aria-hidden className="h-7 sm:h-8" />
+      {footer && <div className="px-6 pt-5 text-center text-sm text-ink-soft max-[359px]:px-4 sm:px-11">{footer}</div>}
+      <div aria-hidden className="h-7 sm:h-10" />
     </div>
   )
 }
