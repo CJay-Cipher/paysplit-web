@@ -18,6 +18,7 @@ import { VerifyFirst } from '@/features/kyc/VerifyFirst'
 import { cn } from '@/lib/cn'
 import { formatKobo, koboToNairaInput, nairaToKobo, parsePercent } from '@/lib/money'
 import { useBeneficiaryOptions, useWallets } from '@/features/destinations/api'
+import { isTouch } from '@/lib/touch'
 import { useAllRules, useCreateRule, useRuleSummary, useUpdateRule, type RuleInput } from './api'
 import { allocationOf, checkAllocation } from './allocation'
 import { ruleErrorMessage } from './errors'
@@ -230,7 +231,7 @@ function RuleForm({
 
       <div className="grid grid-cols-[minmax(0,1fr)_7rem] items-start gap-3 sm:grid-cols-[1fr_160px]">
         <Field label="Rule name" error={errors.name?.message} required>
-          <Input placeholder="e.g. Rent savings" maxLength={80} autoFocus={!preset} {...register('name')} />
+          <Input placeholder="e.g. Rent savings" maxLength={80} autoFocus={!preset && !isTouch()} {...register('name')} />
         </Field>
         <Field label="Priority" error={errors.priority?.message} hint="Lower runs first">
           <Input inputMode="numeric" maxLength={3} {...register('priority')} />

@@ -11,6 +11,7 @@ import { useToast } from '@/components/ui/toast-context'
 import { formatKobo, nairaToKobo } from '@/lib/money'
 import { useIdentityLocked } from '@/features/kyc/useIdentityLocked'
 import { VerifyFirst } from '@/features/kyc/VerifyFirst'
+import { isTouch } from '@/lib/touch'
 import { useSimulateCredit } from './api'
 import { simulateError } from './errors'
 
@@ -68,7 +69,7 @@ function SimulateForm({ onClose }: { onClose: () => void }) {
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
       <FormError message={formError} />
       <Field label="Amount" error={errors.amount?.message} required>
-        {(a11y) => <Controller control={control} name="amount" render={({ field }) => <MoneyInput {...a11y} value={field.value} onValueChange={field.onChange} autoFocus />} />}
+        {(a11y) => <Controller control={control} name="amount" render={({ field }) => <MoneyInput {...a11y} value={field.value} onValueChange={field.onChange} autoFocus={!isTouch()} />} />}
       </Field>
       <Field label="Sender name" error={errors.senderName?.message} required>
         <Input maxLength={120} {...register('senderName')} />

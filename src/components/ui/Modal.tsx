@@ -1,6 +1,6 @@
 import * as Dialog from '@radix-ui/react-dialog'
 import { X } from 'lucide-react'
-import { useRef, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { cn } from '@/lib/cn'
 
 const widths = { sm: 'sm:max-w-[400px]', md: 'sm:max-w-[480px]', lg: 'sm:max-w-[540px]', xl: 'sm:max-w-[678px]' }
@@ -59,6 +59,9 @@ export function Modal({
 }: ModalProps) {
   // These dialogs are opened by plain buttons (no Dialog.Trigger), so Radix does not know where to send focus on close.
   const opener = useRef<HTMLElement | null>(null)
+  const [scrolled, setScrolled] = useState(false)
+  // A hidden title with no description takes no room: the content brings its own heading.
+  const bare = hideTitle && !description
   return (
     <Dialog.Root open={open} onOpenChange={(next) => (dismissible || next) && onOpenChange(next)}>
       <Dialog.Portal>
@@ -74,6 +77,7 @@ export function Modal({
           )}
           onOpenAutoFocus={() => {
             opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
+            setScrolled(false)
           }}
           onCloseAutoFocus={(e) => {
             e.preventDefault()
@@ -92,24 +96,34 @@ export function Modal({
           {!hideClose && (
             <Dialog.Close
               aria-label="Close"
-              className="absolute right-4 top-4 z-10 grid size-9 place-items-center rounded-full text-ink-soft hover:bg-gray-50"
+              className="absolute right-4 top-5 z-10 grid size-9 place-items-center rounded-full text-ink-soft hover:bg-gray-50"
             >
               <X className="size-5" aria-hidden />
             </Dialog.Close>
           )}
-          <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-5 pt-6 sm:px-6">
-            {/* A hidden title with no description takes no room: the content brings its own heading. */}
-            <header className={hideTitle && !description ? 'sr-only' : cn('mb-5 flex flex-col gap-1.5', align === 'center' ? 'items-center text-center' : 'items-start pr-8')}>
-              {mark}
-              <Dialog.Title className={cn('font-display text-[22px] font-bold leading-tight text-ink sm:text-2xl', hideTitle && 'sr-only')}>
-                {title}
-              </Dialog.Title>
-              {description ? (
-                <Dialog.Description className="max-w-[44ch] text-sm leading-5 text-muted">{description}</Dialog.Description>
-              ) : (
-                <Dialog.Description className="sr-only">{title}</Dialog.Description>
-              )}
-            </header>
+          {/* The title and close button stay put; only what is under them scrolls, so nothing slides beneath the button. */}
+          <header
+            className={
+              bare
+                ? 'sr-only'
+                : cn(
+                    'flex shrink-0 flex-col gap-1.5 border-b px-4 pb-3 pt-6 sm:px-6',
+                    scrolled ? 'border-line' : 'border-transparent',
+                    align === 'center' ? cn('items-center text-center', !hideClose && '[&>h2]:px-9') : cn('items-start', !hideClose && '[&>h2]:pr-9'),
+                  )
+            }
+          >
+            {mark}
+            <Dialog.Title className={cn('font-display text-[22px] font-bold leading-tight text-ink sm:text-2xl', hideTitle && 'sr-only')}>
+              {title}
+            </Dialog.Title>
+            {description ? (
+              <Dialog.Description className="max-w-[44ch] text-sm leading-5 text-muted">{description}</Dialog.Description>
+            ) : (
+              <Dialog.Description className="sr-only">{title}</Dialog.Description>
+            )}
+          </header>
+          <div className={cn('min-h-0 flex-1 overflow-y-auto px-4 pb-5 sm:px-6', bare ? 'pt-6' : 'pt-2')} onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 0)}>
             {children}
           </div>
           {footer && <footer className="border-t border-line bg-surface px-4 py-4 sm:px-6">{footer}</footer>}

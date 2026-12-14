@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { formatDate } from '@/lib/format'
+import { isTouch } from '@/lib/touch'
 import { ChangePasswordForm } from './ChangePasswordForm'
 
 /** One line about the password, with the form folded away until asked for, as the design has it. */
@@ -11,7 +12,7 @@ export function PasswordPanel({ lastUpdated }: { lastUpdated: string | null }) {
   const panelId = useId()
 
   useEffect(() => {
-    if (open) panel.current?.querySelector('input')?.focus()
+    if (open && !isTouch()) panel.current?.querySelector('input')?.focus()
   }, [open])
 
   const close = () => {

@@ -92,7 +92,8 @@ function PanelBody({ onLeave }: { onLeave: () => void }) {
 
   return (
     <>
-      <div className="-mx-4 -mt-2 mb-5 flex items-center gap-3 border-b border-line px-4 pb-4 sm:-mx-6 sm:px-6">
+      {/* stays at the top of a short screen, so the close button never scrolls away */}
+      <div className="sticky -top-6 z-10 -mx-4 -mt-6 mb-5 flex items-center gap-3 border-b border-line bg-surface px-4 py-4 sm:-mx-6 sm:px-6">
         <Avatar src={user?.profileImageUrl} firstName={user?.firstName} lastName={user?.lastName} className="size-10 text-sm" />
         <div className="min-w-0 flex-1">
           <p className="truncate font-display text-lg font-bold leading-6 text-ink">{name || 'Your account'}</p>

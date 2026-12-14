@@ -10,6 +10,7 @@ import { formatKobo, koboToNairaInput, nairaToKobo } from '@/lib/money'
 import { useSalaryAccount } from '@/features/dashboard/api'
 import { useIdentityLocked } from '@/features/kyc/useIdentityLocked'
 import { VerifyFirst } from '@/features/kyc/VerifyFirst'
+import { isTouch } from '@/lib/touch'
 import { useMoveMoney } from './api'
 import type { Wallet } from './types'
 
@@ -115,7 +116,7 @@ function MoveForm({ wallet, onClose }: { wallet: Wallet; onClose: () => void }) 
       </div>
       <FormError message={formError} />
       <Field label="Amount" error={touched ? error : undefined}>
-        <MoneyInput value={amount} onValueChange={setAmount} autoFocus />
+        <MoneyInput value={amount} onValueChange={setAmount} autoFocus={!isTouch()} />
       </Field>
       {wallet.balance > 0 && (
         <button type="button" className="self-start text-sm font-medium text-action-ink hover:underline" onClick={() => setAmount(koboToNairaInput(wallet.balance))}>

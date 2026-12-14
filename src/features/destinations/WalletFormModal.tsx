@@ -14,6 +14,7 @@ import { useIdentityLocked } from '@/features/kyc/useIdentityLocked'
 import { errorMessage } from '@/lib/api'
 import { koboToNairaInput, nairaToKobo } from '@/lib/money'
 import { Checkbox } from '@/components/ui/Checkbox'
+import { isTouch } from '@/lib/touch'
 import { useAccentColors, useCategories, useCreateWallet, useUpdateWallet, type WalletInput } from './api'
 import type { Wallet } from './types'
 
@@ -112,7 +113,7 @@ function WalletForm({ wallet, saveOnly, onClose }: { wallet?: Wallet; saveOnly?:
       <FormError message={formError} />
       <div className="grid items-start gap-4 sm:grid-cols-2">
         <Field label="Wallet name" error={errors.name?.message} required>
-          <Input placeholder="e.g. Emergency fund" maxLength={60} autoFocus {...register('name')} />
+          <Input placeholder="e.g. Emergency fund" maxLength={60} autoFocus={!isTouch()} {...register('name')} />
         </Field>
         <Field label="Category" error={errors.categoryId?.message} required>
           {(a11y) => (
