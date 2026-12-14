@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState, type PointerEvent } from 'react'
 import { Bell, ChevronLeft, ChevronRight, Landmark, PiggyBank, Scissors, ShieldCheck, Sparkles, UserPlus, type LucideIcon } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { cn } from '@/lib/cn'
@@ -49,7 +49,7 @@ function buildSlides({ onboarding, unread, onOpenWizard }: NudgeCarouselProps): 
   return slides
 }
 
-/** A short list of "what to do next", based on what the user has already set up. Never auto-rotates. */
+/** A short list of "what to do next", based on what the user has already set up. Swipes on touch; never auto-rotates. */
 export function NudgeCarousel(props: NudgeCarouselProps) {
   const slides = buildSlides(props)
   const [requested, setRequested] = useState(0)
@@ -63,6 +63,34 @@ export function NudgeCarousel(props: NudgeCarouselProps) {
     setRequested((next + slides.length) % slides.length)
   }
 
+  // Swiping, for fingers and pens: a mouse drag is left alone so the words can still be selected.
+  const start = useRef<{ x: number; y: number } | null>(null)
+  const [drag, setDrag] = useState(0)
+  const moved = (e: PointerEvent) => ({ x: e.clientX - start.current!.x, y: e.clientY - start.current!.y })
+  const release = () => {
+    start.current = null
+    setDrag(0)
+  }
+  const swipe = slides.length > 1 && {
+    onPointerDown: (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') start.current = { x: e.clientX, y: e.clientY }
+    },
+    onPointerMove: (e: PointerEvent) => {
+      if (!start.current) return
+      const { x, y } = moved(e)
+      setDrag(Math.abs(x) > Math.abs(y) ? x : 0)
+    },
+    onPointerUp: (e: PointerEvent) => {
+      if (!start.current) return
+      const { x, y } = moved(e)
+      release()
+      if (Math.abs(x) < 40 || Math.abs(x) < Math.abs(y)) return
+      if (x < 0) go(index + 1, 'next')
+      else go(index - 1, 'prev')
+    },
+    onPointerCancel: release,
+  }
+
   const ctaClass = '-mr-2 inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-1 text-[13px] font-medium text-primary-300 hover:bg-white/10 focus-visible:outline-white'
   const arrow = 'grid size-8 place-items-center rounded-full text-white/70 hover:bg-white/10 hover:text-white focus-visible:outline-white'
 
@@ -70,8 +98,9 @@ export function NudgeCarousel(props: NudgeCarouselProps) {
     <section
       aria-roledescription="carousel"
       aria-label="Next steps"
+      {...swipe}
       className={cn(
-        'flex flex-col justify-between gap-3 overflow-hidden rounded-t-[1.25rem] bg-white/[0.07] px-4 pt-3.5 ring-1 ring-inset ring-white/10 backdrop-blur-md sm:px-5 sm:pt-4 lg:min-h-[196px]',
+        'flex touch-pan-y touch-pinch-zoom flex-col justify-between gap-3 overflow-hidden rounded-t-[1.25rem] bg-white/[0.07] px-4 pt-3.5 ring-1 ring-inset ring-white/10 backdrop-blur-md sm:px-5 sm:pt-4 lg:min-h-[196px]',
         // a fixed height only when there are several messages, so the card does not jump between them
         slides.length > 1 ? 'min-h-[176px] pb-2.5 sm:min-h-[156px]' : 'pb-4 sm:pb-5',
       )}
@@ -82,7 +111,9 @@ export function NudgeCarousel(props: NudgeCarouselProps) {
         aria-roledescription="slide"
         aria-label={`${index + 1} of ${slides.length}`}
         aria-live="polite"
-        className={cn('flex flex-col gap-2', direction === 'next' ? 'animate-[nudge-next_200ms_cubic-bezier(0.2,0.7,0.2,1)_backwards]' : 'animate-[nudge-prev_200ms_cubic-bezier(0.2,0.7,0.2,1)_backwards]')}
+        // follows the finger a little, so the swipe is felt before it lands
+        style={drag ? { transform: `translateX(${drag / 2}px)` } : undefined}
+        className={cn('flex flex-col gap-2', !drag && 'transition-transform duration-150', direction === 'next' ? 'animate-[nudge-next_200ms_cubic-bezier(0.2,0.7,0.2,1)_backwards]' : 'animate-[nudge-prev_200ms_cubic-bezier(0.2,0.7,0.2,1)_backwards]')}
       >
         <div className="flex items-center justify-between gap-3">
           <p className="flex items-center gap-2 text-xs font-medium text-white/70">

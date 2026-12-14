@@ -114,11 +114,11 @@ export default function DashboardPage() {
         date={`${date.weekday}, ${date.rest}`}
         actions={
           <>
-            <Button variant="onDark" onClick={() => void exportCsv()} loading={exporting} className="w-full whitespace-nowrap focus-visible:outline-white sm:w-auto">
-              <Download className="size-4" aria-hidden /> Export
+            <Button variant="onDark" onClick={() => void exportCsv()} loading={exporting} className="w-full whitespace-nowrap focus-visible:outline-white max-sm:px-2 sm:w-auto">
+              <Download className="size-4 shrink-0" aria-hidden /> Export
             </Button>
-            <Button onClick={() => setWalletOpen(true)} className="w-full whitespace-nowrap focus-visible:outline-white sm:w-auto">
-              <Plus className="size-4" aria-hidden /> Create Wallet
+            <Button onClick={() => setWalletOpen(true)} className="w-full whitespace-nowrap focus-visible:outline-white max-sm:px-2 sm:w-auto">
+              <Plus className="size-4 shrink-0" aria-hidden /> Create Wallet
             </Button>
           </>
         }
