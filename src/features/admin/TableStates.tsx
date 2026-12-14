@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import type { UseQueryResult } from '@tanstack/react-query'
 import type { LucideIcon } from 'lucide-react'
-import { EmptyState, ErrorState, ListSkeleton, Refreshing } from '@/components/ui/Feedback'
+import { EmptyState, ErrorState, Refreshing } from '@/components/ui/Feedback'
 import type { Paged } from '@/features/destinations/api'
 import { LedgerSurface } from '@/features/transactions/LedgerSurface'
 
@@ -10,23 +10,15 @@ interface Props<T> {
   icon: LucideIcon
   emptyTitle: string
   emptyDescription: string
-  loadingLabel: string
+  /** Each table's own shape while it loads (see TableSkeleton) */
+  skeleton: ReactNode
   emptyAction?: ReactNode
-  skeletonRows?: number
   children: (data: Paged<T>) => ReactNode
 }
 
 /** The loading, error and empty states every admin table shares, on the ledger's white sheet. */
-export function TableStates<T>({ query, icon, emptyTitle, emptyDescription, emptyAction, loadingLabel, skeletonRows = 5, children }: Props<T>) {
-  if (query.isPending) {
-    return (
-      <LedgerSurface>
-        <div className="px-3 sm:px-4">
-          <ListSkeleton rows={skeletonRows} label={loadingLabel} />
-        </div>
-      </LedgerSurface>
-    )
-  }
+export function TableStates<T>({ query, icon, emptyTitle, emptyDescription, emptyAction, skeleton, children }: Props<T>) {
+  if (query.isPending) return <LedgerSurface>{skeleton}</LedgerSurface>
   if (query.isError) {
     return (
       <LedgerSurface>

@@ -486,6 +486,21 @@ Found by running a salary and two splits on the live account. Split runs show th
 **Fix 43. The run status badge stays in its panel (Done)**
 In the split run dialog, "Partially completed" was wider than a quarter of the summary and stuck out on the right. The four columns now take the width of their content. Checked at 320, 390, 640, 768 and 1440.
 
+**Fix 44. Admin: Review salary, spinner centred (Done)**
+The API has no admin pay-in, so the button that said "Pay salary" now says "Review salary", which is what it does: it shows eligibility, the salary account and the active split rules. The spinner shown while an admin page loads now sits in the middle of the screen instead of near the top. The admin logo link is named by the words it shows. Checked with mock data.
+
+**Fix 45. Cash flow table columns (Done)**
+In the dashboard's table view, the Wallets and Beneficiaries headings and figures are centred in two columns of the same width. The table's scrolling area can now be reached with the keyboard. Checked with mock data at 320, 390, 768 and 1440.
+
+**Fix 46. Tighter transaction details (Done)**
+The dialog had a grey frame around a bordered card and wide padding on every side. It is now one card with less space around the title, rows and button, so more fits on a phone. The admin's copy of the dialog matches. Other dialogs are unchanged. Checked with mock data at 320, 390, 768 and 1440.
+
+**Fix 47. Split runs skeleton (Done)**
+While loading, the Split runs table showed a list with round avatars. It now has the table's own headings and five columns, and stacked rows on phones, so nothing jumps when the runs arrive. Checked with mock data at 320, 390, 768 and 1440.
+
+**Fix 48. Admin table skeletons (Done)**
+The five admin tables (users, recent users, salary payments, split rules, recipients) loaded as the same list with avatars. Each now loads with its own headings, columns and phone rows. Checked with mock data at 390, 768 and 1440.
+
 ## Phase 13: Admin access, shell and settings (Done)
 
 The admin dashboard was added to the scope here (PRD FR-29 to FR-33). It follows the Figma layout, drawn with the web app's components.

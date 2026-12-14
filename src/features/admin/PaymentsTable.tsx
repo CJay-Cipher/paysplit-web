@@ -9,6 +9,7 @@ import { formatDate, formatDateTime } from '@/lib/format'
 import { formatKobo } from '@/lib/money'
 import { PersonCell } from './PersonCell'
 import { rowAction, stretchedRow } from './rowButton'
+import { TableSkeleton, type SkeletonCell } from './TableSkeleton'
 import { TableStates } from './TableStates'
 import type { SalaryPayment } from './types'
 
@@ -22,13 +23,40 @@ interface Props {
 
 const receiptPath = (reference: string) => `/admin/receipts/${encodeURIComponent(reference)}`
 
+/** The columns while loading: the same ones the table will have, dated or not. */
+const loadingCells = (dated?: boolean): SkeletonCell[] => [
+  { shape: 'person', mark: true, className: 'px-4' },
+  { shape: 'text', className: cn('px-2', dated ? 'max-lg:hidden' : 'max-md:hidden xl:max-[1399px]:hidden') },
+  ...(dated ? [{ shape: 'text' as const, className: 'px-2' }] : []),
+  { shape: 'pill', className: 'px-2' },
+  { shape: 'amount', className: 'px-2' },
+  { shape: 'button', className: 'px-2' },
+]
+
+function PaymentsHead({ dated }: { dated?: boolean }) {
+  return (
+    <thead>
+      <tr className="border-b border-line text-xs text-muted">
+        <th scope="col" className="px-4 py-3 font-medium">Employee</th>
+        <th scope="col" className={cn('px-2 py-3 font-medium', dated ? 'w-[18%] max-lg:hidden' : 'w-[132px] max-md:hidden xl:max-[1399px]:hidden')}>Pay ID</th>
+        {dated && <th scope="col" className="w-[190px] px-2 py-3 font-medium">Date</th>}
+        <th scope="col" className="w-[92px] px-2 py-3 font-medium">Status</th>
+        <th scope="col" className="w-[124px] px-2 py-3 text-right font-medium">Amount</th>
+        <th scope="col" className="w-14 px-2 py-3">
+          <span className="sr-only">Receipt</span>
+        </th>
+      </tr>
+    </thead>
+  )
+}
+
 /** Salary paid into people's accounts: the overview's short list and the full ledger. */
 export function PaymentsTable({ query, onSelect, filtered, dated }: Props) {
   return (
     <TableStates
       query={query}
       icon={Banknote}
-      loadingLabel="Loading salary payments"
+      skeleton={<TableSkeleton label="Loading salary payments" head={<PaymentsHead dated={dated} />} cells={loadingCells(dated)} from={dated ? 'md' : 'sm'} fixed rowClass="py-2.5" stacked={{ lines: 2, aside: 'pair' }} />}
       emptyTitle={filtered ? 'No matching payments' : 'No salary payments yet'}
       emptyDescription={filtered ? 'Try a different search, status or date range.' : 'Salaries received into PaySplit accounts appear here.'}
     >
@@ -36,18 +64,7 @@ export function PaymentsTable({ query, onSelect, filtered, dated }: Props) {
         <LedgerSurface>
           <table className={cn('hidden w-full table-fixed text-left text-sm', dated ? 'md:table' : 'sm:table')}>
             <caption className="sr-only">Salary payments</caption>
-            <thead>
-              <tr className="border-b border-line text-xs text-muted">
-                <th scope="col" className="px-4 py-3 font-medium">Employee</th>
-                <th scope="col" className={cn('px-2 py-3 font-medium', dated ? 'w-[18%] max-lg:hidden' : 'w-[132px] max-md:hidden xl:max-[1399px]:hidden')}>Pay ID</th>
-                {dated && <th scope="col" className="w-[190px] px-2 py-3 font-medium">Date</th>}
-                <th scope="col" className="w-[92px] px-2 py-3 font-medium">Status</th>
-                <th scope="col" className="w-[124px] px-2 py-3 text-right font-medium">Amount</th>
-                <th scope="col" className="w-14 px-2 py-3">
-                  <span className="sr-only">Receipt</span>
-                </th>
-              </tr>
-            </thead>
+            <PaymentsHead dated={dated} />
             <tbody>
               {items.map((p) => (
                 // The whole row opens the details; the name is the button for keyboard and screen readers.

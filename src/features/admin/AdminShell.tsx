@@ -42,8 +42,10 @@ export function AdminShell() {
           <div className="flex items-center gap-1.5 justify-self-start">
             <NavDrawer links={adminLinks} person={admin} badge={<AdminBadge />} onSignOut={() => setSignOutOpen(true)} />
             <AdminBadge className="md:hidden" />
-            <Link to="/admin/overview" aria-label="PaySplit admin overview" className="hidden md:block">
+            {/* Named by what it shows, "Paysplit Admin", so voice control can say it; "overview" says where it goes. */}
+            <Link to="/admin/overview" className="hidden md:block">
               <AdminLogo />
+              <span className="sr-only"> overview</span>
             </Link>
           </div>
           <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
@@ -83,9 +85,10 @@ export function AdminShell() {
       </header>
       <main id="main" className="mx-auto w-full max-w-[1440px] px-3 pb-28 pt-4 sm:px-5 sm:pt-6 md:pb-16 lg:px-6">
         <div key={pathname} className="page-enter">
+          {/* Centred on the screen, where the sign-in check shows its spinner, so it does not jump between the two. */}
           <Suspense
             fallback={
-              <div className="grid h-60 place-items-center">
+              <div className="pointer-events-none fixed inset-0 grid place-items-center">
                 <Spinner />
               </div>
             }

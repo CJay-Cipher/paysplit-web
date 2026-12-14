@@ -39,6 +39,8 @@ interface ModalProps {
   closeOnOutside?: boolean
   /** Lets the keyboard scroll a body that may hold nothing to focus */
   focusableBody?: boolean
+  /** Less space around the title, body and footer, for dialogs that are mostly a list of facts. */
+  compact?: boolean
   /** Opens with focus on the dialog itself, so no button looks already chosen. For dialogs that open unasked. */
   quietFocus?: boolean
 }
@@ -62,6 +64,7 @@ export function Modal({
   closeOnOutside = true,
   focusableBody,
   quietFocus,
+  compact,
 }: ModalProps) {
   // These dialogs are opened by plain buttons (no Dialog.Trigger), so Radix does not know where to send focus on close.
   const opener = useRef<HTMLElement | null>(null)
@@ -106,7 +109,8 @@ export function Modal({
           {!hideClose && (
             <Dialog.Close
               aria-label="Close"
-              className="absolute right-4 top-5 z-10 grid size-9 place-items-center rounded-full text-ink-soft hover:bg-gray-50"
+              // level with the middle of the title, wherever the title sits
+              className={cn('absolute z-10 grid size-9 place-items-center rounded-full text-ink-soft hover:bg-gray-50', compact ? 'right-2 top-2.5 sm:right-3 sm:top-3.5' : 'right-4 top-5')}
             >
               <X className="size-5" aria-hidden />
             </Dialog.Close>
@@ -117,7 +121,8 @@ export function Modal({
               bare
                 ? 'sr-only'
                 : cn(
-                    'flex shrink-0 flex-col gap-1.5 border-b px-4 pb-3 pt-6 sm:px-6',
+                    'flex shrink-0 flex-col gap-1.5 border-b',
+                    compact ? 'px-3 pb-2 pt-3.5 sm:px-4 sm:pt-[1.125rem]' : 'px-4 pb-3 pt-6 sm:px-6',
                     scrolled ? 'border-line' : 'border-transparent',
                     align === 'center' ? cn('items-center text-center', !hideClose && '[&>h2]:px-9') : cn('items-start', !hideClose && '[&>h2]:pr-9'),
                   )
@@ -135,12 +140,12 @@ export function Modal({
           </header>
           <div
             tabIndex={focusableBody ? 0 : undefined}
-            className={cn('min-h-0 flex-1 overflow-y-auto px-4 pb-5 sm:px-6', bare ? 'pt-6' : 'pt-2', focusableBody && 'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-solid focus-visible:outline-primary-700')}
+            className={cn('min-h-0 flex-1 overflow-y-auto', compact ? 'px-3 pb-3 sm:px-4 sm:pb-4' : 'px-4 pb-5 sm:px-6', bare ? 'pt-6' : compact ? 'pt-1' : 'pt-2', focusableBody &&'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-solid focus-visible:outline-primary-700')}
             onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 0)}
           >
             {children}
           </div>
-          {footer && <footer className="border-t border-line bg-surface px-4 py-4 sm:px-6">{footer}</footer>}
+          {footer && <footer className={cn('border-t border-line bg-surface', compact ? 'px-3 py-2 sm:px-4' : 'px-4 py-4 sm:px-6')}>{footer}</footer>}
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

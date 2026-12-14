@@ -40,6 +40,11 @@ async function logIn(password: string) {
   await user.click(screen.getByRole('button', { name: 'Log in' }))
 }
 
+// The pages load on demand. Fetching them first keeps a slow first import out of each test's one-second wait.
+beforeAll(async () => {
+  await Promise.all([import('./AdminOverviewPage'), import('./SalaryPaymentsPage'), import('./UsersPage'), import('./UserDetailPage'), import('./AdminSettingsPage')])
+}, 30_000)
+
 describe('admin dashboard access', () => {
   afterEach(() => {
     vi.unstubAllGlobals()
@@ -54,6 +59,8 @@ describe('admin dashboard access', () => {
     await logIn('Right#12345')
     expect(await screen.findByRole('heading', { name: 'Settings' })).toBeInTheDocument()
     expect(screen.getByDisplayValue('Marcus')).toBeInTheDocument()
+    // The logo link is named by the words it shows.
+    expect(screen.getByRole('link', { name: /paysplit\s*admin\s*overview/i })).toHaveAttribute('href', '/admin/overview')
     expect(getAdminToken()).toBe('boss')
     // It never becomes a customer session.
     expect(getToken()).toBeNull()
@@ -142,11 +149,11 @@ describe('admin users', () => {
     clearAdminToken()
   })
 
-  it('offers pay only to eligible users, and says why not for the rest', async () => {
+  it('offers the salary review only to eligible users, and says why not for the rest', async () => {
     mockApi(replies)
     open('/admin/users')
-    expect((await screen.findAllByRole('button', { name: 'Pay salary to Samuel Osie' })).length).toBeGreaterThan(0)
-    expect(screen.queryByRole('button', { name: 'Pay salary to Fatima Bello' })).not.toBeInTheDocument()
+    expect((await screen.findAllByRole('button', { name: 'Review salary for Samuel Osie' })).length).toBeGreaterThan(0)
+    expect(screen.queryByRole('button', { name: 'Review salary for Fatima Bello' })).not.toBeInTheDocument()
     expect(screen.getAllByText('Identity not verified yet').length).toBeGreaterThan(0)
   })
 
@@ -154,7 +161,7 @@ describe('admin users', () => {
     mockApi(replies)
     open('/admin/users')
     const user = userEvent.setup()
-    await user.click((await screen.findAllByRole('button', { name: 'Pay salary to Samuel Osie' }))[0])
+    await user.click((await screen.findAllByRole('button', { name: 'Review salary for Samuel Osie' }))[0])
     const dialog = await screen.findByRole('dialog')
     expect(await within(dialog).findByText('Rent savings')).toBeInTheDocument()
     expect(within(dialog).getByText('******6373 NGN')).toBeInTheDocument()

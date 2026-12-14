@@ -30,6 +30,7 @@ export function TransactionDetailModal({ id, onClose }: Props) {
       size="md"
       placement="top-right"
       align="left"
+      compact
       title="Transaction details"
       footer={
         tx && (
@@ -49,8 +50,8 @@ export function TransactionDetailModal({ id, onClose }: Props) {
       }
     >
       {query.isPending ? (
-        <div role="status" aria-label="Loading transaction" className="flex flex-col gap-2 rounded-2xl bg-panel p-2">
-          <Skeleton className="h-36 w-full rounded-xl" />
+        <div role="status" aria-label="Loading transaction" className="flex flex-col gap-2">
+          <Skeleton className="h-28 w-full rounded-xl" />
           <Skeleton className="h-48 w-full rounded-xl" />
         </div>
       ) : query.isError ? (
@@ -146,25 +147,24 @@ export function TransactionFacts({ tx, extra = [] }: { tx: TransactionDetail; ex
   ]
 
   return (
-    <div className="rounded-2xl bg-panel p-2">
-      <div className="rounded-xl border border-line bg-surface">
-        <div className="flex flex-col items-center gap-2 border-b border-line px-4 py-5 text-center">
-          <p className="text-sm text-ink-soft">{heading}</p>
-          <p className="font-display text-[32px] font-bold leading-none tracking-tight tabular-nums text-ink">{formatKobo(tx.amount)}</p>
-          <StatusBadge status={tx.status} />
-        </div>
-        <dl className="px-4 py-2 text-sm">
-          {rows.map(
-            ([label, value]) =>
-              value && (
-                <div key={label} className="flex flex-wrap items-start justify-between gap-x-4 gap-y-0.5 py-2.5">
-                  <dt className="text-muted">{label}</dt>
-                  <dd className="ml-auto min-w-0 break-words text-right font-medium text-ink">{value}</dd>
-                </div>
-              ),
-          )}
-        </dl>
+    // One bordered card: a second frame around it only took width from the facts.
+    <div className="rounded-xl border border-line bg-surface">
+      <div className="flex flex-col items-center gap-1.5 border-b border-line px-3 py-3 text-center sm:py-4">
+        <p className="text-sm text-ink-soft">{heading}</p>
+        <p className="font-display text-[28px] font-bold leading-none tracking-tight tabular-nums text-ink sm:text-[32px]">{formatKobo(tx.amount)}</p>
+        <StatusBadge status={tx.status} />
       </div>
+      <dl className="px-3 py-1 text-sm sm:py-1.5">
+        {rows.map(
+          ([label, value]) =>
+            value && (
+              <div key={label} className="flex flex-wrap items-start justify-between gap-x-4 gap-y-0.5 py-1.5 sm:py-2">
+                <dt className="text-muted">{label}</dt>
+                <dd className="ml-auto min-w-0 break-words text-right font-medium text-ink">{value}</dd>
+              </div>
+            ),
+        )}
+      </dl>
     </div>
   )
 }

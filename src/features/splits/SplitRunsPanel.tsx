@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { History } from 'lucide-react'
 import { Badge } from '@/components/ui/Badge'
-import { EmptyState, ErrorState, ListSkeleton, Refreshing } from '@/components/ui/Feedback'
+import { EmptyState, ErrorState, Refreshing, Skeleton } from '@/components/ui/Feedback'
 import { Pagination } from '@/components/ui/Pagination'
 import { formatDateTime } from '@/lib/format'
 import { formatKobo } from '@/lib/money'
@@ -15,20 +15,68 @@ const triggerLabel = (t: SplitRun['trigger']) => (t === 'manual' ? 'Run now' : t
 const counts = (r: SplitRun) =>
   r.applied !== null ? `${r.applied} applied${r.skipped ? `, ${r.skipped} skipped` : ''}` : r.skipped === null ? '-' : r.skipped ? `${r.skipped} skipped` : 'None skipped'
 
+/** The column names, shared by the table and its skeleton so the two cannot drift apart. */
+function RunsHead() {
+  return (
+    <thead>
+      <tr className="border-b border-line text-[13px] text-muted">
+        <th scope="col" className="px-3 py-3 font-medium">Run</th>
+        <th scope="col" className="px-3 py-3 font-medium">Date</th>
+        <th scope="col" className="px-3 py-3 font-medium">Rules</th>
+        <th scope="col" className="px-3 py-3 font-medium">Status</th>
+        <th scope="col" className="px-3 py-3 text-right font-medium">Amount split</th>
+      </tr>
+    </thead>
+  )
+}
+
+const PLACEHOLDERS = [0, 1, 2, 3, 4]
+
+/** Rows shaped like the runs (a table from tablet width, stacked on phones), so nothing jumps when they arrive. */
+function SplitRunsSkeleton() {
+  return (
+    <LedgerSurface>
+      <div role="status" aria-label="Loading split runs">
+        <table aria-hidden className="hidden w-full text-left text-sm md:table">
+          <RunsHead />
+          <tbody>
+            {PLACEHOLDERS.map((i) => (
+              <tr key={i} className="border-b border-line last:border-0">
+                <td className="px-3 py-3.5"><Skeleton className="h-3.5 w-16" /></td>
+                <td className="px-3 py-3.5"><Skeleton className="h-3.5 w-36" /></td>
+                <td className="px-3 py-3.5"><Skeleton className="h-3.5 w-20" /></td>
+                <td className="px-3 py-3.5"><Skeleton className="h-6 w-24 rounded-full" /></td>
+                <td className="px-3 py-3.5"><Skeleton className="ml-auto h-3.5 w-20" /></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <ul aria-hidden className="flex flex-col divide-y divide-line md:hidden">
+          {PLACEHOLDERS.map((i) => (
+            <li key={i} className="flex flex-col gap-1.5 px-3 py-3.5">
+              <div className="flex h-5 items-center justify-between gap-3">
+                <Skeleton className="h-3.5 w-16" />
+                <Skeleton className="h-3.5 w-20" />
+              </div>
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <Skeleton className="h-3 w-32" />
+                <Skeleton className="h-5 w-20 rounded-full" />
+                <Skeleton className="h-5 w-20 rounded-full" />
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </LedgerSurface>
+  )
+}
+
 export function SplitRunsPanel() {
   const [page, setPage] = useState(1)
   const [openId, setOpenId] = useState<string | null>(null)
   const query = useSplitRuns({ page })
 
-  if (query.isPending) {
-    return (
-      <LedgerSurface>
-        <div className="px-3 sm:px-4">
-          <ListSkeleton label="Loading split runs" />
-        </div>
-      </LedgerSurface>
-    )
-  }
+  if (query.isPending) return <SplitRunsSkeleton />
   if (query.isError) {
     return (
       <LedgerSurface>
@@ -50,15 +98,7 @@ export function SplitRunsPanel() {
       <LedgerSurface>
         <table className="hidden w-full text-left text-sm md:table">
           <caption className="sr-only">Split runs</caption>
-          <thead>
-            <tr className="border-b border-line text-[13px] text-muted">
-              <th scope="col" className="px-3 py-3 font-medium">Run</th>
-              <th scope="col" className="px-3 py-3 font-medium">Date</th>
-              <th scope="col" className="px-3 py-3 font-medium">Rules</th>
-              <th scope="col" className="px-3 py-3 font-medium">Status</th>
-              <th scope="col" className="px-3 py-3 text-right font-medium">Amount split</th>
-            </tr>
-          </thead>
+          <RunsHead />
           <tbody>
             {items.map((r) => (
               // As in the transactions table, the whole row opens; the name is the button for the keyboard.

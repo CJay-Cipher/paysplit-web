@@ -16,6 +16,7 @@ import { findRule } from './findRule'
 import { LinkedRuleLine } from './LinkedRuleLine'
 import { maskAccount } from './normalize'
 import { rowAction, stretchedRow } from './rowButton'
+import { TableSkeleton, type SkeletonCell } from './TableSkeleton'
 import { TableStates } from './TableStates'
 
 type Status = 'all' | 'active' | 'paused'
@@ -62,6 +63,30 @@ function Details({ recipient, rule }: { recipient: Beneficiary; rule: SplitRule 
   )
 }
 
+const LOADING: SkeletonCell[] = [
+  { shape: 'text', className: 'w-full max-w-0 px-4' },
+  { shape: 'text', width: 'w-20', className: 'px-3' },
+  { shape: 'text', width: 'w-20', className: 'px-3' },
+  { shape: 'pill', width: 'w-16', className: 'px-3 max-lg:hidden' },
+  { shape: 'text', width: 'w-20', className: 'px-3 max-lg:hidden' },
+  { shape: 'button', className: 'px-3' },
+]
+
+function RecipientsHead() {
+  return (
+    <thead>
+      <tr className="border-b border-line text-xs text-muted">
+        <th scope="col" className="px-4 py-3 font-medium">Recipient</th>
+        <th scope="col" className="px-3 py-3 font-medium">Bank</th>
+        <th scope="col" className="whitespace-nowrap px-3 py-3 font-medium">Account</th>
+        <th scope="col" className="px-3 py-3 font-medium max-lg:hidden">Category</th>
+        <th scope="col" className="whitespace-nowrap px-3 py-3 font-medium max-lg:hidden">Next split</th>
+        <th scope="col" className="px-3 py-3 text-right font-medium">Action</th>
+      </tr>
+    </thead>
+  )
+}
+
 export function UserBeneficiariesTab({ userId }: { userId: string }) {
   const [status, setStatus] = useState<Status>('all')
   const [search, setSearch] = useState('')
@@ -102,8 +127,7 @@ export function UserBeneficiariesTab({ userId }: { userId: string }) {
       <TableStates
         query={query}
         icon={Users}
-        loadingLabel="Loading beneficiaries"
-        skeletonRows={3}
+        skeleton={<TableSkeleton label="Loading beneficiaries" head={<RecipientsHead />} cells={LOADING} from="md" rows={3} rowClass="py-1.5" stacked={{ lines: 3 }} />}
         emptyTitle={filtered ? 'No matching recipients' : 'No beneficiaries yet'}
         emptyDescription={filtered ? 'Try another search or filter.' : 'People this user sends money to appear here.'}
       >
@@ -111,16 +135,7 @@ export function UserBeneficiariesTab({ userId }: { userId: string }) {
           <LedgerSurface>
             <table className="hidden w-full text-left text-sm md:table">
               <caption className="sr-only">Beneficiaries</caption>
-              <thead>
-                <tr className="border-b border-line text-xs text-muted">
-                  <th scope="col" className="px-4 py-3 font-medium">Recipient</th>
-                  <th scope="col" className="px-3 py-3 font-medium">Bank</th>
-                  <th scope="col" className="whitespace-nowrap px-3 py-3 font-medium">Account</th>
-                  <th scope="col" className="px-3 py-3 font-medium max-lg:hidden">Category</th>
-                  <th scope="col" className="whitespace-nowrap px-3 py-3 font-medium max-lg:hidden">Next split</th>
-                  <th scope="col" className="px-3 py-3 text-right font-medium">Action</th>
-                </tr>
-              </thead>
+              <RecipientsHead />
               <tbody>
                 {items.map((b) => (
                   <tr key={b.id} className="border-b border-line last:border-0 hover:bg-primary-50/50">

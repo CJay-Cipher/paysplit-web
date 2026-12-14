@@ -12,6 +12,7 @@ import { LedgerSurface } from '@/features/transactions/LedgerSurface'
 import { formatDate } from '@/lib/format'
 import { formatKobo } from '@/lib/money'
 import { useAdminRules } from './api'
+import { TableSkeleton, type SkeletonCell } from './TableSkeleton'
 import { TableStates } from './TableStates'
 
 type Status = 'all' | 'active' | 'paused'
@@ -29,6 +30,33 @@ const destinationOf = (rule: SplitRule) => {
 }
 
 const allocated = (rule: SplitRule) => (rule.allocatedThisMonth === null ? '-' : formatKobo(rule.allocatedThisMonth))
+
+const LOADING: SkeletonCell[] = [
+  { shape: 'text', className: 'w-1/2 max-w-0 px-4' },
+  { shape: 'text', className: 'w-1/2 max-w-0 px-3' },
+  { shape: 'text', width: 'w-24', className: 'px-3' },
+  { shape: 'text', width: 'w-20', className: 'px-3 max-lg:hidden' },
+  { shape: 'pill', width: 'w-14', className: 'px-3' },
+  { shape: 'amount', width: 'w-16 lg:w-28', className: 'px-4' },
+]
+
+function RulesHead() {
+  return (
+    <thead>
+      <tr className="border-b border-line text-xs text-muted">
+        <th scope="col" className="px-4 py-3 font-medium">Rule name</th>
+        <th scope="col" className="px-3 py-3 font-medium">Destination</th>
+        <th scope="col" className="whitespace-nowrap px-3 py-3 font-medium">Method</th>
+        <th scope="col" className="whitespace-nowrap px-3 py-3 font-medium max-lg:hidden">Date created</th>
+        <th scope="col" className="whitespace-nowrap px-3 py-3 font-medium">Status</th>
+        <th scope="col" className="whitespace-nowrap px-4 py-3 text-right font-medium">
+          <span className="max-lg:hidden">Allocated this month</span>
+          <span className="lg:hidden">This month</span>
+        </th>
+      </tr>
+    </thead>
+  )
+}
 
 export function UserRulesTab({ userId }: { userId: string }) {
   const [status, setStatus] = useState<Status>('all')
@@ -68,8 +96,7 @@ export function UserRulesTab({ userId }: { userId: string }) {
       <TableStates
         query={query}
         icon={Split}
-        loadingLabel="Loading split rules"
-        skeletonRows={3}
+        skeleton={<TableSkeleton label="Loading split rules" head={<RulesHead />} cells={LOADING} from="md" rows={3} rowClass="py-3" stacked={{ lines: 3, aside: 'pair' }} />}
         emptyTitle={filtered ? 'No matching rules' : 'No split rules yet'}
         emptyDescription={filtered ? 'Try another search or filter.' : 'Nothing is split until this person adds a rule.'}
       >
@@ -77,19 +104,7 @@ export function UserRulesTab({ userId }: { userId: string }) {
           <LedgerSurface>
             <table className="hidden w-full text-left text-sm md:table">
               <caption className="sr-only">Split rules</caption>
-              <thead>
-                <tr className="border-b border-line text-xs text-muted">
-                  <th scope="col" className="px-4 py-3 font-medium">Rule name</th>
-                  <th scope="col" className="px-3 py-3 font-medium">Destination</th>
-                  <th scope="col" className="whitespace-nowrap px-3 py-3 font-medium">Method</th>
-                  <th scope="col" className="whitespace-nowrap px-3 py-3 font-medium max-lg:hidden">Date created</th>
-                  <th scope="col" className="whitespace-nowrap px-3 py-3 font-medium">Status</th>
-                  <th scope="col" className="whitespace-nowrap px-4 py-3 text-right font-medium">
-                    <span className="max-lg:hidden">Allocated this month</span>
-                    <span className="lg:hidden">This month</span>
-                  </th>
-                </tr>
-              </thead>
+              <RulesHead />
               <tbody>
                 {items.map((rule) => (
                   <tr key={rule.id} className="border-b border-line last:border-0">

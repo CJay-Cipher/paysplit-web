@@ -123,7 +123,7 @@ The PRD describes the full product. The provided API implements a slice of it, s
 | Notification channels: email, push, SMS | Only email is delivered | All preferences are shown, with a note that only email is sent |
 | Fees on a Wallet to salary move | The API shows none before the move | The review step says no fee applies. This is an internal move |
 | Admin dashboard | Separate app | Built here under `/admin`, with its own session |
-| Admin sends a test salary | There is no admin pay-in endpoint | **Pay salary** shows the account and active rules for an eligible user, and says nothing can be sent. No success is ever faked |
+| Admin sends a test salary | There is no admin pay-in endpoint | **Review salary** shows the account and active rules for an eligible user, and says nothing can be sent. No success is ever faked |
 | Admin sees split execution history | There is no admin split-run endpoint | Each salary payment's details show what every rule did, when the API sends it |
 | Admin notifications, deleting a user's recipient (both in the design) | No endpoints | Left out |
 

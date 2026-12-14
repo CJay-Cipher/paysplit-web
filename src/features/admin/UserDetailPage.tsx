@@ -71,7 +71,7 @@ function Header({ user, onPay }: { user: AdminUser; onPay: () => void }) {
         <p className="shrink-0 text-[13px] font-medium text-success-ink">Salary paid this month</p>
       ) : user.payIn.eligible ? (
         <Button size="sm" className="shrink-0 max-sm:w-full" onClick={onPay}>
-          Pay salary
+          Review salary
         </Button>
       ) : (
         <p className="text-[13px] text-muted sm:max-w-[220px] sm:text-right">

@@ -7,10 +7,35 @@ import { LedgerSurface } from '@/features/transactions/LedgerSurface'
 import { formatDate } from '@/lib/format'
 import { PersonCell } from './PersonCell'
 import { rowAction, stretchedRow } from './rowButton'
+import { TableSkeleton, type SkeletonCell } from './TableSkeleton'
 import { TableStates } from './TableStates'
 import type { AdminUser } from './types'
 
 const Verification = ({ verified }: { verified: boolean }) => <Badge tone={verified ? 'success' : 'warning'}>{verified ? 'Verified' : 'Unverified'}</Badge>
+
+/** The columns while loading. The Status column is only known once the accounts arrive. */
+const LOADING: SkeletonCell[] = [
+  { shape: 'person', className: 'px-4' },
+  { shape: 'text', className: 'px-2' },
+  { shape: 'pill', className: 'px-2' },
+  { shape: 'button', className: 'px-2' },
+]
+
+function RecentHead({ withStatus }: { withStatus: boolean }) {
+  return (
+    <thead>
+      <tr className="border-b border-line text-xs text-muted">
+        <th scope="col" className="px-4 py-3 font-medium">Employee</th>
+        <th scope="col" className="w-[112px] px-2 py-3 font-medium">Joined</th>
+        <th scope="col" className="w-[104px] px-2 py-3 font-medium">Verification</th>
+        {withStatus && <th scope="col" className="w-[92px] px-2 py-3 font-medium max-md:hidden">Status</th>}
+        <th scope="col" className="w-14 px-2 py-3">
+          <span className="sr-only">Action</span>
+        </th>
+      </tr>
+    </thead>
+  )
+}
 
 /** The newest people on the platform, on the overview. */
 export function RecentUsersTable({ query, searching }: { query: UseQueryResult<Paged<AdminUser>>; searching: boolean }) {
@@ -18,7 +43,7 @@ export function RecentUsersTable({ query, searching }: { query: UseQueryResult<P
     <TableStates
       query={query}
       icon={Users}
-      loadingLabel="Loading users"
+      skeleton={<TableSkeleton label="Loading users" head={<RecentHead withStatus={false} />} cells={LOADING} from="sm" fixed rowClass="py-2.5" stacked={{ lines: 2, aside: 'pair' }} />}
       emptyTitle={searching ? 'No matching users' : 'No users yet'}
       emptyDescription={searching ? 'Try a different name or email.' : 'People appear here once they sign up.'}
     >
@@ -29,17 +54,7 @@ export function RecentUsersTable({ query, searching }: { query: UseQueryResult<P
           <LedgerSurface>
             <table className="hidden w-full table-fixed text-left text-sm sm:table">
               <caption className="sr-only">Recent users</caption>
-              <thead>
-                <tr className="border-b border-line text-xs text-muted">
-                  <th scope="col" className="px-4 py-3 font-medium">Employee</th>
-                  <th scope="col" className="w-[112px] px-2 py-3 font-medium">Joined</th>
-                  <th scope="col" className="w-[104px] px-2 py-3 font-medium">Verification</th>
-                  {withStatus && <th scope="col" className="w-[92px] px-2 py-3 font-medium max-md:hidden">Status</th>}
-                  <th scope="col" className="w-14 px-2 py-3">
-                    <span className="sr-only">Action</span>
-                  </th>
-                </tr>
-              </thead>
+              <RecentHead withStatus={withStatus} />
               <tbody>
                 {items.map((u) => (
                   <tr key={u.id} className="border-b border-line last:border-0 hover:bg-primary-50/50">

@@ -10,6 +10,7 @@ import { formatDate, ordinal } from '@/lib/format'
 import { formatKobo } from '@/lib/money'
 import { PersonCell } from './PersonCell'
 import { rowAction, stretchedRow } from './rowButton'
+import { TableSkeleton, type SkeletonCell } from './TableSkeleton'
 import { TableStates } from './TableStates'
 import type { AdminUser } from './types'
 
@@ -25,13 +26,13 @@ const Verification = ({ verified }: { verified: boolean }) => <Badge tone={verif
 
 const money = (kobo: number | null) => (kobo === null ? '-' : formatKobo(kobo))
 
-/** Paid this month, ready to be paid, or why not. Nobody who is not eligible can be picked. */
+/** Paid this month, ready for a salary review, or why not. Nobody who is not eligible can be picked. */
 function PayState({ user, onPay }: { user: AdminUser; onPay: (user: AdminUser) => void }) {
   if (user.payIn.paidThisMonth) return <span className="text-[13px] font-medium text-success-ink">Paid</span>
   if (!user.payIn.eligible) return <span className="text-[13px] font-medium text-muted">Not eligible</span>
   return (
-    <Button size="sm" className="relative z-10 whitespace-nowrap" onClick={() => onPay(user)} aria-label={`Pay salary to ${user.name}`}>
-      Pay salary
+    <Button size="sm" className="relative z-10 whitespace-nowrap" onClick={() => onPay(user)} aria-label={`Review salary for ${user.name}`}>
+      Review salary
     </Button>
   )
 }
@@ -39,27 +40,46 @@ function PayState({ user, onPay }: { user: AdminUser; onPay: (user: AdminUser) =
 const HEAD = 'whitespace-nowrap px-2 py-3 font-medium'
 const CELL = 'whitespace-nowrap px-2 py-3'
 
+/** The columns while loading: the same padding and hide rules as the rows below. */
+const LOADING: SkeletonCell[] = [
+  { shape: 'person', className: 'w-full max-w-0 px-4' },
+  { shape: 'text', width: 'w-12', className: 'px-2 max-[1399px]:hidden' },
+  { shape: 'text', width: 'w-20', className: 'px-2 max-xl:hidden' },
+  { shape: 'pill', className: 'px-2' },
+  { shape: 'text', width: 'w-24', className: 'px-2 max-lg:hidden' },
+  { shape: 'amount', width: 'w-20', className: 'px-2 max-xl:hidden' },
+  { shape: 'text', width: 'w-8', className: 'px-2 max-[1399px]:hidden' },
+  { shape: 'amount', className: 'px-2' },
+  { shape: 'actions', className: 'px-2' },
+]
+
+function UsersHead() {
+  return (
+    <thead>
+      <tr className="border-b border-line text-xs text-muted">
+        <th scope="col" className="px-4 py-3 font-medium">Employee</th>
+        <th scope="col" className={`${HEAD} max-[1399px]:hidden`}>Country</th>
+        <th scope="col" className={`${HEAD} max-xl:hidden`}>Date joined</th>
+        <th scope="col" className={HEAD}>KYC verification</th>
+        <th scope="col" className={`${HEAD} max-lg:hidden`}>Salary account</th>
+        <th scope="col" className={`${HEAD} text-right max-xl:hidden`}>Total paid</th>
+        <th scope="col" className={`${HEAD} max-[1399px]:hidden`}>Pay day</th>
+        <th scope="col" className={`${HEAD} text-right`}>Salary amount</th>
+        <th scope="col" className="px-2 py-3 text-right font-medium">Action</th>
+      </tr>
+    </thead>
+  )
+}
+
 /** Everyone on the platform. Columns drop out as the screen narrows; phones get one card per person. */
 export function UsersTable({ query, onPay, emptyTitle, emptyDescription, emptyAction }: Props) {
   return (
-    <TableStates query={query} icon={Users} loadingLabel="Loading users" skeletonRows={6} emptyTitle={emptyTitle} emptyDescription={emptyDescription} emptyAction={emptyAction}>
+    <TableStates query={query} icon={Users} skeleton={<TableSkeleton label="Loading users" head={<UsersHead />} cells={LOADING} from="md" rows={6} rowClass="py-3" stacked={{ lines: 2, aside: 'pill', action: true }} />} emptyTitle={emptyTitle} emptyDescription={emptyDescription} emptyAction={emptyAction}>
       {({ items }) => (
         <LedgerSurface>
           <table className="hidden w-full text-left text-sm md:table">
             <caption className="sr-only">Users</caption>
-            <thead>
-              <tr className="border-b border-line text-xs text-muted">
-                <th scope="col" className="px-4 py-3 font-medium">Employee</th>
-                <th scope="col" className={`${HEAD} max-[1399px]:hidden`}>Country</th>
-                <th scope="col" className={`${HEAD} max-xl:hidden`}>Date joined</th>
-                <th scope="col" className={HEAD}>KYC verification</th>
-                <th scope="col" className={`${HEAD} max-lg:hidden`}>Salary account</th>
-                <th scope="col" className={`${HEAD} text-right max-xl:hidden`}>Total paid</th>
-                <th scope="col" className={`${HEAD} max-[1399px]:hidden`}>Pay day</th>
-                <th scope="col" className={`${HEAD} text-right`}>Salary amount</th>
-                <th scope="col" className="px-2 py-3 text-right font-medium">Action</th>
-              </tr>
-            </thead>
+            <UsersHead />
             <tbody>
               {items.map((u) => (
                 <tr key={u.id} className="border-b border-line last:border-0 hover:bg-primary-50/50">

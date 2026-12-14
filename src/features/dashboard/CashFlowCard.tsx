@@ -165,22 +165,24 @@ export function CashFlowCard() {
         ) : isEmpty ? (
           <EmptyState icon={BarChart3} title="No cash flow yet" description="Once your salary is split, you will see where it went, month by month." className="py-10" />
         ) : view === 'table' ? (
-          <div className="max-h-[220px] overflow-auto sm:max-h-[260px]">
+          // It scrolls when there are many rows, so the keyboard has to be able to reach it.
+          <div tabIndex={0} role="region" aria-label="Cash flow table" className="max-h-[220px] overflow-auto rounded-lg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-solid focus-visible:outline-primary-700 sm:max-h-[260px]">
             <table className="w-full text-left text-sm">
               <caption className="sr-only">Cash flow by period</caption>
               <thead>
                 <tr className="border-b border-line text-[13px] text-muted">
                   <th scope="col" className="py-2.5 pr-3 font-medium">Period</th>
-                  <th scope="col" className="px-3 py-2.5 text-right font-medium">Wallets</th>
-                  <th scope="col" className="py-2.5 pl-3 text-right font-medium">Beneficiaries</th>
+                  {/* The two money columns share one width, with each heading and figure centred in it. */}
+                  <th scope="col" className="w-[30%] px-2 py-2.5 text-center font-medium">Wallets</th>
+                  <th scope="col" className="w-[30%] px-2 py-2.5 text-center font-medium">Beneficiaries</th>
                 </tr>
               </thead>
               <tbody>
                 {points.map((p) => (
                   <tr key={p.key} className="border-b border-line/70 last:border-0">
                     <th scope="row" className="py-2.5 pr-3 font-medium text-ink">{p.full}</th>
-                    <td className="px-3 py-2.5 text-right tabular-nums">{formatKobo(p.wallets)}</td>
-                    <td className="py-2.5 pl-3 text-right tabular-nums">{formatKobo(p.beneficiaries)}</td>
+                    <td className="px-2 py-2.5 text-center tabular-nums">{formatKobo(p.wallets)}</td>
+                    <td className="px-2 py-2.5 text-center tabular-nums">{formatKobo(p.beneficiaries)}</td>
                   </tr>
                 ))}
               </tbody>
