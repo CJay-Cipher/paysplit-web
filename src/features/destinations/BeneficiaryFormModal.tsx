@@ -12,7 +12,8 @@ import { Select } from '@/components/ui/Select'
 import { SearchSelect } from '@/components/ui/SearchSelect'
 import { Switch } from '@/components/ui/Switch'
 import { useToast } from '@/components/ui/toast-context'
-import { errorMessage } from '@/lib/api'
+import { cn } from '@/lib/cn'
+import { ApiError, errorMessage } from '@/lib/api'
 import { useBanks, useCategories, useCreateBeneficiary, useResolveAccount, useUpdateBeneficiary } from './api'
 import type { Beneficiary } from './types'
 
@@ -29,6 +30,18 @@ const editSchema = z.object({
   narration: z.string().max(100, 'Use 100 characters or fewer'),
 })
 type EditValues = z.infer<typeof editSchema>
+
+/** A lookup can fail because the details are wrong or because the service is down, so say which. */
+function lookupProblem(error: unknown): { text: string; canRetry: boolean } {
+  const unavailable = { text: 'Bank lookup is unavailable right now. Your details may be fine.', canRetry: true }
+  if (!(error instanceof ApiError)) return unavailable
+  if (error.code === 'ACCOUNT_NOT_FOUND') return { text: 'No account with this number at the chosen bank. Check both.', canRetry: false }
+  if (error.code === 'UNKNOWN_BANK') return { text: 'We cannot look up accounts at this bank. Choose another one.', canRetry: false }
+  if (error.isNetwork) return { text: error.message, canRetry: true }
+  if (error.status === 429) return { text: 'Too many lookups. Wait a minute, then try again.', canRetry: true }
+  if (error.isServer) return unavailable
+  return { text: "We couldn't verify this account. Check the bank and number.", canRetry: false }
+}
 
 interface Props {
   open: boolean
@@ -66,6 +79,7 @@ function CreateForm({ saveOnly, onClose }: { saveOnly?: boolean; onClose: () => 
     register,
     control,
     handleSubmit,
+    setFocus,
     formState: { errors, isSubmitting },
   } = useForm<CreateValues>({ resolver: zodResolver(createSchema), defaultValues: { bankCode: '', accountNumber: '', categoryId: '', narration: '' } })
 
@@ -73,6 +87,7 @@ function CreateForm({ saveOnly, onClose }: { saveOnly?: boolean; onClose: () => 
   const resolved = useResolveAccount(bankCode, accountNumber)
   const checking = resolved.isFetching
   const verified = resolved.isSuccess
+  const problem = resolved.isError ? lookupProblem(resolved.error) : null
 
   const onSubmit = handleSubmit(async (values) => {
     if (!verified) return
@@ -131,9 +146,25 @@ function CreateForm({ saveOnly, onClose }: { saveOnly?: boolean; onClose: () => 
                 <CheckCircle2 className="size-4" aria-hidden /> {resolved.data}
               </span>
             )}
-            {!checking && resolved.isError && (
-              <span className="inline-flex items-start gap-2 text-danger-ink">
-                <XCircle className="mt-0.5 size-4 shrink-0" aria-hidden /> We couldn&apos;t verify this account. Check the bank and number.
+            {!checking && problem && (
+              <span className={cn('flex items-start gap-2', problem.canRetry ? 'text-warning-ink' : 'text-danger-ink')}>
+                <XCircle className="mt-0.5 size-4 shrink-0" aria-hidden />
+                <span>
+                  {problem.text}
+                  {problem.canRetry && (
+                    <button
+                      type="button"
+                      className="ml-1 inline-block py-0.5 font-semibold text-action-ink underline underline-offset-2"
+                      onClick={() => {
+                        // This button goes away while checking, so keep keyboard focus in the field.
+                        setFocus('accountNumber')
+                        void resolved.refetch()
+                      }}
+                    >
+                      Try again
+                    </button>
+                  )}
+                </span>
               </span>
             )}
           </div>
