@@ -269,8 +269,9 @@ export default function KycPage() {
             </div>
           </div>
           {!allDone && (
-            <p className="flex items-center justify-center gap-1.5 border-t border-line bg-gray-50 px-4 py-3 text-center text-xs text-muted">
-              <Lock className="size-3.5 shrink-0" aria-hidden /> Your details are sent over a secure connection.
+            <p className="flex items-center justify-center gap-2 border-t border-line bg-gray-50 px-4 py-3 text-xs font-medium text-ink-soft">
+              <SecureShield mark="lock" className="size-5 shrink-0 text-success-ink" />
+              Protected by an encrypted connection
             </p>
           )}
         </div>
