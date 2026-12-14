@@ -408,3 +408,5 @@ No state library beyond TanStack Query and React context. No UI kit beyond small
 **13t (destination dialogs):** the create wallet and add recipient dialogs follow the Figma layout: centred title, fields in two columns, and two equal buttons under a divider (stacked on phones). Amounts and status pills are also smaller on phones across the activity lists.
 
 **13u (split rules):** follows the Figma "Split Rules" frames: one panel with the salary card (a coloured slice per active rule) and the rules table in the shared tray. Pause and activate are now buttons in the row. The create dialog uses the design's destination cards and a full-width "Activate Split Rule" button.
+
+**13v (notifications):** the design has no frame for this page, so it follows the others: one panel with the list in the shared tray, the All / Unread filter and "Mark all as read" in its header, and tighter rows on phones. Behaviour is unchanged.
