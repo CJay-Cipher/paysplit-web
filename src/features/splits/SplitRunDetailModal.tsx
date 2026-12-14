@@ -30,7 +30,7 @@ export function SplitRunDetailModal({ id, onClose }: { id: string | null; onClos
 export function RunBody({ run }: { run: SplitRunDetail }) {
   return (
     <div className="flex flex-col gap-5">
-      <dl className="grid grid-cols-2 gap-3 rounded-[1rem] bg-panel p-4 text-sm sm:grid-cols-4">
+      <dl className="grid grid-cols-2 gap-3 rounded-[1rem] bg-panel p-4 text-sm sm:grid-cols-[repeat(4,auto)]">
         <div>
           <dt className="text-muted">Amount split</dt>
           <dd className="mt-0.5 font-semibold tabular-nums text-ink">{run.totalAmount === null ? '-' : formatKobo(run.totalAmount)}</dd>

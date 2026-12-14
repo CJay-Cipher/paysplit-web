@@ -483,6 +483,9 @@ The live API nests a rule's wallet or recipient under `destination`, which the a
 **Fix 42. More of the live replies are read (Done)**
 Found by running a salary and two splits on the live account. Split runs show the amount split, and a run with skipped rules no longer counts as successful. Transfer details show the recipient's bank and account, and a salary shows who paid it. Wallet pages show the totals allocated and moved back. Fund status reads "available". The salary message says when the split ran, the split result appears without a second request, and the chart no longer marks payments to recipients as negative money.
 
+**Fix 43. The run status badge stays in its panel (Done)**
+In the split run dialog, "Partially completed" was wider than a quarter of the summary and stuck out on the right. The four columns now take the width of their content. Checked at 320, 390, 640, 768 and 1440.
+
 ## Phase 13: Admin access, shell and settings (Done)
 
 The admin dashboard was added to the scope here (PRD FR-29 to FR-33). It follows the Figma layout, drawn with the web app's components.
