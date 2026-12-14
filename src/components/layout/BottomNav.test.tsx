@@ -6,6 +6,6 @@ describe('BottomNav', () => {
   it('links to every main page', () => {
     renderWithProviders(<BottomNav />)
     const names = screen.getAllByRole('link').map((link) => link.textContent)
-    expect(names).toEqual(['Dashboard', 'Transactions', 'Destinations', 'Split Rules'])
+    expect(names).toEqual(['Home', 'History', 'Wallets', 'Rules'])
   })
 })

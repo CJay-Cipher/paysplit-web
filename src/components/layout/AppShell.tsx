@@ -8,6 +8,7 @@ import { useAuth } from '@/features/auth/auth-context'
 import { AccountPanel } from './AccountPanel'
 import { useUnreadCount } from './useUnreadCount'
 import { BottomNav } from './BottomNav'
+import { MobileNav } from './MobileNav'
 import { navLinks } from './nav-links'
 import { SignOutDialog } from './SignOutDialog'
 
@@ -50,15 +51,19 @@ export function AppShell() {
     )
 
   return (
-    <div className="min-h-dvh bg-page">
+    // A full-width band is a scrollbar wider than the page: clip it (not hidden, so the header stays sticky).
+    <div className="min-h-dvh bg-page has-[[data-bleed]]:overflow-x-clip">
       <a href="#main" className="skip-link">
         Skip to main content
       </a>
       <header className="sticky top-0 z-30 border-b border-line bg-surface/85 shadow-[0_8px_24px_-18px_rgb(16_40_80/0.35)] backdrop-blur-md">
         <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-4 px-3 sm:px-5 md:grid md:h-16 md:grid-cols-[1fr_auto_1fr] lg:px-6">
-          <Link to="/dashboard" aria-label="Paysplit dashboard" className="justify-self-start">
-            <Logo />
-          </Link>
+          <div className="justify-self-start">
+            <MobileNav unread={unread} onSignOut={() => setSignOutOpen(true)} />
+            <Link to="/dashboard" aria-label="Paysplit dashboard" className="hidden md:block">
+              <Logo />
+            </Link>
+          </div>
           <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
             {navLinks.map((l) => (
               <NavLink key={l.to} to={l.to} className={navClass}>

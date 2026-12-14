@@ -1,15 +1,15 @@
 import { useId, useRef, useState, type KeyboardEvent } from 'react'
 import * as Dialog from '@radix-ui/react-dialog'
-import { ArrowLeftRight, Bell, FileText, Landmark, LayoutGrid, Loader2, Percent, Search, ShieldCheck, UserRound, Wallet, X, type LucideIcon } from 'lucide-react'
+import { ArrowLeftRight, Bell, FileText, Landmark, LayoutGrid, Loader2, Search, ShieldCheck, Split, UserRound, Wallet, X, type LucideIcon } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { TransactionDetailModal } from '@/features/transactions/TransactionDetailModal'
 import { cn } from '@/lib/cn'
 import { MIN_QUERY, type ResultKind, type SearchResult } from './results'
 import { useSearchResults } from './useSearchResults'
 
-const ICONS: Record<ResultKind, LucideIcon> = { page: FileText, transaction: ArrowLeftRight, wallet: Wallet, beneficiary: Landmark, rule: Percent }
+const ICONS: Record<ResultKind, LucideIcon> = { page: FileText, transaction: ArrowLeftRight, wallet: Wallet, beneficiary: Landmark, rule: Split }
 /** Pages wear the same marks as the navigation. */
-const PAGE_ICONS: Record<string, LucideIcon> = { '/dashboard': LayoutGrid, '/transactions': ArrowLeftRight, '/destinations': Wallet, '/split-rules': Percent, '/notifications': Bell, '/settings': UserRound, '/kyc': ShieldCheck }
+const PAGE_ICONS: Record<string, LucideIcon> = { '/dashboard': LayoutGrid, '/transactions': ArrowLeftRight, '/destinations': Wallet, '/split-rules': Split, '/notifications': Bell, '/settings': UserRound, '/kyc': ShieldCheck }
 
 interface Props {
   open: boolean

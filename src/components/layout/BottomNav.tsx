@@ -7,7 +7,7 @@ export function BottomNav() {
   return (
     <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_-18px_rgb(16_40_80/0.35)] backdrop-blur-md md:hidden">
       <ul className="mx-auto grid max-w-[520px] grid-cols-4">
-        {navLinks.map(({ to, label, icon: Icon }) => (
+        {navLinks.map(({ to, short, icon: Icon }) => (
           <li key={to}>
             <NavLink
               to={to}
@@ -18,7 +18,7 @@ export function BottomNav() {
                   <span className={cn('grid h-7 w-14 place-items-center rounded-full transition-colors', isActive && 'bg-primary-100')}>
                     <Icon className="size-5" aria-hidden />
                   </span>
-                  {label}
+                  {short}
                 </>
               )}
             </NavLink>
