@@ -17,7 +17,7 @@ import { isValidPhone, nationalNumber, phoneExample, useCountries, type Country 
 import { IdentityStep } from './IdentityStep'
 import { Liveness } from './Liveness'
 import { SecureShield, type ShieldMark } from './SecureShield'
-import { failureText, isKycApproved, kycState, kycStatusInfo } from './status'
+import { failureText, isKycApproved, isLater, kycState, kycStatusInfo } from './status'
 import { StepShell } from './StepShell'
 
 type StepId = 'profile' | 'identity' | 'liveness'
@@ -87,6 +87,9 @@ export default function KycPage() {
   const activeState = stepState(active)
   const activeStep = active === 'profile' ? null : status.data.steps[active]
   const failure = activeStep?.failureReason ? `Your last check did not pass. ${failureText(activeStep.failureReason)}` : undefined
+  // With no attempts left, the advice must not send them straight back to try again.
+  const spent = activeStep?.attemptsRemaining === 0 && (!activeStep.retryAvailableAt || isLater(activeStep.retryAvailableAt))
+  const advice = spent ? 'Your attempts are used up for now. You can try again once they reset.' : overall.next
   const previous: StepId | null = active === 'liveness' ? 'identity' : active === 'identity' ? 'profile' : null
   // `flagged` notes (pending, rejected, ...) stay visible on phones; the rest are read out but not shown there.
   const stepNote = (id: StepId, body: string) => {
@@ -191,7 +194,7 @@ export default function KycPage() {
                 ))}
               </div>
               {/* The pending screen already explains itself. Phones skip the advice while nothing is wrong. */}
-              {activeState !== 'pending_review' && <p className={cn('mt-3 text-xs leading-[18px] text-muted', routine && 'max-sm:sr-only')}>{overall.next}</p>}
+              {activeState !== 'pending_review' && <p className={cn('mt-3 text-xs leading-[18px] text-muted', routine && !spent && 'max-sm:sr-only')}>{advice}</p>}
             </section>
           )}
         </div>

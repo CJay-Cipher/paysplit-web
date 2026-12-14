@@ -116,6 +116,7 @@ describe('KycPage', () => {
     expect(screen.queryByText(/IDENTITY_NOT_FOUND/)).not.toBeInTheDocument()
     expect(screen.getByRole('status')).toHaveTextContent(/No attempts left todayYou can try again after .+ at \d/)
     expect(screen.getByRole('button', { name: /verify bvn/i })).toBeDisabled()
+    expect(screen.getByRole('region', { name: 'Verification status' })).toHaveTextContent('Your attempts are used up for now')
   })
 
   it.each([
