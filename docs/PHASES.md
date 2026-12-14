@@ -410,6 +410,21 @@ The add-recipient dialog now says why the account name lookup failed (identity n
 **Fix 23. Forms locked until verified (Done)**
 The API refuses recipient lookups and split rules until you are verified, so those dialogs, and move money, run split and the demo credit, now show a short screen with a way to verification instead of a form that would fail. Paused rules cannot be activated and the wallet form drops "Save and add rule". Notices are worded more plainly, the rule dialog is shorter on phones, field hints are smaller and sample placeholders start with "e.g.".
 
+**Fix 24. Phone navigation (Done)**
+The side menu is back on small screens, opened from a button in the logo's place and sliding in from the left, with a "Verify identity" entry until you are verified. The bottom tab bar stays, with shorter names (Home, History, Wallets, Rules). Split Rules has a split icon in place of the percent sign.
+
+**Fix 25. Setup dialog and sign-in logo (Done)**
+Each step of "Complete your account setup" has the design's line of text under it, a solid action button or a "Done" pill, and wording that follows where verification stands. The sign-in cards use the black logo and have more side padding. Text in fields is the same size as the labels (on phones typed text stays 16px so iOS does not zoom).
+
+**Fix 26. Dashboard banner and next steps (Done)**
+The dark banner runs edge to edge under the header at every width, with its contents still in line with the cards. The next-step card can be swiped on touch screens.
+
+**Fix 27. Dialog title and close button stay put (Done)**
+A dialog's title and close button are now fixed at the top and only the content under them scrolls, with a thin line once it has scrolled. Before, content slid underneath the floating button. The account panel's header behaves the same on short screens.
+
+**Fix 28. No keyboard on opening a dialog (Done)**
+On touch screens, dialogs and the password panel no longer jump into a text field, so the phone keyboard stays shut until a field is tapped. With a mouse or keyboard the first field is still focused. Search still opens ready to type.
+
 ---
 
 ## Deliberate design corrections to Figma
