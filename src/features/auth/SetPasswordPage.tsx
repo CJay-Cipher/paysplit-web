@@ -48,11 +48,11 @@ export default function SetPasswordPage() {
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
         <FormError message={formError} />
         <Field label="Password" error={errors.password?.message}>
-          <PasswordInput autoComplete="new-password" {...register('password')} />
+          <PasswordInput autoComplete="new-password" placeholder="Create a password" {...register('password')} />
         </Field>
         <PasswordChecklist value={password} />
         <Field label="Confirm password" error={errors.confirmPassword?.message}>
-          <PasswordInput autoComplete="new-password" {...register('confirmPassword')} />
+          <PasswordInput autoComplete="new-password" placeholder="Type it again" {...register('confirmPassword')} />
         </Field>
         <Button type="submit" size="lg" fullWidth loading={isSubmitting}>
           Continue

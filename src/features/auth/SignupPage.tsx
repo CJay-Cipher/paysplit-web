@@ -57,14 +57,14 @@ export default function SignupPage() {
         <FormError message={formError} />
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="First name" error={errors.firstName?.message}>
-            <Input autoComplete="given-name" placeholder="e.g. Paul" {...register('firstName')} />
+            <Input autoComplete="given-name" placeholder="e.g. Ada" {...register('firstName')} />
           </Field>
           <Field label="Last name" error={errors.lastName?.message}>
-            <Input autoComplete="family-name" placeholder="e.g. Clarke" {...register('lastName')} />
+            <Input autoComplete="family-name" placeholder="e.g. Okafor" {...register('lastName')} />
           </Field>
         </div>
         <Field label="Email" error={errors.email?.message}>
-          <Input type="email" autoComplete="email" placeholder="you@example.com" {...register('email')} />
+          <Input type="email" autoComplete="email" placeholder="e.g. ada@example.com" {...register('email')} />
         </Field>
         <Button type="submit" size="lg" fullWidth loading={isSubmitting}>
           Create account

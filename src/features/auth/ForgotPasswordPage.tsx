@@ -100,7 +100,7 @@ export default function ForgotPasswordPage({ loginPath = '/login', closeTo = '/'
         <div key={step} className="tab-enter flex flex-col gap-4">
           {step === 'email' && (
             <Field label="Email" error={fieldError ?? undefined}>
-              <Input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
+              <Input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="e.g. ada@example.com" />
             </Field>
           )}
           {step === 'code' && (
@@ -125,11 +125,11 @@ export default function ForgotPasswordPage({ loginPath = '/login', closeTo = '/'
           {step === 'password' && (
             <>
               <Field label="New password" error={fieldError && fieldError !== 'Passwords do not match' ? fieldError : undefined}>
-                <PasswordInput autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+                <PasswordInput autoComplete="new-password" placeholder="Create a new password" value={password} onChange={(e) => setPassword(e.target.value)} />
               </Field>
               <PasswordChecklist value={password} />
               <Field label="Confirm new password" error={fieldError === 'Passwords do not match' ? fieldError : undefined}>
-                <PasswordInput autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
+                <PasswordInput autoComplete="new-password" placeholder="Type it again" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
               </Field>
             </>
           )}

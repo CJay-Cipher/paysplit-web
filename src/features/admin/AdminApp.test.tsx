@@ -50,7 +50,7 @@ describe('admin dashboard access', () => {
     mockApi({ 'POST /admin/auth/login': [200, { accessToken: 'boss' }], 'GET /admin/me': [200, me] })
     open('/admin/settings')
     expect(await screen.findByRole('heading', { name: 'Welcome back!' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'User sign in' })).toHaveAttribute('href', '/login')
+    expect(screen.getByRole('link', { name: 'Sign in as user' })).toHaveAttribute('href', '/login')
     await logIn('Right#12345')
     expect(await screen.findByRole('heading', { name: 'Settings' })).toBeInTheDocument()
     expect(screen.getByDisplayValue('Marcus')).toBeInTheDocument()

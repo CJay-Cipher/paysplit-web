@@ -72,8 +72,9 @@ export function AuthCard({ title, subtitle, children, footer, step, closeTo }: A
   const heading = <h1 className="font-display text-2xl font-bold leading-tight tracking-tight sm:text-[28px]">{title}</h1>
   return (
     <div className={cn(
-        'auth-card relative overflow-hidden rounded-[1.5rem] bg-surface text-ink',
-        onPage ? 'border border-line shadow-card' : 'shadow-[0_40px_90px_-28px_rgb(0_0_0/0.85)] ring-1 ring-white/25',
+        'auth-card relative overflow-hidden rounded-[1.5rem] text-ink',
+        // in a dialog it is a card; on a page of its own the form sits straight on the page
+        !onPage && 'bg-surface shadow-[0_40px_90px_-28px_rgb(0_0_0/0.85)] ring-1 ring-white/25',
       )}>
       {closeTo && (
         <Link to={closeTo} aria-label="Close and return to the home page" className="absolute right-3 top-3 z-10 grid size-10 place-items-center rounded-full text-muted hover:bg-gray-50 hover:text-ink">

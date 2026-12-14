@@ -61,7 +61,7 @@ export default function LoginPage() {
             Create one
           </Link>
           <Link to="/admin/login" className="mx-auto mt-3 block w-fit text-[13px] text-muted underline-offset-2 hover:text-ink hover:underline">
-            Admin sign in
+            Sign in as admin
           </Link>
         </>
       }
@@ -70,7 +70,7 @@ export default function LoginPage() {
         {expired && <FormError message="Your session has ended. Please sign in again." />}
         <FormError message={formError} />
         <Field label="Email" error={errors.email?.message}>
-          <Input type="email" autoComplete="email" placeholder="you@example.com" {...register('email')} />
+          <Input type="email" autoComplete="email" placeholder="e.g. ada@example.com" {...register('email')} />
         </Field>
         <Field label="Password" error={errors.password?.message}>
           <PasswordInput autoComplete="current-password" placeholder="Enter your password" {...register('password')} />

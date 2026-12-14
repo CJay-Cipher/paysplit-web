@@ -48,7 +48,7 @@ export default function AdminLoginPage() {
       subtitle="Log in to the admin dashboard."
       footer={
         <Link to="/login" className="mx-auto block w-fit text-[13px] text-muted underline-offset-2 hover:text-ink hover:underline">
-          User sign in
+          Sign in as user
         </Link>
       }
     >
@@ -57,7 +57,7 @@ export default function AdminLoginPage() {
         {state?.denied && <FormError message="That account doesn't have admin access." />}
         <FormError message={formError} />
         <Field label="Email" error={errors.email?.message}>
-          <Input type="email" autoComplete="username" placeholder="Enter your email" {...register('email')} />
+          <Input type="email" autoComplete="username" placeholder="e.g. admin@example.com" {...register('email')} />
         </Field>
         <Field label="Password" error={errors.password?.message}>
           <PasswordInput autoComplete="current-password" placeholder="Enter your password" {...register('password')} />
