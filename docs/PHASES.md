@@ -471,6 +471,9 @@ It used to delete on one tap with no way back.
 - Very large balances and long names no longer widen the wallet cards or the recipient page.
 - The dashboard's activity table cuts long names short and shows References from 1280 wide.
 
+**Fix 39. Small leftovers (Done)**
+A lone next-step message no longer has cards stacked behind it. With no verification attempts left, the KYC status card says so instead of asking you to try again. The demo script and README match the app, and the README has the live address.
+
 ## Phase 13: Admin access, shell and settings (Done)
 
 The admin dashboard was added to the scope here (PRD FR-29 to FR-33). It follows the Figma layout, drawn with the web app's components.

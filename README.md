@@ -4,7 +4,7 @@ The web app for **PaySplit**, a fintech product that automatically splits a user
 
 This repository is the **PaySplit web app**: the customer app and, under `/admin`, the admin dashboard. It is built against the provided PaySplit API and Figma design. The mobile app, analytics section and backend are out of scope.
 
-- **Live app:** _add your Vercel URL here after deploying_
+- **Live app:** https://paysplit-web-app.vercel.app
 - **API used:** the provided dev sandbox (`https://paysplit-be-dev-14573850302.europe-west1.run.app`, docs at `/docs`)
 - **Design:** the provided Figma, rebuilt for desktop, tablet and phone (the Figma only has 1440px desktop frames)
 
