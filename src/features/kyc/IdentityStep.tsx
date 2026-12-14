@@ -8,8 +8,10 @@ import { Segmented } from '@/components/ui/Tabs'
 import { ApiError, errorMessage } from '@/lib/api'
 import { cn } from '@/lib/cn'
 import { kycApi } from './api'
+import { AttemptsNote } from './AttemptsNote'
 import type { Country, Region } from './countries'
 import { DocumentForm } from './DocumentForm'
+import { failureText, isLater } from './status'
 import { StepShell } from './StepShell'
 
 const REGIONS: { value: Region; title: string; body: string; icon: LucideIcon }[] = [
@@ -22,15 +24,31 @@ interface Props {
   country?: Country
   done: boolean
   attemptsRemaining?: number
+  retryAvailableAt?: string | null
+  /** Why the last check did not pass, if it did not. */
+  failure?: string
+  onFail: () => void
   onChangeCountry: () => void
   onDone: () => Promise<void>
 }
 
-export function IdentityStep({ country, done, attemptsRemaining, onChangeCountry, onDone }: Props) {
+export function IdentityStep({ country, done, attemptsRemaining, retryAvailableAt, failure, onFail, onChangeCountry, onDone }: Props) {
   const [picked, setPicked] = useState<Region | null>(null)
+  const [hitLimit, setHitLimit] = useState(false)
   const region = picked ?? country?.region ?? 'nigeria'
   // Each region's ID only works for its own countries, so say so instead of letting the upload fail.
   const mismatch = country !== undefined && country.region !== region
+  // Only hold the button while the server has given a time that is still ahead; otherwise let it decide.
+  const blocked = (hitLimit || attemptsRemaining === 0) && isLater(retryAvailableAt)
+  const form = {
+    onDone,
+    failure,
+    blocked,
+    onFail: (error: unknown) => {
+      if (error instanceof ApiError && error.status === 429) setHitLimit(true)
+      onFail()
+    },
+  }
 
   return (
     <StepShell icon={IdCard} title="Select verification region" subtitle="We check your ID against your account name.">
@@ -88,34 +106,36 @@ export function IdentityStep({ country, done, attemptsRemaining, onChangeCountry
         </div>
       ) : (
         <>
-          {region === 'nigeria' ? <NigeriaForm onDone={onDone} /> : <DocumentForm onDone={onDone} />}
-          {attemptsRemaining !== undefined && attemptsRemaining < 3 && (
-            <p className="text-center text-[13px] text-muted">
-              {attemptsRemaining} {attemptsRemaining === 1 ? 'attempt' : 'attempts'} remaining.
-            </p>
-          )}
+          {region === 'nigeria' ? <NigeriaForm {...form} /> : <DocumentForm {...form} />}
+          <AttemptsNote remaining={attemptsRemaining} retryAt={retryAvailableAt} hitLimit={hitLimit} showBelow={3} daily />
         </>
       )}
     </StepShell>
   )
 }
 
-function NigeriaForm({ onDone }: { onDone: () => Promise<void> }) {
+interface FormProps {
+  failure?: string
+  blocked: boolean
+  onFail: (error: unknown) => void
+  onDone: () => Promise<void>
+}
+
+function NigeriaForm({ failure, blocked, onFail, onDone }: FormProps) {
   const [method, setMethod] = useState<'bvn' | 'nin'>('bvn')
   const [id, setId] = useState('')
   const [touched, setTouched] = useState(false)
-  const mutation = useMutation({ mutationFn: () => kycApi.verifyNigeria({ method, idNumber: id }), onSuccess: onDone })
+  const mutation = useMutation({ mutationFn: () => kycApi.verifyNigeria({ method, idNumber: id }), onSuccess: onDone, onError: onFail })
   const invalid = touched && !/^\d{11}$/.test(id)
   const label = method === 'bvn' ? 'Bank Verification Number (BVN)' : 'National Identification Number (NIN)'
   const err = mutation.error
+  // Too many tries is explained under the form, so it is not repeated here.
   const message =
-    err instanceof ApiError && err.status === 429
-      ? 'Too many attempts. Please wait a bit before trying again.'
-      : err instanceof ApiError && err.status === 503
-        ? 'Our identity provider is unavailable right now. Please try again shortly.'
-        : mutation.isError
-          ? errorMessage(err)
-          : null
+    err instanceof ApiError && err.status === 503
+      ? 'Our identity provider is unavailable right now. Please try again shortly.'
+      : mutation.isError && !(err instanceof ApiError && err.status === 429)
+        ? failureText(errorMessage(err))
+        : failure
 
   return (
     <form
@@ -137,6 +157,7 @@ function NigeriaForm({ onDone }: { onDone: () => Promise<void> }) {
             setMethod(v)
             setId('')
             setTouched(false)
+            mutation.reset()
           }}
           items={[
             { value: 'bvn', label: 'BVN' },
@@ -161,11 +182,11 @@ function NigeriaForm({ onDone }: { onDone: () => Promise<void> }) {
           maxLength={11}
           value={id}
           onChange={(e) => setId(e.target.value.replace(/\D/g, ''))}
-          placeholder="22234918239"
+          placeholder={`Enter your ${method.toUpperCase()}`}
           className="tracking-[0.12em] tabular-nums placeholder:tracking-normal"
         />
       </Field>
-      <Button type="submit" size="lg" fullWidth loading={mutation.isPending} className="mt-1">
+      <Button type="submit" size="lg" fullWidth loading={mutation.isPending} disabled={blocked} className="mt-1">
         Verify {method.toUpperCase()} <ArrowRight className="size-4" aria-hidden />
       </Button>
     </form>

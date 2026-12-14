@@ -39,3 +39,18 @@ export function kycStatusInfo(status: string | null | undefined): KycStatusInfo 
 }
 
 export const isKycApproved = (status: string | null | undefined): boolean => kycState(status) === 'approved'
+
+const FAILURES: [RegExp, string][] = [
+  [/FACE|SELFIE|LIVE/, 'We could not match your face. Use good light, look straight at the camera and try again.'],
+  [/NAME/, 'The name on that ID does not match the name on your account.'],
+  [/NOT_FOUND/, 'We could not find a record for that ID number. Check it and try again.'],
+  [/DOC/, 'We could not read that document. Use a clear photo of the whole page.'],
+]
+
+/** The API can send a code such as IDENTITY_NOT_FOUND where a sentence belongs. Sentences are kept as they are. */
+export function failureText(reason: string): string {
+  if (!/^[A-Z0-9_]+$/.test(reason)) return reason
+  return FAILURES.find(([code]) => code.test(reason))?.[1] ?? 'We could not verify your details. Check them and try again.'
+}
+
+export const isLater = (iso: string | null | undefined, now = Date.now()): boolean => Boolean(iso) && Date.parse(iso!) > now

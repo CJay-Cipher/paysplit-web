@@ -1,4 +1,16 @@
-import { isKycApproved, kycState, kycStatusInfo } from './status'
+import { failureText, isKycApproved, kycState, kycStatusInfo } from './status'
+
+describe('failureText', () => {
+  it('puts a server code into words', () => {
+    expect(failureText('IDENTITY_NOT_FOUND')).toMatch(/could not find a record/)
+    expect(failureText('NAME_MISMATCH')).toMatch(/name on your account/)
+    expect(failureText('SOMETHING_NEW')).toMatch(/could not verify your details/)
+  })
+
+  it('keeps a sentence as it is', () => {
+    expect(failureText('Your photo was too dark.')).toBe('Your photo was too dark.')
+  })
+})
 
 describe('kycState', () => {
   it.each([

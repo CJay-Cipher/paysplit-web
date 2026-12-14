@@ -9,6 +9,7 @@ import { ApiError, errorMessage } from '@/lib/api'
 import { cn } from '@/lib/cn'
 import { kycApi, type DocumentType } from './api'
 import { fitImage } from './image'
+import { failureText } from './status'
 
 interface Photo {
   file: File
@@ -97,7 +98,7 @@ function PhotoSlot({ label, hint, photo, onPick, error }: { label: string; hint:
 }
 
 /** Identity check for people outside Nigeria: photos of a passport or driver's licence. */
-export function DocumentForm({ onDone }: { onDone: () => Promise<void> }) {
+export function DocumentForm({ failure, blocked, onFail, onDone }: { failure?: string; blocked: boolean; onFail: (error: unknown) => void; onDone: () => Promise<void> }) {
   const [type, setType] = useState<DocumentType>('passport')
   const [front, setFront] = useState<Photo | null>(null)
   const [back, setBack] = useState<Photo | null>(null)
@@ -106,6 +107,7 @@ export function DocumentForm({ onDone }: { onDone: () => Promise<void> }) {
   const mutation = useMutation({
     mutationFn: () => kycApi.verifyInternational({ documentType: type, front: front!.file, back: hasBack ? back?.file : undefined }),
     onSuccess: onDone,
+    onError: onFail,
   })
 
   // Free the previews when the form goes away.
@@ -117,15 +119,11 @@ export function DocumentForm({ onDone }: { onDone: () => Promise<void> }) {
 
   const err = mutation.error
   const message =
-    err instanceof ApiError && err.status === 422
-      ? `We couldn't accept that document. ${err.message}`
-      : err instanceof ApiError && err.status === 429
-        ? 'Too many attempts. Please wait a bit before trying again.'
-        : err instanceof ApiError && err.status === 503
-          ? 'Our identity provider is unavailable right now. Please try again shortly.'
-          : mutation.isError
-            ? errorMessage(err)
-            : null
+    err instanceof ApiError && err.status === 503
+      ? 'Our identity provider is unavailable right now. Please try again shortly.'
+      : mutation.isError && !(err instanceof ApiError && err.status === 429)
+        ? failureText(errorMessage(err))
+        : failure
 
   return (
     <form
@@ -185,7 +183,7 @@ export function DocumentForm({ onDone }: { onDone: () => Promise<void> }) {
         )}
       </div>
       <p className="text-[13px] leading-5 text-muted">All four corners in view, no glare, and every word readable. The name must match your account.</p>
-      <Button type="submit" size="lg" fullWidth loading={mutation.isPending} className="mt-1">
+      <Button type="submit" size="lg" fullWidth loading={mutation.isPending} disabled={blocked} className="mt-1">
         {mutation.isPending ? 'Uploading…' : 'Submit document'} <ArrowRight className="size-4" aria-hidden />
       </Button>
     </form>

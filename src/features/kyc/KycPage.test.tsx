@@ -106,6 +106,44 @@ describe('KycPage', () => {
     expect(screen.getByRole('button', { name: 'Add front of licence' })).toBeInTheDocument()
   })
 
+  const rejected = (identity: object) => ({ ...livingIn('NG'), steps: { ...livingIn('NG').steps, identity: { status: 'rejected', failureReason: 'IDENTITY_NOT_FOUND', ...identity } } })
+
+  it('puts the failure in words and holds the button until the time the server gives', async () => {
+    stubApi(rejected({ attemptsRemaining: 0, retryAvailableAt: new Date(Date.now() + 3_600_000).toISOString() }))
+    renderWithProviders(<KycPage />)
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Your last check did not pass. We could not find a record')
+    expect(screen.queryByText(/IDENTITY_NOT_FOUND/)).not.toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent('You can try again after')
+    expect(screen.getByRole('button', { name: /verify bvn/i })).toBeDisabled()
+  })
+
+  it.each([
+    ['gives no time', undefined, true],
+    ['gives a time that has passed', '2020-01-01T00:00:00Z', false],
+  ])('lets you try when the server %s', async (_, retryAvailableAt, noted) => {
+    stubApi(rejected({ attemptsRemaining: 0, retryAvailableAt }))
+    renderWithProviders(<KycPage />)
+
+    expect(await screen.findByRole('button', { name: /verify bvn/i })).toBeEnabled()
+    expect(screen.queryByText(/used all your attempts/) !== null).toBe(noted)
+  })
+
+  it('says the limit is daily when a try is refused, and reads the status again', async () => {
+    const fetch = vi.fn(async (url: string) =>
+      url.endsWith('/kyc/status') ? Response.json(rejected({ attemptsRemaining: 1 })) : Response.json({ message: 'Too many requests' }, { status: 429 }),
+    )
+    vi.stubGlobal('fetch', fetch)
+    renderWithProviders(<KycPage />)
+
+    await userEvent.type(await screen.findByRole('textbox', { name: /bank verification number/i }), '12345678901')
+    await userEvent.click(screen.getByRole('button', { name: /verify bvn/i }))
+
+    expect(await screen.findByText(/The limit is daily/)).toBeInTheDocument()
+    expect(screen.queryByText(/Too many requests/)).not.toBeInTheDocument()
+    await waitFor(() => expect(fetch.mock.calls.filter(([url]) => url.endsWith('/kyc/status')).length).toBeGreaterThan(1))
+  })
+
   it('points back to the profile when the region does not fit the country', async () => {
     stubApi(livingIn('NG'))
     renderWithProviders(<KycPage />)

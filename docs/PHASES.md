@@ -410,3 +410,5 @@ No state library beyond TanStack Query and React context. No UI kit beyond small
 **13u (split rules):** follows the Figma "Split Rules" frames: one panel with the salary card (a coloured slice per active rule) and the rules table in the shared tray. Pause and activate are now buttons in the row. The create dialog uses the design's destination cards and a full-width "Activate Split Rule" button.
 
 **13v (notifications):** the design has no frame for this page, so it follows the others: one panel with the list in the shared tray, the All / Unread filter and "Mark all as read" in its header, and tighter rows on phones. Behaviour is unchanged.
+
+**13w (KYC failures and limits):** server codes such as `IDENTITY_NOT_FOUND` are shown as sentences, in one place above the field. A used-up daily limit says so (with the retry time when the API sends one, holding the button until then) in place of "wait a bit". The status is read again after a failed try and when you return to the tab. The ID field placeholder no longer looks like a typed number.

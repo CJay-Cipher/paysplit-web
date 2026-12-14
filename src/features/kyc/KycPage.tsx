@@ -12,11 +12,12 @@ import { ME_KEY } from '@/features/auth/auth-context'
 import { ApiError, errorMessage } from '@/lib/api'
 import { cn } from '@/lib/cn'
 import { KYC_KEY, kycApi } from './api'
+import { AttemptsNote } from './AttemptsNote'
 import { isValidPhone, nationalNumber, phoneExample, useCountries, type Country } from './countries'
 import { IdentityStep } from './IdentityStep'
 import { Liveness } from './Liveness'
 import { SecureShield, type ShieldMark } from './SecureShield'
-import { isKycApproved, kycState, kycStatusInfo } from './status'
+import { failureText, isKycApproved, kycState, kycStatusInfo } from './status'
 import { StepShell } from './StepShell'
 
 type StepId = 'profile' | 'identity' | 'liveness'
@@ -40,7 +41,8 @@ const statusLooks: Record<ReturnType<typeof kycStatusInfo>['tone'], { ink: strin
 export default function KycPage() {
   const qc = useQueryClient()
   const navigate = useNavigate()
-  const status = useQuery({ queryKey: KYC_KEY, queryFn: kycApi.status })
+  // Checked again when you come back to the tab, so a limit that has reset shows without a reload.
+  const status = useQuery({ queryKey: KYC_KEY, queryFn: kycApi.status, refetchOnWindowFocus: true })
   const [chosen, setActive] = useState<StepId | null>(null)
   const [approved, setApproved] = useState(false)
   const countries = useCountries()
@@ -66,7 +68,8 @@ export default function KycPage() {
   }
 
   if (status.isPending) return <KycSkeleton />
-  if (status.isError) {
+  // A failed re-check keeps the page you were on.
+  if (status.isLoadingError) {
     return (
       <>
         <PageHeader title="Complete KYC" crumbs={[{ label: 'Dashboard', to: '/dashboard' }, { label: 'Onboarding' }]} />
@@ -82,6 +85,7 @@ export default function KycPage() {
   const stepState = (id: StepId) => (id === 'profile' ? null : kycState(status.data.steps[id].status))
   const activeState = stepState(active)
   const activeStep = active === 'profile' ? null : status.data.steps[active]
+  const failure = activeStep?.failureReason ? `Your last check did not pass. ${failureText(activeStep.failureReason)}` : undefined
   const previous: StepId | null = active === 'liveness' ? 'identity' : active === 'identity' ? 'profile' : null
   // `flagged` notes (pending, rejected, ...) stay visible on phones; the rest are read out but not shown there.
   const stepNote = (id: StepId, body: string) => {
@@ -202,11 +206,6 @@ export default function KycPage() {
           )}
           <div className="px-4 py-5 sm:px-7 sm:py-6">
             <div key={allDone ? 'done' : activeState === 'pending_review' ? 'pending' : active} className="tab-enter">
-              {!allDone && activeStep?.failureReason && (
-                <div className="mb-4">
-                  <FormError message={activeStep.failureReason} />
-                </div>
-              )}
               {allDone ? (
                 <div className="flex flex-col items-center gap-3 py-5 text-center sm:gap-4 sm:py-8">
                   <span className="grid size-16 place-items-center rounded-full bg-success-ink text-white ring-8 ring-success-tint sm:size-20">
@@ -247,6 +246,9 @@ export default function KycPage() {
                   onChangeCountry={() => setActive('profile')}
                   done={done.identity}
                   attemptsRemaining={status.data.steps.identity.attemptsRemaining ?? undefined}
+                  retryAvailableAt={status.data.steps.identity.retryAvailableAt}
+                  failure={failure}
+                  onFail={() => void refresh()}
                   onDone={async () => {
                     await refresh()
                     setActive('liveness')
@@ -255,6 +257,9 @@ export default function KycPage() {
               ) : (
                 <LivenessStep
                   attemptsRemaining={status.data.steps.liveness.attemptsRemaining ?? undefined}
+                  retryAvailableAt={status.data.steps.liveness.retryAvailableAt}
+                  failure={failure}
+                  onFail={() => void refresh()}
                   onDone={async () => {
                     await refresh()
                     setApproved(true)
@@ -369,22 +374,33 @@ function ProfileStep({
   )
 }
 
-function LivenessStep({ attemptsRemaining, onDone }: { attemptsRemaining?: number; onDone: () => Promise<void> }) {
-  const mutation = useMutation({ mutationFn: (selfie: Blob) => kycApi.liveness(selfie), onSuccess: onDone })
+function LivenessStep({
+  attemptsRemaining,
+  retryAvailableAt,
+  failure,
+  onFail,
+  onDone,
+}: {
+  attemptsRemaining?: number
+  retryAvailableAt?: string | null
+  failure?: string
+  onFail: () => void
+  onDone: () => Promise<void>
+}) {
+  const mutation = useMutation({ mutationFn: (selfie: Blob) => kycApi.liveness(selfie), onSuccess: onDone, onError: onFail })
   const err = mutation.error
+  const hitLimit = err instanceof ApiError && err.status === 429
   const message =
     err instanceof ApiError && err.status === 409
       ? 'Complete the identity step first.'
-      : err instanceof ApiError && err.status === 422
-        ? `We couldn't match that photo. ${err.message}`
-        : mutation.isError
-          ? errorMessage(err)
-          : null
+      : mutation.isError && !hitLimit
+        ? failureText(errorMessage(err))
+        : failure
   return (
     <StepShell icon={ScanFace} title="Biometrics liveness" subtitle="Take a quick selfie so we can confirm it's really you.">
       <FormError message={message} />
       <Liveness busy={mutation.isPending} onCapture={(b) => mutation.mutate(b)} />
-      {attemptsRemaining !== undefined && attemptsRemaining < 5 && <p className="text-center text-[13px] text-muted">{attemptsRemaining} {attemptsRemaining === 1 ? 'attempt' : 'attempts'} remaining.</p>}
+      <AttemptsNote remaining={attemptsRemaining} retryAt={retryAvailableAt} hitLimit={hitLimit} showBelow={5} />
     </StepShell>
   )
 }
