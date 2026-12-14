@@ -48,6 +48,8 @@ describe('admin users', () => {
   it("takes the server's answer on eligibility and words its code", () => {
     const user = toAdminUser({ id: 'u4', kycStatus: 'approved', payIn: { eligible: false, reason: 'SALARY_ACCOUNT_NOT_PROVISIONED' }, countryCode: 'gh', kyc: { method: 'bvn + biometrics' } })
     expect(user.payIn.reason).toBe('Salary account not provisioned')
+    // Reason codes keep their initials in capitals.
+    expect(toAdminUser({ id: 'u5', payIn: { eligible: false, reason: 'KYC_NOT_APPROVED' } }).payIn.reason).toBe('KYC not approved')
     expect(user.country).toBe('Ghana')
     expect(user.kycMethod).toBe('BVN + Biometrics')
   })

@@ -1,6 +1,5 @@
 import { lazy } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
-import { EmptyState } from '@/components/ui/Feedback'
 import ForgotPasswordPage from '@/features/auth/ForgotPasswordPage'
 import { AdminAuthPage } from './AdminAuthPage'
 import { AdminAuthProvider } from './AdminAuthProvider'
@@ -10,6 +9,7 @@ import { AdminShell } from './AdminShell'
 
 const AdminOverviewPage = lazy(() => import('./AdminOverviewPage'))
 const SalaryPaymentsPage = lazy(() => import('./SalaryPaymentsPage'))
+const UsersPage = lazy(() => import('./UsersPage'))
 const AdminReceiptPage = lazy(() => import('./AdminReceiptPage'))
 const AdminSettingsPage = lazy(() => import('./AdminSettingsPage'))
 const AdminNotFound = lazy(() => import('./AdminNotFound'))
@@ -31,7 +31,7 @@ export default function AdminApp() {
             <Route index element={<Navigate to="/admin/overview" replace />} />
             <Route path="overview" element={<AdminOverviewPage />} />
             <Route path="overview/payments" element={<SalaryPaymentsPage />} />
-            <Route path="users" element={<EmptyState title="Manage Users" description="This page is being built." />} />
+            <Route path="users" element={<UsersPage />} />
             <Route path="settings" element={<AdminSettingsPage />} />
             <Route path="*" element={<AdminNotFound />} />
           </Route>

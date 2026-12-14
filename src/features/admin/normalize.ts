@@ -78,7 +78,13 @@ export function toOverview(payload: unknown): Overview {
 export const maskAccount = (value: string | null): string | null => (value && /^\d{6,}$/.test(value) ? `******${value.slice(-4)}` : value)
 
 const words = (value: string) => value.replace(/_/g, ' ').toLowerCase()
-const sentence = (value: string | null) => (value && /^[A-Z0-9_]+$/.test(value) ? words(value).replace(/^\w/, (c) => c.toUpperCase()) : value)
+/** "KYC_NOT_APPROVED" -> "KYC not approved"; text that already reads as words is left alone. */
+const sentence = (value: string | null) =>
+  value && /^[A-Z0-9_]+$/.test(value)
+    ? words(value)
+        .replace(/\b(kyc|bvn|nin|id)\b/g, (w) => w.toUpperCase())
+        .replace(/^\w/, (c) => c.toUpperCase())
+    : value
 
 function toSalaryAccountSummary(raw: Raw | null): SalaryAccountSummary | null {
   if (!raw) return null

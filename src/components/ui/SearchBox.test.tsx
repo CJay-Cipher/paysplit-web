@@ -50,4 +50,12 @@ describe('SearchBox', () => {
     wait()
     expect(screen.getByText('page 1, searching ""')).toBeInTheDocument()
   })
+  it('follows a search changed from outside, without asking for it again', () => {
+    const onSearch = vi.fn()
+    const { rerender } = render(<SearchBox label="Search" defaultValue="rent" onSearch={onSearch} />)
+    rerender(<SearchBox label="Search" defaultValue="" onSearch={onSearch} />)
+    wait()
+    expect(screen.getByLabelText('Search')).toHaveValue('')
+    expect(onSearch).not.toHaveBeenCalled()
+  })
 })

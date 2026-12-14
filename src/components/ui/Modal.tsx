@@ -37,6 +37,8 @@ interface ModalProps {
   dismissible?: boolean
   /** Off keeps a stray tap outside from closing it; the close button and Escape still do. */
   closeOnOutside?: boolean
+  /** Lets the keyboard scroll a body that may hold nothing to focus */
+  focusableBody?: boolean
 }
 
 /** Accessible modal (focus trap, escape to close, labelled). Becomes a bottom sheet on phones. */
@@ -56,6 +58,7 @@ export function Modal({
   className,
   dismissible = true,
   closeOnOutside = true,
+  focusableBody,
 }: ModalProps) {
   // These dialogs are opened by plain buttons (no Dialog.Trigger), so Radix does not know where to send focus on close.
   const opener = useRef<HTMLElement | null>(null)
@@ -123,7 +126,11 @@ export function Modal({
               <Dialog.Description className="sr-only">{title}</Dialog.Description>
             )}
           </header>
-          <div className={cn('min-h-0 flex-1 overflow-y-auto px-4 pb-5 sm:px-6', bare ? 'pt-6' : 'pt-2')} onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 0)}>
+          <div
+            tabIndex={focusableBody ? 0 : undefined}
+            className={cn('min-h-0 flex-1 overflow-y-auto px-4 pb-5 sm:px-6', bare ? 'pt-6' : 'pt-2', focusableBody && 'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-solid focus-visible:outline-primary-700')}
+            onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 0)}
+          >
             {children}
           </div>
           {footer && <footer className="border-t border-line bg-surface px-4 py-4 sm:px-6">{footer}</footer>}

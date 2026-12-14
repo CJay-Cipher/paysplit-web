@@ -1,5 +1,5 @@
-import { Suspense, useState } from 'react'
-import { ChevronDown } from 'lucide-react'
+import { Suspense, useEffect, useState } from 'react'
+import { ChevronDown, Search } from 'lucide-react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { BottomNav } from '@/components/layout/BottomNav'
 import { NavDrawer } from '@/components/layout/NavDrawer'
@@ -9,6 +9,7 @@ import { Avatar } from '@/components/ui/Avatar'
 import { Spinner } from '@/components/ui/Feedback'
 import { AdminAccountPanel } from './AdminAccountPanel'
 import { AdminBadge, AdminLogo } from './AdminLogo'
+import { AdminSearch } from './AdminSearch'
 import { useAdminAuth } from './auth-context'
 import { adminLinks } from './nav'
 
@@ -18,6 +19,18 @@ export function AdminShell() {
   const [signOutOpen, setSignOutOpen] = useState(false)
   const [accountOpen, setAccountOpen] = useState(false)
   const { pathname } = useLocation()
+  const [searchOpen, setSearchOpen] = useState(false)
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      // Not on top of another dialog.
+      if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== 'k' || document.querySelector('[role="dialog"]')) return
+      e.preventDefault()
+      setSearchOpen(true)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
 
   return (
     <div className="min-h-dvh bg-page">
@@ -41,6 +54,17 @@ export function AdminShell() {
             ))}
           </nav>
           <div className="flex items-center gap-1.5 sm:gap-2 md:justify-self-end">
+            <button
+              type="button"
+              onClick={() => setSearchOpen(true)}
+              aria-label="Search"
+              aria-haspopup="dialog"
+              aria-keyshortcuts="Control+K Meta+K"
+              title="Search (Ctrl K)"
+              className="grid size-10 place-items-center rounded-full text-ink-soft hover:bg-gray-50"
+            >
+              <Search className="size-5" aria-hidden />
+            </button>
             <button
               type="button"
               onClick={() => setAccountOpen(true)}
@@ -71,6 +95,7 @@ export function AdminShell() {
         </div>
       </main>
       <BottomNav links={adminLinks} />
+      <AdminSearch open={searchOpen} onOpenChange={setSearchOpen} />
       <AdminAccountPanel open={accountOpen} onOpenChange={setAccountOpen} onSignOut={() => setSignOutOpen(true)} />
       <SignOutDialog open={signOutOpen} onOpenChange={setSignOutOpen} onConfirm={signOut} />
     </div>

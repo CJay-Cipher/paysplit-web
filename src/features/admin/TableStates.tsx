@@ -11,12 +11,13 @@ interface Props<T> {
   emptyTitle: string
   emptyDescription: string
   loadingLabel: string
+  emptyAction?: ReactNode
   skeletonRows?: number
   children: (data: Paged<T>) => ReactNode
 }
 
 /** The loading, error and empty states every admin table shares, on the ledger's white sheet. */
-export function TableStates<T>({ query, icon, emptyTitle, emptyDescription, loadingLabel, skeletonRows = 5, children }: Props<T>) {
+export function TableStates<T>({ query, icon, emptyTitle, emptyDescription, emptyAction, loadingLabel, skeletonRows = 5, children }: Props<T>) {
   if (query.isPending) {
     return (
       <LedgerSurface>
@@ -36,7 +37,7 @@ export function TableStates<T>({ query, icon, emptyTitle, emptyDescription, load
   if (query.data.items.length === 0) {
     return (
       <LedgerSurface>
-        <EmptyState icon={icon} title={emptyTitle} description={emptyDescription} />
+        <EmptyState icon={icon} title={emptyTitle} description={emptyDescription} action={emptyAction} />
       </LedgerSurface>
     )
   }

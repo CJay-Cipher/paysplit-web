@@ -14,6 +14,12 @@ interface SearchBoxProps {
 /** Search field that waits for a pause in typing before it asks the server. */
 export function SearchBox({ label, placeholder = 'Search', onSearch, className, defaultValue = '' }: SearchBoxProps) {
   const [value, setValue] = useState(defaultValue)
+  // The search in force can change from outside while the box stays on screen (a menu link back to the same page).
+  const [seen, setSeen] = useState(defaultValue)
+  if (seen !== defaultValue) {
+    setSeen(defaultValue)
+    if (defaultValue.trim() !== value.trim()) setValue(defaultValue)
+  }
   // Only a change of text is a new search. Pages hand over a new callback on every render, and searching again
   // for the same text would send them back to page 1.
   const send = useRef(onSearch)
@@ -21,6 +27,9 @@ export function SearchBox({ label, placeholder = 'Search', onSearch, className, 
   useEffect(() => {
     send.current = onSearch
   })
+  useEffect(() => {
+    sent.current = defaultValue.trim()
+  }, [defaultValue])
   useEffect(() => {
     const next = value.trim()
     if (next === sent.current) return

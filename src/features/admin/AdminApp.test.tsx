@@ -120,3 +120,62 @@ describe('admin overview', () => {
     expect(screen.getByText('No salary payments yet')).toBeInTheDocument()
   })
 })
+
+describe('admin users', () => {
+  const list = (data: unknown[]) => ({ data, pagination: { total: data.length, page: 1, limit: 10, pages: 1 } })
+  const account = { bankName: 'Access Bank', accountNumber: '6123456373', status: 'active' }
+  const users = [
+    { id: 'u1', firstName: 'Samuel', lastName: 'Osie', email: 's@example.com', kycStatus: 'approved', salaryAccount: account },
+    { id: 'u2', firstName: 'Fatima', lastName: 'Bello', email: 'f@example.com', kycStatus: 'action_required' },
+  ]
+  const replies: Record<string, [number, unknown]> = {
+    'GET /admin/me': [200, me],
+    'GET /admin/overview': [200, { totalUsers: 2, verifiedUsers: 1 }],
+    'GET /admin/users': [200, list(users)],
+    'GET /admin/users/u1/split-rules': [200, list([{ id: 'r1', name: 'Rent savings', priority: 1, method: 'percentage', value: 20, status: 'active', wallet: { name: 'Rent' } }])],
+  }
+
+  beforeEach(() => setAdminToken('boss', false))
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    clearAdminToken()
+  })
+
+  it('offers pay only to eligible users, and says why not for the rest', async () => {
+    mockApi(replies)
+    open('/admin/users')
+    expect((await screen.findAllByRole('button', { name: 'Pay salary to Samuel Osie' })).length).toBeGreaterThan(0)
+    expect(screen.queryByRole('button', { name: 'Pay salary to Fatima Bello' })).not.toBeInTheDocument()
+    expect(screen.getAllByText('Identity not verified yet').length).toBeGreaterThan(0)
+  })
+
+  it('reviews the account and active rules, and is plain that nothing can be sent', async () => {
+    mockApi(replies)
+    open('/admin/users')
+    const user = userEvent.setup()
+    await user.click((await screen.findAllByRole('button', { name: 'Pay salary to Samuel Osie' }))[0])
+    const dialog = await screen.findByRole('dialog')
+    expect(await within(dialog).findByText('Rent savings')).toBeInTheDocument()
+    expect(within(dialog).getByText('******6373 NGN')).toBeInTheDocument()
+    expect(within(dialog).getByText("Salary can't be sent from here yet.")).toBeInTheDocument()
+    expect(within(dialog).queryByRole('textbox')).not.toBeInTheDocument()
+  })
+
+  it('asks the server for the filter a tile stands for', async () => {
+    const api = mockApi(replies)
+    open('/admin/users')
+    const user = userEvent.setup()
+    await user.click(await screen.findByRole('button', { name: /Pending Verification/ }))
+    await vi.waitFor(() => expect(api.mock.calls.some(([url]) => url.includes('verification=unverified'))).toBe(true))
+    expect(screen.getByRole('tab', { name: 'Unverified' })).toHaveAttribute('aria-selected', 'true')
+  })
+
+  it('finds a user from the header search', async () => {
+    mockApi(replies)
+    open('/admin/settings')
+    const user = userEvent.setup()
+    await user.click(await screen.findByRole('button', { name: 'Search' }))
+    await user.type(screen.getByRole('combobox'), 'sam')
+    expect(await screen.findByRole('option', { name: /Samuel Osie/ })).toBeInTheDocument()
+  })
+})

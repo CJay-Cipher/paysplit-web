@@ -27,6 +27,7 @@ This is the build plan for the PaySplit **web app** (frontend only). It shows th
 | - | Fixes and polish | Ongoing |
 | 13 | Admin: access, shell and settings | Done |
 | 14 | Admin: overview and salary payments | Done |
+| 15 | Admin: Manage Users and pay review | Done |
 
 ## Stack (and why)
 
@@ -454,6 +455,21 @@ The admin dashboard was added to the scope here (PRD FR-29 to FR-33). It follows
 **Differences from the design:** no row checkboxes (there is nothing to do with a selection), and amounts have no minus sign, since a salary is money paid in.
 
 **Commit:** `feat(admin): overview and salary payments`
+
+---
+
+## Phase 15: Admin Manage Users and pay review (Done)
+
+**Delivers** (FR-30 user list and eligibility, FR-32 review only)
+- Totals that double as filters, then every user: search by name or email, All / Verified / Unverified, pages. The search, filter and page stay in the address, so going back keeps your place.
+- Table columns drop out as the screen narrows; phones get one card per person.
+- Pay salary is offered only to eligible users. Everyone else shows "Not eligible" and the reason.
+- Review salary dialog: salary account, expected amount, pay day and the active split rules in the order they run.
+- Header search (icon or Ctrl/⌘ K) for users and admin pages. The customer search now shares its dialog.
+
+**Not possible with this API:** an admin cannot send a salary (no admin pay-in endpoint) and there is no admin split-run history. The dialog says so and pretends nothing.
+
+**Commit:** `feat(admin): manage users and salary review`
 
 ---
 
