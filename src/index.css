@@ -202,13 +202,13 @@ html:has(.site-header) {
   from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: none; }
 }
-@keyframes nudge-next {
-  from { opacity: 0; transform: translateX(18px); }
-  to { opacity: 1; transform: none; }
+@keyframes deck-rise {
+  from { opacity: 0.4; transform: translateX(6px) rotate(var(--tilt, 2deg)); }
 }
-@keyframes nudge-prev {
-  from { opacity: 0; transform: translateX(-18px); }
-  to { opacity: 1; transform: none; }
+@keyframes deck-throw {
+  from { opacity: 1; transform: translateX(var(--from)) rotate(var(--tip)); }
+  60% { opacity: 0.85; }
+  to { opacity: 0; transform: translateX(var(--to)) rotate(var(--turn)); }
 }
 @keyframes drawer-in {
   from { transform: translateX(-100%); }

@@ -1,4 +1,4 @@
-import { useRef, useState, type PointerEvent } from 'react'
+import { useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from 'react'
 import { Bell, ChevronLeft, ChevronRight, Landmark, PiggyBank, Scissors, ShieldCheck, Sparkles, UserPlus, type LucideIcon } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { cn } from '@/lib/cn'
@@ -49,114 +49,193 @@ function buildSlides({ onboarding, unread, onOpenWizard }: NudgeCarouselProps): 
   return slides
 }
 
-/** A short list of "what to do next", based on what the user has already set up. Swipes on touch; never auto-rotates. */
+const ctaClass = '-mr-2 inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2 py-1 text-[13px] font-medium text-primary-300 hover:bg-white/10 focus-visible:outline-white max-[359px]:-mr-1.5 max-[359px]:px-1.5'
+const arrow = 'grid size-8 place-items-center rounded-full text-white/70 hover:bg-white/10 hover:text-white focus-visible:outline-white'
+/** Every card in the stack has the front card's box: the room on the right is for the edges fanned out behind it. */
+const box = 'absolute inset-y-0 left-0 right-5 rounded-t-[1.25rem] ring-1 ring-inset max-[359px]:right-4'
+const face = 'bg-gradient-to-b from-[#232f41] to-[#1b2432] ring-white/[0.16]'
+const padding = 'px-4 pt-3.5 max-[359px]:px-3 sm:px-5 sm:pt-4'
+
+/** What a card says. Only the front card is `live`: its copies behind and in flight cannot be used or read out. */
+function SlideBody({ slide, live }: { slide: Slide; live?: boolean }) {
+  const Icon = slide.icon
+  const Title = live ? 'h2' : 'p'
+  const cta = (
+    <>
+      {slide.cta} <ChevronRight className="size-4" aria-hidden />
+    </>
+  )
+  return (
+    <>
+      <div className="flex items-center justify-between gap-2">
+        <p className="flex items-center gap-1.5 whitespace-nowrap text-xs font-medium text-white/70">
+          <Icon className="size-4" aria-hidden /> {slide.label}
+        </p>
+        {!live ? (
+          <span className={ctaClass}>{cta}</span>
+        ) : slide.to ? (
+          <Link to={slide.to} className={ctaClass}>
+            {cta}
+          </Link>
+        ) : (
+          <button type="button" onClick={slide.onClick} className={ctaClass}>
+            {cta}
+          </button>
+        )}
+      </div>
+      <Title className="text-[15px] font-semibold leading-snug text-white sm:text-base">{slide.title}</Title>
+      <p className="text-[13px] leading-5 text-white/75">{slide.body}</p>
+    </>
+  )
+}
+
+/**
+ * A short list of "what to do next", based on what the user has already set up, held as a stack of cards.
+ * The front card can be pulled off by finger, pen or mouse; it never auto-rotates.
+ */
 export function NudgeCarousel(props: NudgeCarouselProps) {
   const slides = buildSlides(props)
   const [requested, setRequested] = useState(0)
-  // Which way the last move went, so the new slide enters from that side.
-  const [direction, setDirection] = useState<'next' | 'prev'>('next')
   const index = Math.min(requested, slides.length - 1)
   const slide = slides[index]
-  const Icon = slide.icon
-  const go = (next: number, dir: 'next' | 'prev') => {
-    setDirection(dir)
-    setRequested((next + slides.length) % slides.length)
+  const several = slides.length > 1
+  // The card on its way off the stack: what it said, where it was let go and which side it leaves by.
+  const [thrown, setThrown] = useState<{ slide: Slide; from: number; way: -1 | 1; turn: number } | null>(null)
+  const go = (next: number, way: -1 | 1, from = 0) => {
+    const target = (next + slides.length) % slides.length
+    if (target === index) return
+    setThrown((last) => ({ slide, from, way, turn: (last?.turn ?? 0) + 1 }))
+    setRequested(target)
   }
 
-  // Swiping, for fingers and pens: a mouse drag is left alone so the words can still be selected.
   const start = useRef<{ x: number; y: number } | null>(null)
+  // a drag must not also press whatever it started on
+  const dragged = useRef(false)
   const [drag, setDrag] = useState(0)
+  // With one card there is nothing underneath, so it only gives a little and springs back.
+  const offset = drag * (several ? 0.9 : 0.2)
+  // How far the front card has been pulled, 0 to 1: the cards behind straighten up as it goes.
+  const pull = several ? Math.min(Math.abs(drag) / 120, 1) : 0
+  const peek = several && drag ? slides[(index + (drag < 0 ? 1 : -1) + slides.length) % slides.length] : null
+
   const moved = (e: PointerEvent) => ({ x: e.clientX - start.current!.x, y: e.clientY - start.current!.y })
   const release = () => {
     start.current = null
     setDrag(0)
   }
-  const swipe = slides.length > 1 && {
+  const swipe = {
     onPointerDown: (e: PointerEvent) => {
-      if (e.pointerType !== 'mouse') start.current = { x: e.clientX, y: e.clientY }
+      dragged.current = false
+      // the main button only; a lone card leaves the mouse free to select its words
+      if (e.button > 0 || (!several && e.pointerType === 'mouse')) return
+      start.current = { x: e.clientX, y: e.clientY }
     },
     onPointerMove: (e: PointerEvent) => {
       if (!start.current) return
+      if (e.pointerType === 'mouse' && e.buttons === 0) return release()
       const { x, y } = moved(e)
-      setDrag(Math.abs(x) > Math.abs(y) ? x : 0)
+      const sideways = Math.abs(x) > Math.abs(y)
+      if (sideways && Math.abs(x) > 6 && !dragged.current) {
+        dragged.current = true
+        e.currentTarget.setPointerCapture?.(e.pointerId)
+      }
+      setDrag(dragged.current && sideways ? x : 0)
     },
     onPointerUp: (e: PointerEvent) => {
       if (!start.current) return
       const { x, y } = moved(e)
       release()
-      if (Math.abs(x) < 40 || Math.abs(x) < Math.abs(y)) return
-      if (x < 0) go(index + 1, 'next')
-      else go(index - 1, 'prev')
+      if (!several || Math.abs(x) < 40 || Math.abs(x) < Math.abs(y)) return
+      if (x < 0) go(index + 1, -1, x * 0.9)
+      else go(index - 1, 1, x * 0.9)
     },
     onPointerCancel: release,
+    onClickCapture: (e: MouseEvent) => {
+      // a click from the keyboard has no detail, and is always let through
+      if (!dragged.current || e.detail === 0) return
+      e.preventDefault()
+      e.stopPropagation()
+    },
+    onDragStart: (e: MouseEvent) => e.preventDefault(),
   }
 
-  const ctaClass = '-mr-2 inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-1 text-[13px] font-medium text-primary-300 hover:bg-white/10 focus-visible:outline-white'
-  const arrow = 'grid size-8 place-items-center rounded-full text-white/70 hover:bg-white/10 hover:text-white focus-visible:outline-white'
+  const behind = cn(box, 'origin-bottom-left', !drag && 'transition-[rotate,translate] duration-300 ease-out')
 
   return (
-    <section
-      aria-roledescription="carousel"
-      aria-label="Next steps"
-      {...swipe}
-      className={cn(
-        'flex touch-pan-y touch-pinch-zoom flex-col justify-between gap-3 overflow-hidden rounded-t-[1.25rem] bg-white/[0.07] px-4 pt-3.5 ring-1 ring-inset ring-white/10 backdrop-blur-md sm:px-5 sm:pt-4 lg:min-h-[196px]',
-        // a fixed height only when there are several messages, so the card does not jump between them
-        slides.length > 1 ? 'min-h-[176px] pb-2.5 sm:min-h-[156px]' : 'pb-4 sm:pb-5',
-      )}
-    >
-      <div
-        key={slide.id}
-        role="group"
-        aria-roledescription="slide"
-        aria-label={`${index + 1} of ${slides.length}`}
-        aria-live="polite"
-        // follows the finger a little, so the swipe is felt before it lands
-        style={drag ? { transform: `translateX(${drag / 2}px)` } : undefined}
-        className={cn('flex flex-col gap-2', !drag && 'transition-transform duration-150', direction === 'next' ? 'animate-[nudge-next_200ms_cubic-bezier(0.2,0.7,0.2,1)_backwards]' : 'animate-[nudge-prev_200ms_cubic-bezier(0.2,0.7,0.2,1)_backwards]')}
-      >
-        <div className="flex items-center justify-between gap-3">
-          <p className="flex items-center gap-2 text-xs font-medium text-white/70">
-            <Icon className="size-4" aria-hidden /> {slide.label}
-          </p>
-          {slide.to ? (
-            <Link to={slide.to} className={ctaClass}>
-              {slide.cta} <ChevronRight className="size-4" aria-hidden />
-            </Link>
-          ) : (
-            <button type="button" onClick={slide.onClick} className={ctaClass}>
-              {slide.cta} <ChevronRight className="size-4" aria-hidden />
-            </button>
-          )}
-        </div>
-        <h2 className="text-[15px] font-semibold leading-snug text-white sm:text-base">{slide.title}</h2>
-        <p className="text-[13px] leading-5 text-white/75">{slide.body}</p>
+    // --tilt is the slant of the first card behind; wide cards need less of it to show the same edge
+    <div className="relative pr-5 [--tilt:2.5deg] max-[359px]:pr-4 sm:[--tilt:1.3deg] lg:[--tilt:2.5deg]">
+      <div aria-hidden className={cn(behind, 'bg-[#182234] ring-white/[0.14]')} style={{ translate: `${12 - 6 * pull}px`, rotate: `calc(var(--tilt) * ${2 - pull})` }} />
+      <div aria-hidden className={cn(behind, 'overflow-hidden bg-[#1f2a3f] ring-white/[0.18]')} style={{ translate: `${6 - 6 * pull}px`, rotate: `calc(var(--tilt) * ${1 - pull})` }}>
+        {peek && (
+          <div className={cn('flex flex-col gap-2', padding)} style={{ opacity: pull }}>
+            <SlideBody slide={peek} />
+          </div>
+        )}
       </div>
 
-      {slides.length > 1 && (
-        <div className="flex items-center justify-between">
-          <button type="button" onClick={() => go(index - 1, 'prev')} aria-label="Previous step" className={arrow}>
-            <ChevronLeft className="size-4" aria-hidden />
-          </button>
-          <div className="flex items-center gap-1">
-            {slides.map((s, i) => (
-              <button
-                key={s.id}
-                type="button"
-                onClick={() => go(i, i >= index ? 'next' : 'prev')}
-                aria-label={`Show step ${i + 1}: ${s.title}`}
-                aria-current={i === index}
-                className="grid size-6 place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-white"
-              >
-                <span className={cn('h-1.5 rounded-full transition-[width,background-color] duration-200 ease-out', i === index ? 'w-5 bg-primary-400' : 'w-1.5 bg-white/35')} />
-              </button>
-            ))}
+      <section
+        aria-roledescription="carousel"
+        aria-label="Next steps"
+        {...swipe}
+        style={offset ? { transform: `translateX(${offset}px) rotate(${offset / 28}deg)` } : undefined}
+        className={cn(
+          'relative isolate z-10 flex origin-bottom touch-pan-y touch-pinch-zoom flex-col justify-between gap-3 lg:min-h-[196px]',
+          padding,
+          several && 'cursor-grab select-none active:cursor-grabbing',
+          // springs back when let go too soon
+          !drag && !thrown && 'transition-transform duration-300 ease-[cubic-bezier(0.2,0.9,0.3,1.3)]',
+          // a fixed height only when there are several messages, so the card does not jump between them
+          several ? 'min-h-[176px] pb-2.5 sm:min-h-[156px]' : 'pb-4 sm:pb-5',
+        )}
+      >
+        {/* the card's face: it comes forward out of the stack each time the message changes */}
+        <div
+          key={`face-${slide.id}`}
+          aria-hidden
+          className={cn('absolute inset-0 -z-10 origin-bottom-left animate-[deck-rise_280ms_ease-out_backwards] rounded-t-[1.25rem] shadow-[0_-8px_22px_-12px_rgb(0_0_0/0.8)] ring-1 ring-inset', face)}
+        />
+        <div key={slide.id} role="group" aria-roledescription="slide" aria-label={`${index + 1} of ${slides.length}`} aria-live="polite" className="flex origin-bottom-left animate-[deck-rise_280ms_ease-out_backwards] flex-col gap-2">
+          <SlideBody slide={slide} live />
+        </div>
+
+        {several && (
+          <div className="flex items-center justify-between">
+            <button type="button" onClick={() => go(index - 1, 1)} aria-label="Previous step" className={arrow}>
+              <ChevronLeft className="size-4" aria-hidden />
+            </button>
+            <div className="flex items-center gap-1">
+              {slides.map((s, i) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  onClick={() => go(i, i > index ? -1 : 1)}
+                  aria-label={`Show step ${i + 1}: ${s.title}`}
+                  aria-current={i === index}
+                  className="grid size-6 place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-white"
+                >
+                  <span className={cn('h-1.5 rounded-full transition-[width,background-color] duration-200 ease-out', i === index ? 'w-5 bg-primary-400' : 'w-1.5 bg-white/35')} />
+                </button>
+              ))}
+            </div>
+            <button type="button" onClick={() => go(index + 1, -1)} aria-label="Next step" className={arrow}>
+              <ChevronRight className="size-4" aria-hidden />
+            </button>
           </div>
-          <button type="button" onClick={() => go(index + 1, 'next')} aria-label="Next step" className={arrow}>
-            <ChevronRight className="size-4" aria-hidden />
-          </button>
+        )}
+      </section>
+
+      {thrown && (
+        <div
+          key={thrown.turn}
+          aria-hidden
+          inert
+          onAnimationEnd={() => setThrown(null)}
+          style={{ '--from': `${thrown.from}px`, '--tip': `${thrown.from / 28}deg`, '--to': `${thrown.way * 105}%`, '--turn': `${thrown.way * 14}deg` } as CSSProperties}
+          className={cn(box, face, padding, 'pointer-events-none z-20 flex origin-bottom animate-[deck-throw_340ms_cubic-bezier(0.3,0.6,0.4,1)_forwards] flex-col gap-2 shadow-[0_-8px_28px_-10px_rgb(0_0_0/0.85)]')}
+        >
+          <SlideBody slide={thrown.slide} />
         </div>
       )}
-    </section>
+    </div>
   )
 }
