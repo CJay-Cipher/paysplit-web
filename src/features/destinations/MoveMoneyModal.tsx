@@ -44,10 +44,13 @@ function MoveForm({ wallet, onClose }: { wallet: Wallet; onClose: () => void }) 
   const [touched, setTouched] = useState(false)
   const [reviewing, setReviewing] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
+  // Moving reloads the wallet before the dialog closes, so keep the balance the move was made from.
+  const [heldBalance, setHeldBalance] = useState<number | null>(null)
+  const balance = heldBalance ?? wallet.balance
 
   const kobo = nairaToKobo(amount)
   const error =
-    kobo === null || kobo <= 0 ? 'Enter an amount greater than ₦0' : kobo > wallet.balance ? `You can move at most ${formatKobo(wallet.balance)}` : undefined
+    kobo === null || kobo <= 0 ? 'Enter an amount greater than ₦0' : kobo > balance ? `You can move at most ${formatKobo(balance)}` : undefined
 
   const review = () => {
     setTouched(true)
@@ -59,11 +62,13 @@ function MoveForm({ wallet, onClose }: { wallet: Wallet; onClose: () => void }) 
   const submit = async () => {
     if (error || kobo === null) return
     setFormError(null)
+    setHeldBalance(balance)
     try {
       await move.mutateAsync(kobo)
       toast.success(`${formatKobo(kobo)} moved to your salary account.`)
       onClose()
     } catch (e) {
+      setHeldBalance(null)
       setReviewing(false)
       setFormError(e instanceof ApiError && e.code === 'INSUFFICIENT_BALANCE' ? 'This wallet does not have enough balance for that amount.' : errorMessage(e))
     }
@@ -79,7 +84,7 @@ function MoveForm({ wallet, onClose }: { wallet: Wallet; onClose: () => void }) 
             ['To', to ? `Salary account, ${to}` : 'Your salary account'],
             ['Amount', formatKobo(kobo)],
             ['Fees', 'None. This is a move between your own accounts.'],
-            ['Wallet balance after', formatKobo(wallet.balance - kobo)],
+            ['Wallet balance after', formatKobo(balance - kobo)],
           ].map(([label, value]) => (
             <div key={label} className="flex items-start justify-between gap-4 px-4 py-3">
               <dt className="text-muted">{label}</dt>
@@ -112,14 +117,14 @@ function MoveForm({ wallet, onClose }: { wallet: Wallet; onClose: () => void }) 
     >
       <div className="rounded-control bg-panel px-4 py-3">
         <p className="text-[13px] text-muted">Available in wallet</p>
-        <p className="text-lg font-semibold">{formatKobo(wallet.balance)}</p>
+        <p className="text-lg font-semibold">{formatKobo(balance)}</p>
       </div>
       <FormError message={formError} />
       <Field label="Amount" error={touched ? error : undefined}>
         <MoneyInput value={amount} onValueChange={setAmount} autoFocus={!isTouch()} />
       </Field>
-      {wallet.balance > 0 && (
-        <button type="button" className="self-start text-sm font-medium text-action-ink hover:underline" onClick={() => setAmount(koboToNairaInput(wallet.balance))}>
+      {balance > 0 && (
+        <button type="button" className="self-start text-sm font-medium text-action-ink hover:underline" onClick={() => setAmount(koboToNairaInput(balance))}>
           Move everything
         </button>
       )}
@@ -127,7 +132,7 @@ function MoveForm({ wallet, onClose }: { wallet: Wallet; onClose: () => void }) 
         <Button variant="outline" size="lg" onClick={onClose}>
           Cancel
         </Button>
-        <Button type="submit" size="lg" disabled={wallet.balance <= 0}>
+        <Button type="submit" size="lg" disabled={balance <= 0}>
           Review
         </Button>
       </div>

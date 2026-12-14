@@ -11,6 +11,7 @@ import { useIdentityLocked } from '@/features/kyc/useIdentityLocked'
 import { VerifyFirst } from '@/features/kyc/VerifyFirst'
 import { useAllRules } from '@/features/rules/api'
 import { previewRun } from '@/features/rules/preview'
+import type { SplitRule } from '@/features/rules/types'
 import { useSplitRun } from '@/features/splits/api'
 import { RunBody } from '@/features/splits/SplitRunDetailModal'
 import { useRunSplit, useSalaryAccount } from './api'
@@ -61,19 +62,25 @@ function Review({ busy, setBusy, onCancel, onDone, onClose }: { busy: boolean; s
   const account = useSalaryAccount()
   const [error, setError] = useState<ReturnType<typeof runSplitError> | null>(null)
 
+  // Running reloads the rules and balance before the result shows, so keep what was confirmed.
+  const [held, setHeld] = useState<{ rules: SplitRule[]; balance: number } | null>(null)
+
   const loading = rules.isPending || account.isPending
   const failed = rules.isError || account.isError
-  const balance = account.data?.balance ?? 0
-  const preview = rules.data ? previewRun(rules.data, balance) : null
+  const balance = held?.balance ?? account.data?.balance ?? 0
+  const shownRules = held?.rules ?? rules.data
+  const preview = shownRules ? previewRun(shownRules, balance) : null
   const skipped = preview?.rows.filter((r) => !r.runs).length ?? 0
 
   const confirm = async () => {
     setError(null)
     setBusy(true)
+    if (rules.data) setHeld({ rules: rules.data, balance })
     try {
       const res = await run.mutateAsync()
       onDone(runIdOf(res))
     } catch (e) {
+      setHeld(null)
       setError(runSplitError(e))
     } finally {
       setBusy(false)

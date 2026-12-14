@@ -1,7 +1,7 @@
 import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query'
 import { z } from 'zod'
 import { request } from '@/lib/api'
-import { useRefreshAfterChange } from '@/lib/invalidate'
+import { useRefreshAfterChange, useRefreshAfterDelete } from '@/lib/invalidate'
 import { isRaw, str } from '@/lib/loose'
 import { listOf, toActivity, toBeneficiary, toWallet } from './normalize'
 import { FALLBACK_ACCENTS, type AccentColor, type ActivityItem, type Bank, type Beneficiary, type Category, type Wallet } from './types'
@@ -142,8 +142,8 @@ export const useUpdateWallet = (id: string) => {
 }
 
 export const useDeleteWallet = () => {
-  const refresh = useRefreshAfterChange()
-  return useMutation({ mutationFn: (id: string) => request('/wallets/' + id, { method: 'DELETE' }), onSuccess: refresh })
+  const refresh = useRefreshAfterDelete()
+  return useMutation({ mutationFn: (id: string) => request('/wallets/' + id, { method: 'DELETE' }), onSuccess: (_, id) => refresh(walletKeys.one(id)) })
 }
 
 export const useMoveMoney = (id: string) => {
@@ -244,6 +244,6 @@ export const useUpdateBeneficiary = (id: string) => {
 }
 
 export const useDeleteBeneficiary = () => {
-  const refresh = useRefreshAfterChange()
-  return useMutation({ mutationFn: (id: string) => request('/beneficiaries/' + id, { method: 'DELETE' }), onSuccess: refresh })
+  const refresh = useRefreshAfterDelete()
+  return useMutation({ mutationFn: (id: string) => request('/beneficiaries/' + id, { method: 'DELETE' }), onSuccess: (_, id) => refresh(beneficiaryKeys.one(id)) })
 }

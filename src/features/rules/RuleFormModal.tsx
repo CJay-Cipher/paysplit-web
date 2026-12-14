@@ -131,8 +131,8 @@ interface Dest {
 function RuleForm({
   rule,
   preset,
-  summary,
-  rules,
+  summary: latestSummary,
+  rules: latestRules,
   wallets,
   beneficiaries,
   onClose,
@@ -149,6 +149,10 @@ function RuleForm({
   const create = useCreateRule()
   const update = useUpdateRule(rule?.id ?? '')
   const [formError, setFormError] = useState<string | null>(null)
+  // Saving reloads the rules and totals before the dialog closes, and by then they count this very
+  // rule. Check against what the form had when saving began, or it reports a clash with itself.
+  const [held, setHeld] = useState<{ summary: RuleSummary; rules: SplitRule[] } | null>(null)
+  const { summary, rules } = held ?? { summary: latestSummary, rules: latestRules }
   const baseline = summary.baselineSalary
 
   const nextPriority = Math.min(100, rules.reduce((max, r) => Math.max(max, r.priority), 0) + 1)
@@ -212,6 +216,7 @@ function RuleForm({
       value: amount,
       status: values.active ? 'active' : 'paused',
     }
+    setHeld({ summary, rules })
     try {
       if (rule) {
         await update.mutateAsync(input)
@@ -222,6 +227,7 @@ function RuleForm({
       }
       onClose()
     } catch (e) {
+      setHeld(null)
       setFormError(ruleErrorMessage(e))
     }
   })

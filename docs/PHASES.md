@@ -501,6 +501,15 @@ While loading, the Split runs table showed a list with round avatars. It now has
 **Fix 48. Admin table skeletons (Done)**
 The five admin tables (users, recent users, salary payments, split rules, recipients) loaded as the same list with avatars. Each now loads with its own headings, columns and phone rows. Checked with mock data at 390, 768 and 1440.
 
+**Fix 49. No false error while a rule saves (Done)**
+Just before the rule dialog closed, it could show "This destination already has a rule" (or an over-allocation warning) about the rule being saved: the rules and totals reload first, and the form checked itself against them. The form now keeps the figures it had until the save ends.
+
+**Fix 50. Steady figures while money moves (Done)**
+"Move to Salary Account" and "Run split now?" had the same flash: just before closing they reloaded and showed the new balance as if it were the starting one (a negative "balance after", or rules marked as skipped). Both now keep the figures that were confirmed.
+
+**Fix 51. No "couldn't load" after a delete (Done)**
+Deleting a wallet or recipient could show "We couldn't load this wallet" (or recipient) just before returning to the list, because the page asked for the deleted item again. It is no longer asked for.
+
 ## Phase 13: Admin access, shell and settings (Done)
 
 The admin dashboard was added to the scope here (PRD FR-29 to FR-33). It follows the Figma layout, drawn with the web app's components.
