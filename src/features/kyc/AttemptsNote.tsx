@@ -1,4 +1,6 @@
+import { Clock } from 'lucide-react'
 import { formatDateTime } from '@/lib/format'
+import { Callout } from './Callout'
 import { isLater } from './status'
 
 interface Props {
@@ -17,10 +19,18 @@ export function AttemptsNote({ remaining, retryAt, hitLimit, showBelow, daily }:
   // A retry time that has passed means a count of zero is out of date.
   if (hitLimit || (remaining === 0 && (later || !retryAt))) {
     return (
-      <p role="status" className="rounded-control bg-warning-tint px-3.5 py-3 text-sm text-warning-ink">
-        You have used all your attempts{daily ? ' for today' : ''}.{' '}
-        {later ? `You can try again after ${formatDateTime(retryAt!)}.` : daily ? 'The limit is daily, so a few hours may not be enough. Try again tomorrow.' : 'Try again later.'}
-      </p>
+      <Callout icon={Clock} tone="warning" role="status" title={daily ? 'No attempts left today' : 'No attempts left'}>
+        {later ? (
+          <>
+            {/* The date and time stay together, so "AM" is never left on a line of its own. */}
+            You can try again after <span className="whitespace-nowrap">{formatDateTime(retryAt!).replace(' | ', ' at ')}.</span>
+          </>
+        ) : daily ? (
+          'The limit is daily, so a few hours may not be enough. Try again tomorrow.'
+        ) : (
+          'Try again later.'
+        )}
+      </Callout>
     )
   }
   if (!remaining || remaining >= showBelow) return null

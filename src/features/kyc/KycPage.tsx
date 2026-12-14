@@ -21,13 +21,14 @@ import { failureText, isKycApproved, kycState, kycStatusInfo } from './status'
 import { StepShell } from './StepShell'
 
 type StepId = 'profile' | 'identity' | 'liveness'
-const steps: { id: StepId; title: string; body: string; icon: LucideIcon }[] = [
-  { id: 'profile', title: 'Profile Basics', body: 'Country and phone number', icon: UserRound },
-  { id: 'identity', title: 'Identity Verification', body: 'Your ID', icon: IdCard },
-  { id: 'liveness', title: 'Biometrics Liveness', body: 'A quick selfie', icon: ScanFace },
+// `short` is the title on phones, where three full titles would each break over two lines.
+const steps: { id: StepId; title: string; short: string; body: string; icon: LucideIcon }[] = [
+  { id: 'profile', title: 'Profile Basics', short: 'Profile', body: 'Country and phone number', icon: UserRound },
+  { id: 'identity', title: 'Identity Verification', short: 'Identity', body: 'Your ID', icon: IdCard },
+  { id: 'liveness', title: 'Biometrics Liveness', short: 'Selfie', body: 'A quick selfie', icon: ScanFace },
 ]
 
-const LAYOUT = 'mx-auto grid w-full max-w-[600px] gap-4 sm:gap-5 lg:max-w-[880px] lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-6'
+const LAYOUT = 'mx-auto grid w-full max-w-[600px] gap-4 sm:gap-5 lg:max-w-[980px] lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-7'
 
 // A white card with a solid shield and one bar per check: it looks official without competing with the form.
 const statusLooks: Record<ReturnType<typeof kycStatusInfo>['tone'], { ink: string; tint: string; mark: ShieldMark }> = {
@@ -128,7 +129,7 @@ export default function KycPage() {
                       className={cn(
                         'absolute top-[17px] h-px w-[calc(150%-70px)] lg:left-7 lg:top-12 lg:h-4 lg:w-px',
                         i === 0 ? 'left-[44px]' : 'left-[calc(50%+26px)]',
-                        complete ? 'bg-success-ink' : 'bg-gray-200',
+                        complete ? 'bg-success-ink/70' : 'bg-gray-200',
                       )}
                     />
                   )}
@@ -150,15 +151,20 @@ export default function KycPage() {
                         complete ? 'bg-success-ink text-white' : current ? 'bg-action text-white' : 'bg-surface text-muted ring-1 ring-inset ring-line',
                       )}
                     >
-                      {complete ? <Check className="size-[18px]" strokeWidth={3} aria-hidden /> : <Icon className="size-[18px]" aria-hidden />}
+                      <Icon className="size-[18px]" aria-hidden />
                       {locked && (
                         <span aria-hidden className="absolute -bottom-0.5 -right-0.5 grid size-4 place-items-center rounded-full bg-surface text-muted ring-1 ring-line">
                           <Lock className="size-2.5" />
                         </span>
                       )}
                     </span>
-                    <span className="flex flex-col max-sm:max-w-[88px]">
-                      <span className={cn('text-xs leading-4 sm:text-sm sm:leading-5', current ? 'font-semibold text-action-ink' : complete ? 'font-medium text-ink' : 'text-muted')}>{s.title}</span>
+                    <span className="flex min-w-0 flex-col">
+                      <span className={cn('text-xs leading-4 sm:text-sm sm:leading-5', current ? 'font-semibold text-action-ink' : complete ? 'font-medium text-ink' : 'text-muted')}>
+                        <span aria-hidden className="sm:hidden">
+                          {s.short}
+                        </span>
+                        <span className="max-sm:sr-only">{s.title}</span>
+                      </span>
                       <span className={cn('text-xs', note.flagged ? 'text-warning-ink' : 'text-muted', !note.flagged && !complete && 'max-sm:sr-only')}>{note.text}</span>
                       {locked && <span className="sr-only">Locked until the earlier steps are done</span>}
                     </span>
@@ -179,7 +185,7 @@ export default function KycPage() {
                   <span className={cn('block text-[15px] font-semibold leading-5', look.ink)}>{overall.label}</span>
                 </p>
               </div>
-              <div aria-hidden className="mt-3 flex gap-1.5">
+              <div aria-hidden className="mt-3 flex gap-1.5 max-lg:hidden">
                 {steps.map((s) => (
                   <span key={s.id} className={cn('h-1 flex-1 rounded-full', done[s.id] ? 'bg-success-ink' : 'bg-gray-100')} />
                 ))}
@@ -269,8 +275,8 @@ export default function KycPage() {
             </div>
           </div>
           {!allDone && (
-            <p className="flex items-center justify-center gap-2 border-t border-line bg-gray-50 px-4 py-3 text-xs font-medium text-ink-soft">
-              <SecureShield mark="lock" className="size-5 shrink-0 text-success-ink" />
+            <p className="flex items-center justify-center gap-1.5 border-t border-line px-4 py-3 text-xs text-muted">
+              <SecureShield mark="lock" className="size-4 shrink-0 text-success-ink" />
               Protected by an encrypted connection
             </p>
           )}
@@ -434,7 +440,7 @@ function KycSkeleton() {
               <Skeleton className="h-3.5 w-20" />
             </div>
           </div>
-          <div className="mt-3 flex gap-1.5">
+          <div className="mt-3 flex gap-1.5 max-lg:hidden">
             {steps.map((step) => (
               <span key={step.id} className="h-1 flex-1 rounded-full bg-gray-100" />
             ))}
@@ -463,7 +469,7 @@ function KycSkeleton() {
           ))}
           <Skeleton className="h-11 w-full rounded-control sm:h-12" />
         </div>
-        <div className="flex justify-center border-t border-line bg-gray-50 px-4 py-3">
+        <div className="flex justify-center border-t border-line px-4 py-3">
           <Skeleton className="h-4 w-56" />
         </div>
       </div>

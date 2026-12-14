@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
-import { ArrowRight, Check, Globe, IdCard, Landmark, type LucideIcon } from 'lucide-react'
+import { ArrowRight, Check, Globe, IdCard, Landmark, ShieldCheck, type LucideIcon } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Field, Input } from '@/components/ui/Field'
 import { FormError } from '@/components/ui/Feedback'
@@ -9,13 +9,14 @@ import { ApiError, errorMessage } from '@/lib/api'
 import { cn } from '@/lib/cn'
 import { kycApi } from './api'
 import { AttemptsNote } from './AttemptsNote'
+import { Callout } from './Callout'
 import type { Country, Region } from './countries'
 import { DocumentForm } from './DocumentForm'
 import { failureText, isLater } from './status'
 import { StepShell } from './StepShell'
 
 const REGIONS: { value: Region; title: string; body: string; icon: LucideIcon }[] = [
-  { value: 'nigeria', title: 'Nigeria Identity', body: 'BVN or NIN', icon: Landmark },
+  { value: 'nigeria', title: 'Nigeria ID', body: 'BVN or NIN', icon: Landmark },
   { value: 'international', title: 'International ID', body: 'Passport or licence', icon: Globe },
 ]
 
@@ -85,7 +86,7 @@ export function IdentityStep({ country, done, attemptsRemaining, retryAvailableA
                 </span>
               )}
               <span className="flex min-w-0 flex-col">
-                <span className="text-sm font-semibold text-ink">{title}</span>
+                <span className="text-sm font-semibold text-ink max-[359px]:text-[13px]">{title}</span>
                 <span className="text-xs text-muted sm:text-[13px]">{body}</span>
               </span>
             </button>
@@ -93,7 +94,7 @@ export function IdentityStep({ country, done, attemptsRemaining, retryAvailableA
         })}
       </div>
 
-      {done && <p className="rounded-control bg-success-tint px-3.5 py-3 text-sm text-success-ink">Your identity is already verified.</p>}
+      {done && <Callout icon={ShieldCheck} tone="success" title="Your identity is already verified." />}
 
       {mismatch ? (
         <div className="flex flex-col items-start gap-3 rounded-2xl bg-panel p-4">

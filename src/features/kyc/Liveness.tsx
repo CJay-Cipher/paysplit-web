@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { Camera, ImageUp, ScanFace } from 'lucide-react'
+import { AlertTriangle, Camera, CameraOff, ImageUp, ScanFace } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { cn } from '@/lib/cn'
+import { Callout } from './Callout'
 import { fitImage, MAX_IMAGE_BYTES } from './image'
 
 interface LivenessProps {
@@ -97,9 +98,9 @@ export function Liveness({ busy, onCapture }: LivenessProps) {
       </div>
       <p className="text-center text-[13px] leading-5 text-muted">Face inside the oval, good light, no hat or glasses.</p>
       {problem && (
-        <p role="alert" className="max-w-[44ch] text-center text-sm text-danger-ink">
+        <Callout icon={noCamera ? CameraOff : AlertTriangle} tone="warning" role="alert">
           {problem}
-        </p>
+        </Callout>
       )}
       <div className="flex w-full flex-col gap-2.5">
         {!noCamera && (

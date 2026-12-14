@@ -114,7 +114,7 @@ describe('KycPage', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Your last check did not pass. We could not find a record')
     expect(screen.queryByText(/IDENTITY_NOT_FOUND/)).not.toBeInTheDocument()
-    expect(screen.getByRole('status')).toHaveTextContent('You can try again after')
+    expect(screen.getByRole('status')).toHaveTextContent(/No attempts left todayYou can try again after .+ at \d/)
     expect(screen.getByRole('button', { name: /verify bvn/i })).toBeDisabled()
   })
 
@@ -126,7 +126,7 @@ describe('KycPage', () => {
     renderWithProviders(<KycPage />)
 
     expect(await screen.findByRole('button', { name: /verify bvn/i })).toBeEnabled()
-    expect(screen.queryByText(/used all your attempts/) !== null).toBe(noted)
+    expect(screen.queryByText(/no attempts left today/i) !== null).toBe(noted)
   })
 
   it('says the limit is daily when a try is refused, and reads the status again', async () => {
