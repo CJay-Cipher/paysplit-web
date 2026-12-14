@@ -429,6 +429,48 @@ A dialog's title and close button are now fixed at the top and only the content 
 **Fix 28. No keyboard on opening a dialog (Done)**
 On touch screens, dialogs and the password panel no longer jump into a text field, so the phone keyboard stays shut until a field is tapped. With a mouse or keyboard the first field is still focused. Search still opens ready to type.
 
+**Fix 29. Dashboard banner and balance card (Done)**
+The banner's text, buttons and next-step card now share the left and right edges of the cards below (they sat about 15px further in). The salary balance is on its own card: the figure with hide, the bank and masked number with a copy button (copies the full number), "Run split now" and "Account details", and the demo credit button in the corner.
+
+**Fix 30. Next-step cards as a deck (Done)**
+The waiting cards fan out to the right of the front one, each tilted a little. Pull the front card by finger, pen or mouse and it tilts with you while the card behind straightens and shows the next step; let go far enough and it is thrown off, otherwise it springs back. The arrows and dots play the same throw. A drag that starts on the card's link does not open it.
+
+**Fix 31. Floating bottom menu (Done)**
+The phone menu (customer and admin) is a shorter pill held off the bottom and sides.
+
+**Fix 32. Sign-in screens (Done)**
+Every box shows a sample or a short hint of what to type. The links between the two sign-ins now read "Sign in as admin" and "Sign in as user". The admin sign-in and password screens sit straight on the page, with no card behind them.
+
+**Fix 33. Recent activity heading (Done)**
+Between 1024 and 1279 wide its search and filter drop under the heading, so the heading stays on one line.
+
+**Fix 34. Setup flow redesign (Done)**
+- **Banner:** "Finish your setup", a small progress ring and one line saying what comes next.
+- **Checklist dialog ("Complete your setup"):** a progress summary, then the three steps on a line with the current one highlighted and its button under the words; the salary, wallets, recipients and rules already added are ticked off.
+- **Step screens ("Set up your splits"):** labelled step markers at every width, tidy lists with loading, empty and retry states, and Back and Next pinned to the foot of the dialog.
+- The progress ring and its percentage fill up when a dialog opens (not when reduced motion is on).
+- The greeting dialogs no longer open with their main button looking selected.
+- A finished step keeps its own icon, filled in, in place of a tick, joined by a darker green line.
+- **Verify-first notice:** inside setup it is a note in the step, not a second dialog on top. Where it is a dialog of its own (move money, run split, demo credit, new rule or recipient) it is now small and compact.
+
+**Fix 35. KYC page (Done)**
+- The step column is wider on desktop, and a finished step keeps its own icon, filled in.
+- On phones the steps are "Profile", "Identity" and "Selfie", so none of them wraps, and the region card reads "Nigeria ID".
+- The "no attempts left" notice has an icon and a title, and its date and time stay together. A camera problem and "already verified" use the same kind of notice.
+- The encrypted-connection line under the form is quieter, and the progress bars show only where the steps sit beside the form.
+
+**Fix 36. Removing a profile photo asks first (Done)**
+It used to delete on one tap with no way back.
+
+**Fix 37. Shorter top bar (Done)**
+52px on phones and 56px from tablet width (customer and admin).
+
+**Fix 38. Nothing sticks out of its card or the screen (Done)**
+- Page numbers become "Page 5 of 235" between two arrows on phones.
+- The white panel at the foot of the History card follows the card's round corners, with no stray line.
+- Very large balances and long names no longer widen the wallet cards or the recipient page.
+- The dashboard's activity table cuts long names short and shows References from 1280 wide.
+
 ## Phase 13: Admin access, shell and settings (Done)
 
 The admin dashboard was added to the scope here (PRD FR-29 to FR-33). It follows the Figma layout, drawn with the web app's components.
