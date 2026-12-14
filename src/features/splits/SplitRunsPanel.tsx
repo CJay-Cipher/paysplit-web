@@ -13,7 +13,7 @@ import type { SplitRun } from './normalize'
 
 const triggerLabel = (t: SplitRun['trigger']) => (t === 'manual' ? 'Run now' : t === 'scheduled' ? 'Payday' : 'Split run')
 const counts = (r: SplitRun) =>
-  r.applied === null && r.skipped === null ? '-' : `${r.applied ?? 0} applied${r.skipped ? `, ${r.skipped} skipped` : ''}`
+  r.applied !== null ? `${r.applied} applied${r.skipped ? `, ${r.skipped} skipped` : ''}` : r.skipped === null ? '-' : r.skipped ? `${r.skipped} skipped` : 'None skipped'
 
 export function SplitRunsPanel() {
   const [page, setPage] = useState(1)

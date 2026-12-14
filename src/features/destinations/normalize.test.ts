@@ -54,6 +54,12 @@ describe('categoryIcon', () => {
   })
 })
 
+describe('wallet totals from the live API', () => {
+  it('reads them from stats', () => {
+    expect(toWallet({ id: 'w1', stats: { totalAllocated: 40_000_000, totalMovedBack: 0 } })).toMatchObject({ totalAllocated: 40_000_000, totalMovedBack: 0 })
+  })
+})
+
 describe('listOf', () => {
   it('accepts arrays and envelopes', () => {
     expect(listOf([{ id: 1 }])).toHaveLength(1)

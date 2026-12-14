@@ -1,4 +1,25 @@
-import { toTransaction, toTransactionDetailResponse } from './normalize'
+import { toTransaction, toTransactionDetail, toTransactionDetailResponse } from './normalize'
+
+// Shapes copied from the live API.
+describe('transaction details from the live API', () => {
+  it('reads who was paid and where', () => {
+    const d = toTransactionDetail({
+      id: 't1',
+      type: 'beneficiary_payout',
+      title: 'Transfer to Ada Obi',
+      direction: 'out',
+      signedAmount: -5_000_000,
+      destination: { type: 'beneficiary', id: 'b1', name: 'Ada Obi' },
+      recipient: { name: 'Ada Obi', type: 'beneficiary', bankName: 'Access bank', maskedAccountNumber: '*****6789' },
+    })
+    expect(d).toMatchObject({ to: 'Ada Obi', toBank: 'Access bank', toAccount: '*****6789', from: 'Salary account' })
+  })
+
+  it('reads the payer of a salary', () => {
+    const d = toTransactionDetail({ id: 't2', type: 'salary_credit', title: 'Transfer from Acme Ltd', direction: 'in', signedAmount: 100, recipient: { name: 'Salary Account', type: 'salary_account', bankName: null } })
+    expect(d).toMatchObject({ to: 'Salary account', from: 'Acme Ltd', toBank: null })
+  })
+})
 
 describe('transaction normalizers', () => {
   it('uses signedAmount for direction and amount', () => {

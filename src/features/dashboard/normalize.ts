@@ -29,9 +29,16 @@ export function toIncome(raw: unknown): Income | null {
 
 function fundStatus(value: string | null): FundStatus {
   const v = (value ?? '').toLowerCase()
-  if (v === 'funded' || v === 'sufficient' || v === 'ready') return 'funded'
+  if (v === 'funded' || v === 'available' || v === 'sufficient' || v === 'ready') return 'funded'
   if (v === 'insufficient' || v === 'low' || v === 'underfunded') return 'insufficient'
   return 'unavailable'
+}
+
+/** The server splits a salary as it lands, so the message can say what happened. Null when it did not run. */
+export function toCreditSplit(raw: unknown): 'split' | 'skipped' | null {
+  const run = isRaw(raw) && raw.autoSplit === true ? obj(raw, 'splitRun') : null
+  if (!run || str(run, 'status') === 'failed') return null
+  return Array.isArray(run.skipped) && run.skipped.length > 0 ? 'skipped' : 'split'
 }
 
 export function toSummary(raw: unknown): DashboardSummary {

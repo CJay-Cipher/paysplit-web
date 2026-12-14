@@ -480,6 +480,9 @@ Toasts show just under the top bar instead of at the foot of the screen.
 **Fix 41. Rules show where the money goes (Done)**
 The live API nests a rule's wallet or recipient under `destination`, which the app did not read. The rules table and split preview showed "Wallet" or "Beneficiary" instead of the name, Edit lost the chosen destination, and a second rule could be added for one that already had a rule. Found by testing on the live account.
 
+**Fix 42. More of the live replies are read (Done)**
+Found by running a salary and two splits on the live account. Split runs show the amount split, and a run with skipped rules no longer counts as successful. Transfer details show the recipient's bank and account, and a salary shows who paid it. Wallet pages show the totals allocated and moved back. Fund status reads "available". The salary message says when the split ran, the split result appears without a second request, and the chart no longer marks payments to recipients as negative money.
+
 ## Phase 13: Admin access, shell and settings (Done)
 
 The admin dashboard was added to the scope here (PRD FR-29 to FR-33). It follows the Figma layout, drawn with the web app's components.

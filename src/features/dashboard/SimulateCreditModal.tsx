@@ -14,6 +14,7 @@ import { VerifyFirst } from '@/features/kyc/VerifyFirst'
 import { isTouch } from '@/lib/touch'
 import { useSimulateCredit } from './api'
 import { simulateError } from './errors'
+import { toCreditSplit } from './normalize'
 
 const schema = z.object({
   amount: z.string().refine((v) => {
@@ -57,8 +58,9 @@ function SimulateForm({ onClose }: { onClose: () => void }) {
     setFormError(null)
     const amount = nairaToKobo(values.amount) ?? 0
     try {
-      await simulate.mutateAsync({ amount, senderName: values.senderName.trim(), narration: values.narration.trim() || 'Salary' })
-      toast.success(`${formatKobo(amount)} credited to your salary account.`)
+      const split = toCreditSplit(await simulate.mutateAsync({ amount, senderName: values.senderName.trim(), narration: values.narration.trim() || 'Salary' }))
+      const credited = `${formatKobo(amount)} credited`
+      toast.success(split === 'split' ? `${credited} and split by your rules.` : split === 'skipped' ? `${credited}. Your split ran, but some rules were skipped.` : `${credited} to your salary account.`)
       onClose()
     } catch (e) {
       setFormError(simulateError(e))

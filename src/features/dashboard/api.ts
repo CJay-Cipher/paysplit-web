@@ -1,10 +1,12 @@
-import { useMutation, useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { z } from 'zod'
 import { request } from '@/lib/api'
 import { useRefreshAfterChange } from '@/lib/invalidate'
 import { isRaw } from '@/lib/loose'
 import { useAuth } from '@/features/auth/auth-context'
 import { onboardingSchema } from '@/features/auth/schemas'
+import { splitRunKey } from '@/features/splits/api'
+import { toSplitRunDetail } from '@/features/splits/normalize'
 import { toCashFlow, toIncome, toSalaryAccount, toSummary } from './normalize'
 import type { CashFlow, DashboardSummary, Income, SalaryAccount } from './types'
 
@@ -70,10 +72,16 @@ export const useSaveIncome = () => {
 
 export const useRunSplit = () => {
   const refresh = useRefreshAfterChange()
+  const qc = useQueryClient()
   return useMutation({
     mutationFn: () => request('/split-runs', { method: 'POST', timeoutMs: 45_000, schema: unknownSchema }),
-    onSuccess: async () => {
+    onSuccess: async (reply) => {
       await refresh()
+      // The reply is the whole run, so the result can show without asking for it again.
+      if (isRaw(reply) && Array.isArray(reply.transactions)) {
+        const run = toSplitRunDetail(reply)
+        if (run.id) qc.setQueryData(splitRunKey(run.id), run)
+      }
     },
   })
 }

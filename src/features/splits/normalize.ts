@@ -28,24 +28,36 @@ export interface SplitRunDetail extends SplitRun {
   skippedRules: SkippedRule[]
 }
 
+/** Skipped rules come as `skipped` from the live API. */
+function skippedOf(raw: Raw): unknown[] | null {
+  if (Array.isArray(raw.skippedRules)) return raw.skippedRules
+  return Array.isArray(raw.skipped) ? raw.skipped : null
+}
+
 export function toSplitRun(raw: Raw): SplitRun {
   const trigger = (str(raw, 'trigger', 'triggeredBy', 'source', 'type') ?? '').toLowerCase()
   const transactions = Array.isArray(raw.transactions) ? raw.transactions.length : null
-  const skippedList = Array.isArray(raw.skippedRules) ? raw.skippedRules.length : null
+  const skippedList = skippedOf(raw)?.length ?? null
+  // The live API gives the two halves of the total and no total.
+  const toWallets = num(raw, 'toWallets')
+  const toBeneficiaries = num(raw, 'toBeneficiaries')
+  const halves = toWallets === null && toBeneficiaries === null ? null : (toWallets ?? 0) + (toBeneficiaries ?? 0)
+  const totalAmount = num(raw, 'totalAmount', 'totalAllocated', 'totalSplit', 'amount') ?? halves
   return {
     id: str(raw, 'id') ?? '',
     createdAt: str(raw, 'createdAt', 'startedAt', 'ranAt'),
     trigger: trigger.includes('manual') || trigger.includes('now') ? 'manual' : trigger.includes('sched') || trigger.includes('auto') ? 'scheduled' : 'unknown',
     status: (str(raw, 'status') ?? 'completed').toLowerCase(),
-    totalAmount: num(raw, 'totalAmount', 'totalAllocated', 'totalSplit', 'amount'),
-    applied: num(raw, 'rulesApplied', 'appliedRules', 'appliedCount', 'successCount') ?? transactions,
+    totalAmount,
+    // A list row has no transactions; with nothing moved, nothing was applied.
+    applied: num(raw, 'rulesApplied', 'appliedRules', 'appliedCount', 'successCount') ?? transactions ?? (totalAmount === 0 ? 0 : null),
     skipped: num(raw, 'rulesSkipped', 'skippedCount') ?? skippedList,
   }
 }
 
 export function toSplitRunDetail(payload: unknown): SplitRunDetail {
   const raw: Raw = isRaw(payload) ? (isRaw(payload.splitRun) ? payload.splitRun : isRaw(payload.run) ? payload.run : payload) : {}
-  const skipped = listOf(raw.skippedRules).map((r): SkippedRule => {
+  const skipped = listOf(skippedOf(raw)).map((r): SkippedRule => {
     const rule = obj(r, 'rule')
     return {
       name: str(r, 'ruleName', 'name') ?? (rule ? str(rule, 'name') : null) ?? 'Split rule',

@@ -69,18 +69,29 @@ export function toTransactionDetail(raw: Raw): TransactionDetail {
   const beneficiary = obj(raw, 'beneficiary')
   const rule = obj(raw, 'splitRule', 'rule')
   const bank = beneficiary ? obj(beneficiary, 'bank') : null
+  // The live API nests { type, name } under `destination` and the bank details under `recipient`.
+  const target = obj(raw, 'destination')
+  const recipient = obj(raw, 'recipient')
+  // It names the payer of a salary only in the title.
+  const payer = base.direction === 'in' ? /^Transfer from (.+)$/i.exec(str(raw, 'title') ?? '')?.[1] : undefined
   return {
     ...base,
     fee: num(raw, 'fee', 'feeAmount'),
     description: str(raw, 'description', 'narration', 'title'),
-    from: str(raw, 'sourceName', 'source', 'from', 'fromName') ?? (base.direction === 'in' ? str(raw, 'senderName') : 'Salary account'),
+    from: str(raw, 'sourceName', 'source', 'from', 'fromName') ?? (base.direction === 'in' ? (str(raw, 'senderName') ?? payer ?? null) : 'Salary account'),
     to:
       str(raw, 'destinationName', 'to', 'toName', 'recipientName') ??
       (wallet ? str(wallet, 'name') : null) ??
       (beneficiary ? str(beneficiary, 'accountName', 'name') : null) ??
-      (base.direction === 'in' ? 'Salary account' : null),
-    toBank: str(raw, 'bankName', 'destinationBank') ?? (beneficiary ? (str(beneficiary, 'bankName') ?? (bank ? str(bank, 'name') : null)) : null),
-    toAccount: str(raw, 'maskedAccountNumber', 'destinationAccount') ?? (beneficiary ? str(beneficiary, 'maskedAccountNumber', 'accountNumber') : null),
+      (base.direction === 'in' ? 'Salary account' : ((recipient ? str(recipient, 'name') : null) ?? (target ? str(target, 'name') : null))),
+    toBank:
+      str(raw, 'bankName', 'destinationBank') ??
+      (beneficiary ? (str(beneficiary, 'bankName') ?? (bank ? str(bank, 'name') : null)) : null) ??
+      (recipient ? str(recipient, 'bankName') : null),
+    toAccount:
+      str(raw, 'maskedAccountNumber', 'destinationAccount') ??
+      (beneficiary ? str(beneficiary, 'maskedAccountNumber', 'accountNumber') : null) ??
+      (recipient ? str(recipient, 'maskedAccountNumber') : null),
     ruleName: str(raw, 'ruleName') ?? (rule ? str(rule, 'name') : null),
     splitRunId: str(raw, 'splitRunId', 'runId'),
     failureReason: str(raw, 'failureReason', 'failureMessage', 'reason'),

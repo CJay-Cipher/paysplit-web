@@ -42,8 +42,9 @@ export function toWallet(raw: Raw): Wallet {
     balance,
     target: target && target > 0 ? target : null,
     progress,
-    totalAllocated: num(raw, 'totalAllocated', 'allocatedTotal', 'totalIn'),
-    totalMovedBack: num(raw, 'totalMovedBack', 'movedBackTotal', 'totalOut', 'totalMoved'),
+    // The live API puts a wallet's totals under `stats`.
+    totalAllocated: num(raw, 'totalAllocated', 'allocatedTotal', 'totalIn') ?? num(obj(raw, 'stats') ?? {}, 'totalAllocated'),
+    totalMovedBack: num(raw, 'totalMovedBack', 'movedBackTotal', 'totalOut', 'totalMoved') ?? num(obj(raw, 'stats') ?? {}, 'totalMovedBack'),
     pending: num(raw, 'pendingAmount', 'pendingBalance', 'pending'),
     createdAt: str(raw, 'createdAt'),
     rule: toLinkedRule(raw.splitRule ?? raw.rule ?? raw.linkedRule),

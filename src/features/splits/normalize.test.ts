@@ -14,6 +14,13 @@ describe('split run normalizers', () => {
     expect(readableReason(d.skippedRules[0].reason)).toBe('Insufficient funds')
   })
 
+  // Shape copied from the live API.
+  it('reads a run with halves of the total and a skipped list', () => {
+    const run = { id: 'r4', trigger: 'auto', status: 'completed', toWallets: 37_000_000, toBeneficiaries: 5_000_000, skipped: [] }
+    expect(toSplitRun(run)).toMatchObject({ trigger: 'scheduled', totalAmount: 42_000_000, applied: null, skipped: 0 })
+    expect(toSplitRun({ ...run, toWallets: 0, toBeneficiaries: 0, skipped: [{}] })).toMatchObject({ totalAmount: 0, applied: 0, skipped: 1 })
+  })
+
   it('survives an empty payload', () => {
     expect(toSplitRunDetail(undefined).transactions).toEqual([])
   })

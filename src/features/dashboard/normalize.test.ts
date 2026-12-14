@@ -1,4 +1,4 @@
-import { toCashFlow, toIncome, toSalaryAccount, toSummary } from './normalize'
+import { toCashFlow, toCreditSplit, toIncome, toSalaryAccount, toSummary } from './normalize'
 
 describe('dashboard normalizers', () => {
   it('reads the live summary shape', () => {
@@ -15,6 +15,17 @@ describe('dashboard normalizers', () => {
     expect(s.fundStatus).toBe('unavailable')
     expect(s.partition.remainingPercent).toBe(50)
     expect(s.unreadNotifications).toBe(4)
+  })
+
+  it('reads the fund status the live API sends', () => {
+    expect(toSummary({ nextSplitRun: { date: '2026-12-28', fundStatus: 'available' } }).fundStatus).toBe('funded')
+  })
+
+  it('tells whether a salary credit was split', () => {
+    expect(toCreditSplit({ autoSplit: true, splitRun: { status: 'completed', skipped: [] } })).toBe('split')
+    expect(toCreditSplit({ autoSplit: true, splitRun: { status: 'completed', skipped: [{}] } })).toBe('skipped')
+    expect(toCreditSplit({ autoSplit: false, splitRun: null })).toBeNull()
+    expect(toCreditSplit(undefined)).toBeNull()
   })
 
   it('survives an empty summary', () => {

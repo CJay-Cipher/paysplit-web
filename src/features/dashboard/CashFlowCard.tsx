@@ -192,7 +192,7 @@ export function CashFlowCard() {
               <BarChart data={points} margin={{ top: 8, right: 4, bottom: 0, left: 0 }} barCategoryGap="28%" stackOffset="sign">
                 <CartesianGrid stroke="#ebebeb" strokeWidth={1} strokeDasharray="3 4" horizontal={false} />
                 <XAxis dataKey="axis" tickLine={false} axisLine={false} tick={{ fill: '#626a78', fontSize: 12 }} interval="preserveStartEnd" />
-                <YAxis width={56} ticks={ticks} domain={[ticks[0], ticks[ticks.length - 1]]} tickLine={false} axisLine={false} tick={{ fill: '#626a78', fontSize: 12 }} tickFormatter={(v: number) => formatCompactKobo(v)} />
+                <YAxis width={56} ticks={ticks} domain={[ticks[0], ticks[ticks.length - 1]]} tickLine={false} axisLine={false} tick={{ fill: '#626a78', fontSize: 12 }} tickFormatter={(v: number) => formatCompactKobo(Math.abs(v))} />
                 <ReferenceLine y={0} stroke="#9a9a9a" strokeDasharray="5 5" />
                 <Tooltip content={CashTooltip} cursor={{ fill: 'rgb(10 122 197 / 0.05)', stroke: 'none' }} />
                 <Bar

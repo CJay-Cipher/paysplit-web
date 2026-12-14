@@ -19,9 +19,11 @@ export const useSplitRuns = (p: { page: number }) =>
     },
   })
 
+export const splitRunKey = (id: string | null) => ['transactions', 'run', id] as const
+
 export const useSplitRun = (id: string | null) =>
   useQuery({
-    queryKey: ['transactions', 'run', id],
+    queryKey: splitRunKey(id),
     enabled: Boolean(id),
     queryFn: async (): Promise<SplitRunDetail> => toSplitRunDetail(await request('/split-runs/' + id, { schema: z.unknown() })),
   })
