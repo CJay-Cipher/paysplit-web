@@ -40,7 +40,7 @@ export function RunSplitDialog({ open, onOpenChange }: { open: boolean; onOpenCh
     <Modal
       open={open}
       onOpenChange={close}
-      size="lg"
+      size={locked && !done ? 'sm' : 'lg'}
       align="left"
       title={done ? 'Split result' : 'Run split now?'}
       description={done ? 'What happened to each rule.' : locked ? undefined : 'Review what will happen before you confirm.'}

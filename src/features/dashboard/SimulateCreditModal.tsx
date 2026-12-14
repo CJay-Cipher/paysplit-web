@@ -32,7 +32,7 @@ export function SimulateCreditModal({ open, onOpenChange }: { open: boolean; onO
     <Modal
       open={open}
       onOpenChange={onOpenChange}
-      size="md"
+      size={locked ? 'sm' : 'md'}
       align="left"
       title="Simulate salary credit"
       description={locked ? undefined : 'Demo tool: adds money to your salary account as if your employer had paid you. Nothing real moves.'}

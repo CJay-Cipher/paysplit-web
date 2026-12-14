@@ -56,6 +56,11 @@ describe('WelcomeBackDialog', () => {
     expect(onContinueSetup).toHaveBeenCalled()
   })
 
+  it('opens without any button looking already chosen', () => {
+    show(unfinished(true))
+    expect(screen.getByRole('dialog')).toHaveFocus()
+  })
+
   it('moves on to setup while identity is under review', () => {
     show(unfinished(false, 'pending_review'))
     expect(screen.getByText('We are reviewing your details.')).toBeInTheDocument()

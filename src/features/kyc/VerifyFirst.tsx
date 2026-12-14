@@ -2,6 +2,7 @@ import { useEffect, useId, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
 import { useAuth } from '@/features/auth/auth-context'
+import { cn } from '@/lib/cn'
 import { SecureShield } from './SecureShield'
 import { kycState } from './status'
 
@@ -9,10 +10,12 @@ interface Props {
   /** What is closed to them, e.g. "add recipients" */
   action: string
   onClose: () => void
+  /** A note inside a screen that stays open (a setup step), instead of the body of a dialog. */
+  inline?: boolean
 }
 
 /** Stands in for a form the server would refuse until identity is verified. */
-export function VerifyFirst({ action, onClose }: Props) {
+export function VerifyFirst({ action, onClose, inline }: Props) {
   const navigate = useNavigate()
   const { onboarding, refresh } = useAuth()
   const pending = kycState(onboarding?.kycStatus) === 'pending_review'
@@ -20,30 +23,39 @@ export function VerifyFirst({ action, onClose }: Props) {
   const go = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
-    go.current?.focus()
+    if (!inline) go.current?.focus()
     // The saved status may be old: an approval since then opens the form without a reload.
     void refresh()
-  }, [refresh])
+  }, [refresh, inline])
+
+  const goButton = (
+    <Button ref={go} size={inline ? 'sm' : 'md'} className={cn('whitespace-nowrap', inline && 'mt-3')} onClick={() => navigate('/kyc')} aria-describedby={textId}>
+      {pending ? 'View verification status' : 'Go to verification'}
+    </Button>
+  )
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-col items-center gap-3 rounded-2xl bg-panel px-4 py-7 text-center sm:px-8">
-        <span className="grid size-16 place-items-center rounded-full bg-primary-200 text-action-ink ring-8 ring-primary-100">
-          <SecureShield mark={pending ? 'clock' : 'lock'} className="size-9" />
+      <div className={cn('flex items-start gap-3.5', inline && 'rounded-[1.25rem] bg-panel p-4')}>
+        <span className="grid size-11 shrink-0 place-items-center rounded-full bg-primary-100 text-action-ink">
+          <SecureShield mark={pending ? 'clock' : 'lock'} className="size-6" />
         </span>
-        <h3 className="mt-2 font-display text-lg font-bold text-ink">{pending ? 'Your identity is being checked' : 'Verify your identity first'}</h3>
-        <p id={textId} className="max-w-[40ch] text-sm leading-6 text-muted">
-          {pending ? `You can ${action} as soon as it is approved. There is nothing else you need to do.` : `You cannot ${action} until you are verified. This helps keep your money safe.`}
-        </p>
+        <div className="min-w-0">
+          <h3 className="text-[15px] font-semibold leading-5 text-ink">{pending ? 'Your identity is being checked' : 'Verify your identity first'}</h3>
+          <p id={textId} className="mt-1 text-[13px] leading-5 text-muted">
+            {pending ? `You can ${action} as soon as it is approved. There is nothing else you need to do.` : `You cannot ${action} until you are verified. This helps keep your money safe.`}
+          </p>
+          {inline && goButton}
+        </div>
       </div>
-      <div className="-mx-4 flex flex-col-reverse gap-3 border-t border-line px-4 pt-4 sm:-mx-6 sm:grid sm:auto-cols-fr sm:grid-flow-col sm:px-6 sm:pt-5">
-        <Button variant="outline" size="lg" onClick={onClose}>
-          Not now
-        </Button>
-        <Button ref={go} size="lg" onClick={() => navigate('/kyc')} aria-describedby={textId}>
-          {pending ? 'View verification status' : 'Go to verification'}
-        </Button>
-      </div>
+      {!inline && (
+        <div className="flex flex-wrap justify-end gap-2 [&>*]:flex-1 sm:[&>*]:flex-none">
+          <Button variant="outline" onClick={onClose}>
+            Not now
+          </Button>
+          {goButton}
+        </div>
+      )}
     </div>
   )
 }

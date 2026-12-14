@@ -39,6 +39,8 @@ interface ModalProps {
   closeOnOutside?: boolean
   /** Lets the keyboard scroll a body that may hold nothing to focus */
   focusableBody?: boolean
+  /** Opens with focus on the dialog itself, so no button looks already chosen. For dialogs that open unasked. */
+  quietFocus?: boolean
 }
 
 /** Accessible modal (focus trap, escape to close, labelled). Becomes a bottom sheet on phones. */
@@ -59,6 +61,7 @@ export function Modal({
   dismissible = true,
   closeOnOutside = true,
   focusableBody,
+  quietFocus,
 }: ModalProps) {
   // These dialogs are opened by plain buttons (no Dialog.Trigger), so Radix does not know where to send focus on close.
   const opener = useRef<HTMLElement | null>(null)
@@ -78,9 +81,13 @@ export function Modal({
             widths[size],
             className,
           )}
-          onOpenAutoFocus={() => {
+          onOpenAutoFocus={(e) => {
             opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
             setScrolled(false)
+            if (quietFocus) {
+              e.preventDefault()
+              ;(e.currentTarget as HTMLElement).focus()
+            }
           }}
           onCloseAutoFocus={(e) => {
             e.preventDefault()

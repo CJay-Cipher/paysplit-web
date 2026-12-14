@@ -1,10 +1,11 @@
-import { CircleCheck } from 'lucide-react'
-import { useId } from 'react'
+import { Banknote, ListChecks, PiggyBank, ShieldCheck, Split, UserRound, Users, type LucideIcon } from 'lucide-react'
+import { useId, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
 import { Modal } from '@/components/ui/Modal'
 import type { Onboarding } from '@/features/auth/schemas'
 import { kycState, type KycState } from '@/features/kyc/status'
+import { cn } from '@/lib/cn'
 import { ProgressRing } from './ProgressRing'
 
 interface Props {
@@ -24,25 +25,50 @@ const KYC_STEP: Partial<Record<KycState, { body: string; action: string }>> = {
 }
 const KYC_NEW = { body: 'Verify using a government-issued ID', action: 'Start' }
 
-function Row({ title, body, action, onAction }: { title: string; body: string; action?: string; onAction?: () => void }) {
+interface StepProps {
+  icon: LucideIcon
+  title: string
+  body: string
+  /** done, the one to do now, or one that comes after it */
+  state: 'done' | 'current' | 'next'
+  action?: string
+  onAction?: () => void
+  last?: boolean
+  children?: ReactNode
+}
+
+/** One stop on the line: a marker, what it is, and its button under the words. */
+function Step({ icon: Icon, title, body, state, action, onAction, last, children }: StepProps) {
   const titleId = useId()
+  const current = state === 'current'
   return (
-    <li className="flex items-center justify-between gap-3 rounded-[1rem] border border-line px-4 py-3.5">
-      <div className="min-w-0">
-        <p id={titleId} className="text-[15px] font-semibold leading-5 text-ink">
-          {title}
-        </p>
-        <p className="mt-1 text-[13px] leading-5 text-muted">{body}</p>
+    <li className={cn('relative flex gap-3', !last && 'pb-2')}>
+      {/* joins this marker to the next, and fills once the step is done */}
+      {!last && <span aria-hidden className={cn('absolute -bottom-3.5 left-[15px] top-[46px] w-0.5 rounded-full', state === 'done' ? 'bg-success-ink/70' : 'bg-gray-100')} />}
+      <span
+        aria-hidden
+        className={cn(
+          'mt-3 grid size-8 shrink-0 place-items-center rounded-full',
+          state === 'done' ? 'bg-success-ink text-white' : current ? 'bg-action text-white ring-4 ring-primary-100' : 'border border-line bg-surface text-muted',
+        )}
+      >
+        <Icon className="size-4" />
+      </span>
+      <div className={cn('min-w-0 flex-1 rounded-[1rem] border px-3.5 py-3', current ? 'border-primary-150 bg-primary-50/70' : 'border-transparent')}>
+        <div className="flex items-center justify-between gap-2">
+          <p id={titleId} className="text-[15px] font-semibold leading-5 text-ink">
+            {title}
+          </p>
+          {state === 'done' && <span className="text-xs font-medium text-success-ink">Done</span>}
+        </div>
+        <p className="mt-0.5 text-[13px] leading-5 text-muted">{body}</p>
+        {children}
+        {action && (
+          <Button size="sm" variant={current ? 'primary' : 'outline'} className={cn('mt-3 whitespace-nowrap', current && 'w-full sm:w-auto sm:min-w-32')} onClick={onAction} aria-describedby={titleId}>
+            {action}
+          </Button>
+        )}
       </div>
-      {action ? (
-        <Button size="sm" className="shrink-0 whitespace-nowrap" onClick={onAction} aria-describedby={titleId}>
-          {action}
-        </Button>
-      ) : (
-        <span className="flex shrink-0 items-center gap-1.5 rounded-full bg-gray-50 px-3 py-1.5 text-[13px] text-muted">
-          <CircleCheck className="size-4 text-success-ink" aria-hidden /> Done
-        </span>
-      )}
     </li>
   )
 }
@@ -50,7 +76,17 @@ function Row({ title, body, action, onAction }: { title: string; body: string; a
 export function SetupProgressModal({ open, onOpenChange, onboarding, onOpenWizard }: Props) {
   const navigate = useNavigate()
   const progress = onboarding?.progress
+  const list = onboarding?.setupChecklist
   const kyc = KYC_STEP[kycState(onboarding?.kycStatus)] ?? KYC_NEW
+  const verified = Boolean(progress?.kycCompleted)
+  const setupDone = Boolean(progress?.setupCompleted)
+  const doneCount = 1 + Number(verified) + Number(setupDone)
+  const parts = [
+    { label: 'Income', icon: Banknote, done: Boolean(list?.salaryDateSet) },
+    { label: 'Wallets', icon: PiggyBank, done: Boolean(list?.hasWallet) },
+    { label: 'Recipients', icon: Users, done: Boolean(list?.hasBeneficiary) },
+    { label: 'Rules', icon: Split, done: Boolean(list?.hasSplitRule) },
+  ]
 
   const verify = () => {
     onOpenChange(false)
@@ -62,30 +98,42 @@ export function SetupProgressModal({ open, onOpenChange, onboarding, onOpenWizar
   }
 
   return (
-    <Modal open={open} onOpenChange={onOpenChange} size="md" align="left" title="Complete your account setup">
-      <div className="-mt-2 flex items-center justify-between gap-4">
-        <p className="max-w-[34ch] text-sm leading-6 text-muted">
-          {progress?.kycCompleted
-            ? 'Finish the last steps to unlock automatic salary splitting.'
-            : 'Verify your account to upgrade to Tier 2, unlock splitting and get a dedicated account number.'}
-        </p>
-        <ProgressRing percent={progress?.percent ?? 0} size={88} label="Account setup progress" />
+    <Modal open={open} onOpenChange={onOpenChange} size="md" align="left" title="Complete your setup">
+      <div className="flex items-center gap-4 rounded-[1.25rem] border border-primary-100 bg-gradient-to-br from-primary-50 to-surface p-4">
+        <ProgressRing percent={progress?.percent ?? 0} size={80} label="Account setup progress" />
+        <div className="min-w-0">
+          <p className="font-display text-base font-bold text-ink">{doneCount} of 3 steps done</p>
+          <p className="mt-1 text-[13px] leading-5 text-muted">
+            {verified ? 'Finish the last steps to unlock automatic salary splitting.' : 'Verify your account to upgrade to Tier 2, unlock splitting and get a dedicated account number.'}
+          </p>
+        </div>
       </div>
-      <ul className="mt-5 flex flex-col gap-2.5">
-        <Row title="Signup Account" body="Create your Paysplit account" />
-        <Row
-          title="Complete KYC"
-          body={progress?.kycCompleted ? 'Your identity is verified' : kyc.body}
-          action={progress?.kycCompleted ? undefined : kyc.action}
-          onAction={verify}
-        />
-        <Row
+
+      <ol className="mt-4">
+        <Step icon={UserRound} title="Signup Account" body="Create your Paysplit account" state="done" />
+        <Step icon={ShieldCheck} title="Complete KYC" body={verified ? 'Your identity is verified' : kyc.body} state={verified ? 'done' : 'current'} action={verified ? undefined : kyc.action} onAction={verify} />
+        <Step
+          icon={ListChecks}
           title="Setup Checklist"
           body="Add salary source and set your first rule"
-          action={progress?.setupCompleted ? undefined : onboarding?.setupChecklist.salaryDateSet ? 'Continue' : 'Start'}
+          state={setupDone ? 'done' : verified ? 'current' : 'next'}
+          action={setupDone ? undefined : list?.salaryDateSet ? 'Continue' : 'Start'}
           onAction={setUp}
-        />
-      </ul>
+          last
+        >
+          {!setupDone && (
+            <ul aria-label="Checklist" className="mt-2 grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap">
+              {parts.map((p) => (
+                <li key={p.label} className={cn('inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-1 text-xs font-medium', p.done ? 'bg-success-ink text-white' : 'border border-line bg-surface text-muted')}>
+                  <p.icon className="size-3.5" aria-hidden />
+                  {p.label}
+                  <span className="sr-only">{p.done ? ', done' : ', to do'}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Step>
+      </ol>
     </Modal>
   )
 }

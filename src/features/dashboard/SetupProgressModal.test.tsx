@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import type { Onboarding } from '@/features/auth/schemas'
 import { renderWithProviders } from '@/test/render'
 import { SetupProgressModal } from './SetupProgressModal'
@@ -25,5 +25,12 @@ describe('SetupProgressModal', () => {
     show('pending_review')
     expect(screen.getByText('We are checking your identity')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'View' })).toHaveAccessibleDescription('Complete KYC')
+  })
+
+  it('counts the finished steps and lists what the checklist still needs', () => {
+    show('not_started')
+    expect(screen.getByText('1 of 3 steps done')).toBeInTheDocument()
+    const parts = within(screen.getByRole('list', { name: 'Checklist' })).getAllByRole('listitem')
+    expect(parts.map((p) => p.textContent)).toEqual(['Income, to do', 'Wallets, to do', 'Recipients, to do', 'Rules, to do'])
   })
 })

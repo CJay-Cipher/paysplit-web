@@ -1,4 +1,4 @@
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, ShieldCheck, Split } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
 import { Modal } from '@/components/ui/Modal'
@@ -41,6 +41,7 @@ export function WelcomeBackDialog({ open, onClose, onboarding, onContinueSetup }
       onOpenChange={(value) => !value && onClose()}
       size="md"
       closeOnOutside={false}
+      quietFocus
       title={`Welcome back${user ? `, ${user.firstName}` : ''}`}
       description="Pick up where you left off."
       mark={
@@ -51,11 +52,11 @@ export function WelcomeBackDialog({ open, onClose, onboarding, onContinueSetup }
     >
       <SetupSteps
         steps={[
-          { title: 'Verify your identity', body: verified ? 'Your identity is verified.' : reviewing ? 'We are reviewing your details.' : 'Your ID, plus a selfie.', done: verified },
-          { title: 'Set up your splits', body: progress.setupCompleted ? 'All set.' : missing.length ? `Still to add: ${inWords(missing)}.` : 'Almost there.', done: progress.setupCompleted },
+          { icon: ShieldCheck, title: 'Verify your identity', body: verified ? 'Your identity is verified.' : reviewing ? 'We are reviewing your details.' : 'Your ID, plus a selfie.', done: verified },
+          { icon: Split, title: 'Set up your splits', body: progress.setupCompleted ? 'All set.' : missing.length ? `Still to add: ${inWords(missing)}.` : 'Almost there.', done: progress.setupCompleted },
         ]}
       />
-      <Button size="lg" className="mt-5 w-full" autoFocus onClick={next}>
+      <Button size="lg" className="mt-5 w-full" onClick={next}>
         {setupNext ? 'Continue setup' : reviewing ? 'Check my verification' : 'Continue to KYC'} <ArrowRight className="size-4" aria-hidden />
       </Button>
       <button type="button" onClick={onClose} className="mt-1 h-11 w-full rounded-control text-sm font-medium text-muted hover:bg-gray-50 hover:text-ink">

@@ -26,7 +26,7 @@ export function MoveMoneyModal({ open, onOpenChange, wallet }: MoveMoneyModalPro
     <Modal
       open={open}
       onOpenChange={onOpenChange}
-      size="md"
+      size={locked ? 'sm' : 'md'}
       align="left"
       title="Move to Salary Account"
       description={locked ? undefined : `Move money from ${wallet.name} back to your own salary account.`}

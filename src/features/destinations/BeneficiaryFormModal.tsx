@@ -55,11 +55,14 @@ interface Props {
 }
 
 export function BeneficiaryFormModal({ open, onOpenChange, beneficiary, saveOnly }: Props) {
+  // a new recipient cannot be looked up until identity is verified; the dialog then only says so
+  const blocked = useIdentityLocked() && !beneficiary
   return (
     <Modal
       open={open}
       onOpenChange={onOpenChange}
-      size="xl"
+      size={blocked ? 'sm' : 'xl'}
+      align={blocked ? 'left' : 'center'}
       title={beneficiary ? 'Edit Recipient' : 'Add Recipient'}
       description={beneficiary ? 'Bank details cannot be changed. Add a new recipient if the account changed.' : undefined}
     >

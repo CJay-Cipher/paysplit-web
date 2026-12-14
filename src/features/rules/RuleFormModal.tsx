@@ -69,7 +69,8 @@ export function RuleFormModal({ open, onOpenChange, rule, preset }: RuleFormModa
     <Modal
       open={open}
       onOpenChange={onOpenChange}
-      size="xl"
+      size={locked ? 'sm' : 'xl'}
+      align={locked ? 'left' : 'center'}
       title={rule ? 'Edit Split Rule' : 'Create Split Rule'}
       description={locked ? undefined : 'Configure automatic distribution of incoming funds according to priority.'}
     >
