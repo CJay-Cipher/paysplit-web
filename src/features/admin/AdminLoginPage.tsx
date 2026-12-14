@@ -43,7 +43,15 @@ export default function AdminLoginPage() {
   })
 
   return (
-    <AuthCard title="Welcome back!" subtitle="Log in to the admin dashboard.">
+    <AuthCard
+      title="Welcome back!"
+      subtitle="Log in to the admin dashboard."
+      footer={
+        <Link to="/login" className="mx-auto block w-fit text-[13px] text-muted underline-offset-2 hover:text-ink hover:underline">
+          User sign in
+        </Link>
+      }
+    >
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
         {state?.expired && <FormError message="Your session has ended. Please sign in again." />}
         {state?.denied && <FormError message="That account doesn't have admin access." />}
