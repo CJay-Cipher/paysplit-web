@@ -10,6 +10,7 @@ import { AdminShell } from './AdminShell'
 const AdminOverviewPage = lazy(() => import('./AdminOverviewPage'))
 const SalaryPaymentsPage = lazy(() => import('./SalaryPaymentsPage'))
 const UsersPage = lazy(() => import('./UsersPage'))
+const UserDetailPage = lazy(() => import('./UserDetailPage'))
 const AdminReceiptPage = lazy(() => import('./AdminReceiptPage'))
 const AdminSettingsPage = lazy(() => import('./AdminSettingsPage'))
 const AdminNotFound = lazy(() => import('./AdminNotFound'))
@@ -32,6 +33,7 @@ export default function AdminApp() {
             <Route path="overview" element={<AdminOverviewPage />} />
             <Route path="overview/payments" element={<SalaryPaymentsPage />} />
             <Route path="users" element={<UsersPage />} />
+            <Route path="users/:userId" element={<UserDetailPage />} />
             <Route path="settings" element={<AdminSettingsPage />} />
             <Route path="*" element={<AdminNotFound />} />
           </Route>

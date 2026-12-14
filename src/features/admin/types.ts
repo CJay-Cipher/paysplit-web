@@ -1,3 +1,5 @@
+import type { TransactionDetail } from '@/features/transactions/normalize'
+
 export interface AdminProfile {
   firstName: string
   lastName: string
@@ -100,3 +102,25 @@ export interface SalaryPaymentDetail extends SalaryPayment {
   /** Kobo left in the salary account after the split */
   remaining: number | null
 }
+
+/** One line of the identity checklist */
+export interface KycCheck {
+  label: string
+  status: string
+  submittedAt: string | null
+  reviewedBy: string | null
+}
+
+/** The Profile & Verification tab. Numbers that identify someone arrive here already masked. */
+export interface Verification {
+  accountNumber: string | null
+  accountName: string | null
+  bankName: string | null
+  /** Kobo */
+  salaryAmount: number | null
+  phone: string | null
+  idNumber: string | null
+  checks: KycCheck[]
+}
+
+export type AdminTransactionDetail = TransactionDetail & { providerReference: string | null }

@@ -179,3 +179,48 @@ describe('admin users', () => {
     expect(await screen.findByRole('option', { name: /Samuel Osie/ })).toBeInTheDocument()
   })
 })
+
+describe('one user', () => {
+  const list = (data: unknown[]) => ({ data, pagination: { total: data.length, page: 1, limit: 8, pages: 1 } })
+  const replies: Record<string, [number, unknown]> = {
+    'GET /admin/me': [200, me],
+    'GET /admin/users/u1': [200, { id: 'u1', firstName: 'Samuel', lastName: 'Osie', email: 's@example.com', kycStatus: 'approved', salaryDay: 25 }],
+    'GET /admin/users/u1/wallets': [200, [{ id: 'w1', name: 'Rent', balance: 5000000 }]],
+    'GET /admin/users/u1/beneficiaries': [200, list([{ id: 'b1', accountName: 'Ngozi Okafor', accountNumber: '0123454857', category: { name: 'Family' } }])],
+    'GET /admin/users/u1/split-rules': [200, list([{ id: 'r1', name: 'Rent savings', priority: 1, method: 'percentage', value: 20, status: 'active', walletId: 'w1' }])],
+    'GET /admin/users/u1/transactions': [200, list([])],
+    'GET /admin/users/u1/verification': [200, { bvn: '22212344821', checklist: [{ label: 'BVN', status: 'approved' }] }],
+  }
+
+  beforeEach(() => setAdminToken('boss', false))
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    clearAdminToken()
+  })
+
+  it('sums the person up and opens the tab behind a figure', async () => {
+    mockApi(replies)
+    open('/admin/users/u1')
+    expect(await screen.findByRole('heading', { name: 'Samuel Osie' })).toBeInTheDocument()
+    expect(await screen.findByText('25th of month')).toBeInTheDocument()
+    expect(await screen.findByText('Across 1 category')).toBeInTheDocument()
+    expect(await screen.findByText('No transactions yet')).toBeInTheDocument()
+    await userEvent.setup().click(screen.getByRole('button', { name: /Active Wallet/ }))
+    expect(await screen.findByRole('heading', { name: 'Rent' })).toBeInTheDocument()
+    expect(await screen.findByText('20% of salary')).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /View wallet/ })).not.toBeInTheDocument()
+  })
+
+  it('keeps identity numbers masked on the profile tab', async () => {
+    mockApi(replies)
+    open('/admin/users/u1?tab=profile')
+    expect(await screen.findByText('******4821')).toBeInTheDocument()
+    expect(screen.queryByText('22212344821')).not.toBeInTheDocument()
+  })
+
+  it('says so when there is no such user', async () => {
+    mockApi({ 'GET /admin/me': [200, me], 'GET /admin/users/nobody': [404, { message: 'User not found' }] })
+    open('/admin/users/nobody')
+    expect(await screen.findByRole('heading', { name: 'User not found' })).toBeInTheDocument()
+  })
+})

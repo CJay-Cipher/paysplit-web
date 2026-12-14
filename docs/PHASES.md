@@ -28,6 +28,7 @@ This is the build plan for the PaySplit **web app** (frontend only). It shows th
 | 13 | Admin: access, shell and settings | Done |
 | 14 | Admin: overview and salary payments | Done |
 | 15 | Admin: Manage Users and pay review | Done |
+| 16 | Admin: user details | Done |
 
 ## Stack (and why)
 
@@ -470,6 +471,22 @@ The admin dashboard was added to the scope here (PRD FR-29 to FR-33). It follows
 **Not possible with this API:** an admin cannot send a salary (no admin pay-in endpoint) and there is no admin split-run history. The dialog says so and pretends nothing.
 
 **Commit:** `feat(admin): manage users and salary review`
+
+---
+
+## Phase 16: Admin user details (Done)
+
+**Delivers** (FR-30 user detail, FR-31 wallets, beneficiaries and linked rules)
+- Header with verification, country and join date, Pay salary (or why not), and four figures that open the tab behind each.
+- Transactions: search, All / Wallet / Beneficiary / Salary, pages, and details with the provider reference.
+- Split: all rules with search and status, and a link to that person's salary payments, where each split result is shown.
+- Wallets: balances, targets and the linked rule, then all wallet activity (All / Money in / Money out).
+- Beneficiary: masked accounts, status, next split, and details with the linked rule.
+- Profile & Verification: salary account, masked phone and ID numbers, and the identity checklist.
+
+**Differences from the design:** no row checkboxes and no delete on recipients (the API gives an admin no such action). The figures are counted from the person's lists, so they always agree with the tabs.
+
+**Commit:** `feat(admin): user details`
 
 ---
 

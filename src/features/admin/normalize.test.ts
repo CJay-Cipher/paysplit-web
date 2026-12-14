@@ -1,4 +1,4 @@
-import { maskAccount, roleLabel, toAdminProfile, toAdminUser, toOverview, toPaged, toSalaryPayment, toSalaryPaymentDetail } from './normalize'
+import { maskAccount, maskId, maskPhone, roleLabel, toAdminProfile, toAdminTransaction, toAdminUser, toOverview, toPaged, toSalaryPayment, toSalaryPaymentDetail, toVerification } from './normalize'
 
 describe('admin profile', () => {
   it('reads a flat or a wrapped profile', () => {
@@ -71,5 +71,22 @@ describe('salary payment detail', () => {
       expect.objectContaining({ destination: 'Rent', allocated: 100, status: 'success' }),
       { name: 'Fees', destination: null, requested: 900, allocated: 0, status: 'skipped', reason: 'Insufficient balance' },
     ])
+  })
+})
+
+describe('one user', () => {
+  it('never shows an identity or phone number whole', () => {
+    expect(maskPhone('+2348031231928')).toBe('+234 803 ••• 1928')
+    expect(maskPhone('+234 803 ••• 1928')).toBe('+234 803 ••• 1928')
+    expect(maskId('22212344821')).toBe('******4821')
+    expect(maskId('******4821')).toBe('******4821')
+    const v = toVerification({ data: { accountDetails: { accountNumber: '1029384756' }, bvn: '22212344821', phoneNumber: '08031231928', checklist: [{ type: 'BIOMETRIC_SELFIE', passed: true }] } })
+    expect(v).toMatchObject({ accountNumber: '1029384756', idNumber: '******4821', phone: '0803 ••• 1928' })
+    expect(v.checks).toEqual([{ label: 'Biometric selfie', status: 'approved', submittedAt: null, reviewedBy: null }])
+  })
+
+  it('reads a transaction with its provider reference', () => {
+    const tx = toAdminTransaction({ transaction: { id: 't1', reference: 'PAY-1', signedAmount: -500, walletName: 'Rent' }, receipt: { providerReference: 'MNFY-1' } })
+    expect(tx).toMatchObject({ reference: 'PAY-1', amount: 500, direction: 'out', providerReference: 'MNFY-1' })
   })
 })

@@ -56,7 +56,7 @@ export function TransactionDetailModal({ id, onClose }: Props) {
       ) : query.isError ? (
         <ErrorState error={query.error} title="We couldn't load this transaction" onRetry={() => void query.refetch()} className="py-6" />
       ) : (
-        <Details tx={query.data} />
+        <TransactionFacts tx={query.data} />
       )}
     </Modal>
   )
@@ -100,7 +100,8 @@ export function AmountHeadline({ tx, className }: { tx: TransactionDetail; class
 
 const DESTINATION_TYPE = { wallet: 'Wallet', beneficiary: 'Beneficiary', salary: 'Salary account', other: null }
 
-function Details({ tx }: { tx: TransactionDetail }) {
+/** The amount and everything known about one transaction. `extra` adds rows the caller has. */
+export function TransactionFacts({ tx, extra = [] }: { tx: TransactionDetail; extra?: [string, React.ReactNode][] }) {
   const toast = useToast()
   const [copied, setCopied] = useState(false)
   const copy = async (reference: string) => {
@@ -140,6 +141,7 @@ function Details({ tx }: { tx: TransactionDetail }) {
         </span>
       ),
     ],
+    ...extra,
     ['Reason', tx.failureReason],
   ]
 

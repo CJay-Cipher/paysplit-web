@@ -1,10 +1,10 @@
-import { useCallback, useLayoutEffect, useRef } from 'react'
+import { useCallback, useLayoutEffect, useRef, type ReactNode } from 'react'
 import * as RadixTabs from '@radix-ui/react-tabs'
 import { cn } from '@/lib/cn'
 
 export interface TabItem<T extends string = string> {
   value: T
-  label: string
+  label: ReactNode
 }
 
 interface SegmentedProps<T extends string> {
@@ -36,6 +36,9 @@ export function Segmented<T extends string>({ value, onValueChange, items, label
     pill.style.width = `${active.offsetWidth}px`
     pill.style.transform = `translateX(${active.offsetLeft}px)`
     pill.style.opacity = '1'
+    // Too many tabs for a narrow phone: the chosen one is brought into the row's view.
+    if (active.offsetLeft < list.scrollLeft) list.scrollLeft = active.offsetLeft - 4
+    else if (active.offsetLeft + active.offsetWidth > list.scrollLeft + list.clientWidth) list.scrollLeft = active.offsetLeft + active.offsetWidth - list.clientWidth + 4
     if (!placed.current) {
       // The first placement is instant; every later one slides.
       placed.current = true

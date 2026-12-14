@@ -85,7 +85,7 @@ function Review({ user }: { user: AdminUser }) {
 }
 
 /** What a salary to this person would reach, and what their rules would then do with it. */
-export function PaySalaryModal({ user, onClose }: { user: AdminUser | null; onClose: () => void }) {
+export function PaySalaryModal({ user, onClose, onUserPage }: { user: AdminUser | null; onClose: () => void; onUserPage?: boolean }) {
   return (
     <Modal
       open={user !== null}
@@ -97,7 +97,8 @@ export function PaySalaryModal({ user, onClose }: { user: AdminUser | null; onCl
       // With nothing to press inside, the keyboard still has to be able to scroll it.
       focusableBody
       footer={
-        user && (
+        user &&
+        !onUserPage && (
           <Link
             to={`/admin/users/${user.id}`}
             className="flex h-11 items-center justify-center gap-2 rounded-control text-sm font-medium text-action-ink hover:bg-primary-50 sm:ml-auto sm:w-fit sm:px-5"

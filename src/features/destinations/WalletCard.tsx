@@ -1,6 +1,7 @@
-import { createElement } from 'react'
+import { createElement, type ReactNode } from 'react'
 import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { cn } from '@/lib/cn'
 import { formatDate } from '@/lib/format'
 import { formatKobo } from '@/lib/money'
 import { categoryIcon } from './category-icon'
@@ -9,11 +10,12 @@ import type { Wallet } from './types'
 
 export const DEFAULT_ACCENT = '#4BA3F2'
 
-export function WalletCard({ wallet }: { wallet: Wallet }) {
+/** `footer` replaces the way into the wallet, for places that only show it. */
+export function WalletCard({ wallet, footer }: { wallet: Wallet; footer?: ReactNode }) {
   const hex = wallet.accentHex ?? DEFAULT_ACCENT
   return (
     <article
-      className="relative flex flex-col gap-4 rounded-[1.5rem] border p-4 transition-[box-shadow,transform] duration-150 hover:-translate-y-0.5 hover:shadow-lift sm:p-5"
+      className={cn('relative flex flex-col gap-4 rounded-[1.5rem] border p-4 sm:p-5', footer === undefined && 'transition-[box-shadow,transform] duration-150 hover:-translate-y-0.5 hover:shadow-lift')}
       style={{ backgroundImage: `linear-gradient(180deg, ${hex}24 0%, ${hex}0d 60%, ${hex}03 100%)`, borderColor: `${hex}33` }}
     >
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -44,14 +46,18 @@ export function WalletCard({ wallet }: { wallet: Wallet }) {
 
       <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-dashed border-ink/10 pt-3 text-[13px]">
         <span className="text-ink-soft">{wallet.createdAt ? `Created: ${formatDate(wallet.createdAt)}` : ''}</span>
-        {/* The link stretches over the card, so a tap anywhere on it opens the wallet. */}
-        <Link
-          to={`/destinations/wallets/${wallet.id}`}
-          aria-label={`View wallet, ${wallet.name}`}
-          className="inline-flex items-center gap-1 font-semibold text-ink after:absolute after:inset-0 after:rounded-[1.5rem] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-solid focus-visible:after:outline-action"
-        >
-          View wallet <ArrowRight className="size-3.5" aria-hidden />
-        </Link>
+        {footer === undefined ? (
+          // The link stretches over the card, so a tap anywhere on it opens the wallet.
+          <Link
+            to={`/destinations/wallets/${wallet.id}`}
+            aria-label={`View wallet, ${wallet.name}`}
+            className="inline-flex items-center gap-1 font-semibold text-ink after:absolute after:inset-0 after:rounded-[1.5rem] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-solid focus-visible:after:outline-action"
+          >
+            View wallet <ArrowRight className="size-3.5" aria-hidden />
+          </Link>
+        ) : (
+          footer
+        )}
       </div>
     </article>
   )

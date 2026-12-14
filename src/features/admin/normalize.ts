@@ -3,7 +3,8 @@ import { listOf } from '@/features/destinations/normalize'
 import type { Paged } from '@/features/destinations/api'
 import { COUNTRIES } from '@/features/kyc/countries'
 import { toSplitRunDetail } from '@/features/splits/normalize'
-import type { AdminProfile, AdminUser, Overview, PayIn, SalaryAccountSummary, SalaryPayment, SalaryPaymentDetail, SplitLine } from './types'
+import { toTransactionDetail } from '@/features/transactions/normalize'
+import type { AdminProfile, AdminTransactionDetail, AdminUser, KycCheck, Overview, PayIn, SalaryAccountSummary, SalaryPayment, SalaryPaymentDetail, SplitLine, Verification } from './types'
 
 /**
  * The only place that knows what the admin API's objects look like. The OpenAPI file does not document
@@ -199,4 +200,56 @@ export function toSalaryPaymentDetail(payload: unknown): SalaryPaymentDetail {
     splits: toSplits(both),
     remaining: num(both, 'remainingSalary', 'remaining') ?? (run ? num(run, 'remainingSalary', 'remaining', 'remainder') : null),
   }
+}
+
+/** "+234 803 ••• 1928": enough to recognise a number, not enough to use it. Already masked text is left alone. */
+export function maskPhone(value: string | null): string | null {
+  if (!value || /[*•x]{2}/i.test(value)) return value
+  const compact = value.replace(/[\s-]/g, '')
+  if (compact.length < 9) return value
+  const head = compact.startsWith('+') ? `${compact.slice(0, 4)} ${compact.slice(4, 7)}` : compact.slice(0, 4)
+  return `${head} ••• ${compact.slice(-4)}`
+}
+
+/** A BVN, NIN, passport or licence number is never shown whole, whatever the API sends. */
+export function maskId(value: string | null): string | null {
+  if (!value || /[*•]{2}/.test(value)) return value
+  return value.length > 4 ? `******${value.slice(-4)}` : '****'
+}
+
+function toKycCheck(raw: Raw): KycCheck {
+  const done = raw.passed ?? raw.completed ?? raw.verified
+  return {
+    label: str(raw, 'label', 'name', 'title') ?? sentence(str(raw, 'type', 'key', 'step')) ?? 'Check',
+    status: (str(raw, 'status') ?? (typeof done === 'boolean' ? (done ? 'approved' : 'pending') : 'pending')).toLowerCase(),
+    submittedAt: str(raw, 'submittedAt', 'createdAt', 'date'),
+    reviewedBy: str(raw, 'reviewedBy', 'verifiedBy', 'approvedBy', 'by', 'source'),
+  }
+}
+
+export function toVerification(payload: unknown): Verification {
+  const raw = unwrap(payload, 'verification', 'profile')
+  const account = obj(raw, 'accountDetails', 'salaryAccount', 'account') ?? {}
+  const other = obj(raw, 'otherDetails', 'other', 'details') ?? {}
+  const kyc = obj(raw, 'kyc') ?? {}
+  const user = obj(raw, 'user') ?? {}
+  const both: Raw = { ...user, ...raw, ...other }
+  const bank = obj(account, 'bank')
+  return {
+    accountNumber: str(account, 'accountNumber', 'maskedAccountNumber') ?? str(raw, 'accountNumber'),
+    accountName: str(account, 'accountName', 'name') ?? str(raw, 'accountName'),
+    bankName: str(account, 'bankName') ?? (bank ? str(bank, 'name') : null) ?? str(raw, 'bankName'),
+    salaryAmount: num(both, 'salaryAmount', 'expectedSalary'),
+    phone: maskPhone(str(both, 'maskedPhoneNumber', 'phoneNumber', 'phone')),
+    idNumber: maskId(str(both, 'maskedId', 'maskedIdNumber', 'governmentId', 'idNumber', 'bvn', 'nin') ?? str(kyc, 'maskedId', 'idNumber')),
+    checks: listOf(raw.checklist ?? raw.kycChecklist ?? raw.checks ?? kyc.checklist ?? kyc.checks).map(toKycCheck),
+  }
+}
+
+export function toAdminTransaction(payload: unknown): AdminTransactionDetail {
+  const raw = unwrap(payload, 'transaction')
+  const outer: Raw = isRaw(payload) ? payload : {}
+  const receipt = obj(raw, 'receipt') ?? obj(outer, 'receipt') ?? {}
+  const both: Raw = { ...receipt, ...raw }
+  return { ...toTransactionDetail(both), providerReference: str(both, 'providerReference', 'providerRef', 'externalReference') ?? str(outer, 'providerReference') }
 }
