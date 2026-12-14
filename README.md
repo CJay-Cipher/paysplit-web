@@ -21,6 +21,7 @@ This repository is the **PaySplit web app**: the customer app and, under `/admin
 | Transactions | Filters (type, status, date range, search), detail view, printable receipt, statement as CSV or PDF (print page), split-run history with overall status (Successful, Partially completed, Failed, Pending) |
 | Settings | Profile, salary account, salary income, notification preferences, change password, profile photo |
 | Notifications | List, unread filter, mark one or all as read |
+| Admin dashboard (`/admin`) | Its own sign-in and session, overview totals, salary payments with search, filters and receipts, Manage Users with eligibility and a salary review, each user's transactions, split rules, wallets, recipients and verification, header search, settings |
 
 Every screen has loading, empty, error (with retry) and success states.
 
@@ -122,6 +123,9 @@ The PRD describes the full product. The provided API implements a slice of it, s
 | Notification channels: email, push, SMS | Only email is delivered | All preferences are shown, with a note that only email is sent |
 | Fees on a Wallet to salary move | The API shows none before the move | The review step says no fee applies. This is an internal move |
 | Admin dashboard | Separate app | Built here under `/admin`, with its own session |
+| Admin sends a test salary | There is no admin pay-in endpoint | **Pay salary** shows the account and active rules for an eligible user, and says nothing can be sent. No success is ever faked |
+| Admin sees split execution history | There is no admin split-run endpoint | Each salary payment's details show what every rule did, when the API sends it |
+| Admin notifications, deleting a user's recipient (both in the design) | No endpoints | Left out |
 
 ## Deploy
 
@@ -137,6 +141,7 @@ The app is a static single-page build, so any static host works. Step-by-step Ve
 
 ## Known limits
 
+- The admin screens were built from the OpenAPI file and checked with mock data. The file does not describe the replies, and they have not been checked against a live admin account, so a field may need a one-line change in `src/features/admin/normalize.ts`.
 - The sandbox test account starts empty, so list and detail screens were built from the OpenAPI file plus the shapes the live API returned for empty states. The normalisers accept several spellings for each field, but a field that is named very differently on real data would need a one-line change.
 - The API only has a CSV statement. The PDF statement and receipts are print-friendly pages, saved as PDF with the browser's Print dialog. A PDF statement lists up to 2,000 transactions; narrow the dates for more.
 - The KYC selfie step uses the device camera, with an image upload as the fallback when there is no camera or permission is denied. The identity and liveness checks themselves are done by the API.

@@ -30,7 +30,12 @@ Status: **met** = built and checked, **note** = built with a caveat.
 | FR-21 dashboard summary | met | |
 | FR-22, FR-23 transactions, filters, detail, receipts, CSV and PDF statements | met | PDF is print to PDF |
 | FR-24, FR-25 notification preferences, profile, settings | met | Only email is delivered by the API |
-| Admin (FR-29 to FR-33), email sending, ledger, scheduler | out of scope | Not part of the web frontend role |
+| FR-29 admin dashboard, sign in, reset, protected session | met | `/admin`, its own token; the API decides who is an admin |
+| FR-30 totals, user search, eligibility, user detail | note | Split history is only visible through each salary payment (no admin split-run endpoint) |
+| FR-31 salary transactions, wallets, recipients, linked rules, results | note | Checked with mock data only; live reply shapes are unconfirmed |
+| FR-32 admin test pay-in | **not met** | Review only. The API has no admin pay-in, so nothing can be sent and there is no run history |
+| FR-33 admin settings | met | Name, phone, password |
+| Email sending, ledger, scheduler | out of scope | Backend work |
 
 ## Qualities
 

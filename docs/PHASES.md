@@ -506,6 +506,7 @@ The admin dashboard was added to the scope here (PRD FR-29 to FR-33). It follows
 - Rule status is only active or paused (no draft). Priority is 1 to 100.
 - Percentage rules apply to the current balance when a split is run.
 - Only a CSV statement exists, so receipts are a print-friendly page.
+- Admins cannot send a salary or list split runs (no endpoints). The screens say so.
 
 ## How each phase is delivered
 
