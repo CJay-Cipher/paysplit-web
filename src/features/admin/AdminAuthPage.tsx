@@ -9,7 +9,7 @@ export function AdminAuthPage() {
   return (
     <div className="flex min-h-dvh flex-col bg-page">
       <header className="border-b border-line bg-surface">
-        <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-3 px-3 sm:px-5 md:h-16 lg:px-6">
+        <div className="mx-auto flex h-[52px] max-w-[1440px] items-center justify-between gap-3 px-3 sm:px-5 md:h-14 lg:px-6">
           <AdminLogo />
           <Link to="/" className="whitespace-nowrap text-[13px] font-medium text-action-ink hover:underline sm:text-sm">
             Back to PaySplit

@@ -52,7 +52,7 @@ export function NavDrawer({ links, person, badge, children, onSignOut }: NavDraw
         >
           <Dialog.Title className="sr-only">Menu</Dialog.Title>
 
-          <div className="flex h-14 shrink-0 items-center justify-between border-b border-line pl-5 pr-3">
+          <div className="flex h-[52px] shrink-0 items-center justify-between border-b border-line pl-5 pr-3">
             <span className="flex items-center gap-2">
               <Logo />
               {badge}
