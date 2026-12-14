@@ -163,15 +163,20 @@ export function NudgeCarousel(props: NudgeCarouselProps) {
 
   return (
     // --tilt is the slant of the first card behind; wide cards need less of it to show the same edge
-    <div className="relative pr-5 [--tilt:2.5deg] max-[359px]:pr-4 sm:[--tilt:1.3deg] lg:[--tilt:2.5deg]">
-      <div aria-hidden className={cn(behind, 'bg-[#182234] ring-white/[0.14]')} style={{ translate: `${12 - 6 * pull}px`, rotate: `calc(var(--tilt) * ${2 - pull})` }} />
-      <div aria-hidden className={cn(behind, 'overflow-hidden bg-[#1f2a3f] ring-white/[0.18]')} style={{ translate: `${6 - 6 * pull}px`, rotate: `calc(var(--tilt) * ${1 - pull})` }}>
-        {peek && (
-          <div className={cn('flex flex-col gap-2', padding)} style={{ opacity: pull }}>
-            <SlideBody slide={peek} />
+    <div className={cn('relative [--tilt:2.5deg] sm:[--tilt:1.3deg] lg:[--tilt:2.5deg]', several && 'pr-5 max-[359px]:pr-4')}>
+      {/* only drawn when there is another card to pull to */}
+      {several && (
+        <>
+          <div aria-hidden className={cn(behind, 'bg-[#182234] ring-white/[0.14]')} style={{ translate: `${12 - 6 * pull}px`, rotate: `calc(var(--tilt) * ${2 - pull})` }} />
+          <div aria-hidden className={cn(behind, 'overflow-hidden bg-[#1f2a3f] ring-white/[0.18]')} style={{ translate: `${6 - 6 * pull}px`, rotate: `calc(var(--tilt) * ${1 - pull})` }}>
+            {peek && (
+              <div className={cn('flex flex-col gap-2', padding)} style={{ opacity: pull }}>
+                <SlideBody slide={peek} />
+              </div>
+            )}
           </div>
-        )}
-      </div>
+        </>
+      )}
 
       <section
         aria-roledescription="carousel"

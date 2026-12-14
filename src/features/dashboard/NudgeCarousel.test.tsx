@@ -18,6 +18,17 @@ function swipe(pointerType: string, dx: number, dy = 0) {
 }
 
 describe('NudgeCarousel', () => {
+  it('stacks cards behind only when there is more than one message', () => {
+    const { unmount } = renderWithProviders(<NudgeCarousel onboarding={onboarding} unread={0} onOpenWizard={() => {}} />)
+    expect(card().parentElement!.childElementCount).toBeGreaterThan(1)
+    unmount()
+
+    const done = { ...onboarding, setupChecklist: { salaryDateSet: true, hasWallet: true, hasBeneficiary: true, hasSplitRule: true, completed: true } }
+    renderWithProviders(<NudgeCarousel onboarding={done} unread={0} onOpenWizard={() => {}} />)
+    expect(screen.queryByRole('button', { name: 'Next step' })).not.toBeInTheDocument()
+    expect(card().parentElement!.childElementCount).toBe(1)
+  })
+
   it('moves with a finger swipe in either direction', () => {
     renderWithProviders(<NudgeCarousel onboarding={onboarding} unread={0} onOpenWizard={() => {}} />)
     const first = title()
