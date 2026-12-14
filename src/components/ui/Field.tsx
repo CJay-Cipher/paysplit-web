@@ -37,7 +37,7 @@ export function Field({ label, error, hint, required, optionalLabel, className, 
         ? children({ id, 'aria-describedby': describedBy, 'aria-invalid': error ? true : undefined })
         : cloneElement(children, { id, 'aria-describedby': describedBy, 'aria-invalid': error ? true : undefined })}
       {hint && !error && (
-        <p id={`${id}-hint`} className="text-[13px] leading-5 text-muted">
+        <p id={`${id}-hint`} className="-mt-0.5 text-xs leading-4 text-muted">
           {hint}
         </p>
       )}

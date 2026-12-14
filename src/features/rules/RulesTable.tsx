@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { Pause, Pencil, Play, Plus, Trash2, Workflow } from 'lucide-react'
+import { Lock, Pause, Pencil, Play, Plus, Trash2, Workflow } from 'lucide-react'
 import { StatusBadge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
@@ -10,6 +10,7 @@ import { Pagination } from '@/components/ui/Pagination'
 import { SearchBox } from '@/components/ui/SearchBox'
 import { Segmented } from '@/components/ui/Tabs'
 import { useToast } from '@/components/ui/toast-context'
+import { useIdentityLocked } from '@/features/kyc/useIdentityLocked'
 import { LedgerSurface } from '@/features/transactions/LedgerSurface'
 import { formatDateTime } from '@/lib/format'
 import { formatKobo } from '@/lib/money'
@@ -67,6 +68,7 @@ function Rows() {
 
 export function RulesTable({ onAdd, onEdit }: RulesTableProps) {
   const toast = useToast()
+  const locked = useIdentityLocked()
   const [status, setStatus] = useState<Status>('all')
   const [params] = useSearchParams()
   const linked = params.get('search')
@@ -90,6 +92,7 @@ export function RulesTable({ onAdd, onEdit }: RulesTableProps) {
 
   const toggle = (rule: SplitRule) => {
     const on = rule.status !== 'active'
+    if (on && locked) return toast.error('Verify your identity to activate this rule.')
     setRuleStatus.mutate(
       { id: rule.id, status: on ? 'active' : 'paused' },
       {
@@ -99,19 +102,24 @@ export function RulesTable({ onAdd, onEdit }: RulesTableProps) {
     )
   }
 
-  const actions = (r: SplitRule) => (
-    <div className="flex items-center justify-end">
-      <button type="button" aria-label={`${r.status === 'active' ? 'Pause' : 'Activate'} ${r.name}`} onClick={() => toggle(r)} disabled={setRuleStatus.isPending} className={ACTION}>
-        {r.status === 'active' ? <Pause className="size-4" aria-hidden /> : <Play className="size-4" aria-hidden />}
-      </button>
-      <button type="button" aria-label={`Edit ${r.name}`} onClick={() => onEdit(r)} className={ACTION}>
-        <Pencil className="size-4" aria-hidden />
-      </button>
-      <button type="button" aria-label={`Delete ${r.name}`} onClick={() => setDeleting(r)} className="grid size-9 place-items-center rounded-full text-danger-ink hover:bg-danger-tint">
-        <Trash2 className="size-4" aria-hidden />
-      </button>
-    </div>
-  )
+  const actions = (r: SplitRule) => {
+    const running = r.status === 'active'
+    const held = locked && !running
+    const Icon = running ? Pause : held ? Lock : Play
+    return (
+      <div className="flex items-center justify-end">
+        <button type="button" aria-label={`${running ? 'Pause' : 'Activate'} ${r.name}${held ? ' (verify your identity first)' : ''}`} onClick={() => toggle(r)} disabled={setRuleStatus.isPending} className={ACTION}>
+          <Icon className="size-4" aria-hidden />
+        </button>
+        <button type="button" aria-label={`Edit ${r.name}`} onClick={() => onEdit(r)} className={ACTION}>
+          <Pencil className="size-4" aria-hidden />
+        </button>
+        <button type="button" aria-label={`Delete ${r.name}`} onClick={() => setDeleting(r)} className="grid size-9 place-items-center rounded-full text-danger-ink hover:bg-danger-tint">
+          <Trash2 className="size-4" aria-hidden />
+        </button>
+      </div>
+    )
+  }
 
   return (
     <LedgerTray

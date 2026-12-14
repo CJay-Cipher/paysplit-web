@@ -5,9 +5,9 @@ import { useAuth } from '@/features/auth/auth-context'
 import { kycState } from './status'
 
 const LEAD: Record<string, string> = {
-  pending_review: 'Your verification is being reviewed.',
-  rejected: 'Your verification was not approved.',
-  action_required: 'We need more from you to finish verification.',
+  pending_review: 'We are still checking your identity.',
+  rejected: 'Your identity check did not pass.',
+  action_required: 'Your identity check is not finished.',
   reverify: 'You need to verify your identity again.',
 }
 
@@ -27,7 +27,7 @@ export function KycNotice({ restricted, className }: { restricted: string; class
       <ShieldAlert className="mt-0.5 size-5 shrink-0" aria-hidden />
       <p>
         <span className="font-medium">{lead}</span> {restricted}{' '}
-        <Link to="/kyc" className="font-medium underline underline-offset-2">
+        <Link to="/kyc" className="whitespace-nowrap font-medium underline underline-offset-2">
           {state === 'pending_review' ? 'View verification status' : 'Go to verification'}
         </Link>
       </p>

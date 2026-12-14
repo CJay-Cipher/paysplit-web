@@ -10,6 +10,7 @@ import { Modal } from '@/components/ui/Modal'
 import { MoneyInput } from '@/components/ui/MoneyInput'
 import { Select } from '@/components/ui/Select'
 import { useToast } from '@/components/ui/toast-context'
+import { useIdentityLocked } from '@/features/kyc/useIdentityLocked'
 import { errorMessage } from '@/lib/api'
 import { koboToNairaInput, nairaToKobo } from '@/lib/money'
 import { Checkbox } from '@/components/ui/Checkbox'
@@ -56,6 +57,7 @@ export function WalletFormModal({ open, onOpenChange, wallet, saveOnly }: Wallet
 
 function WalletForm({ wallet, saveOnly, onClose }: { wallet?: Wallet; saveOnly?: boolean; onClose: () => void }) {
   const toast = useToast()
+  const rulesLocked = useIdentityLocked()
   const navigate = useNavigate()
   const categories = useCategories()
   const accents = useAccentColors()
@@ -165,7 +167,7 @@ function WalletForm({ wallet, saveOnly, onClose }: { wallet?: Wallet; saveOnly?:
               Save changes
             </Button>
           </>
-        ) : saveOnly ? (
+        ) : saveOnly || rulesLocked ? (
           <Button type="submit" size="lg" loading={isSubmitting}>
             Save wallet
           </Button>

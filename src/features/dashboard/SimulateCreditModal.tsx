@@ -9,6 +9,8 @@ import { Modal } from '@/components/ui/Modal'
 import { MoneyInput } from '@/components/ui/MoneyInput'
 import { useToast } from '@/components/ui/toast-context'
 import { formatKobo, nairaToKobo } from '@/lib/money'
+import { useIdentityLocked } from '@/features/kyc/useIdentityLocked'
+import { VerifyFirst } from '@/features/kyc/VerifyFirst'
 import { useSimulateCredit } from './api'
 import { simulateError } from './errors'
 
@@ -24,6 +26,7 @@ type Values = z.infer<typeof schema>
 
 /** Demo only. Pretends an employer paid into the salary account so the whole flow can be shown. */
 export function SimulateCreditModal({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+  const locked = useIdentityLocked()
   return (
     <Modal
       open={open}
@@ -31,9 +34,9 @@ export function SimulateCreditModal({ open, onOpenChange }: { open: boolean; onO
       size="md"
       align="left"
       title="Simulate salary credit"
-      description="Demo tool: adds money to your salary account as if your employer had paid you. Nothing real moves."
+      description={locked ? undefined : 'Demo tool: adds money to your salary account as if your employer had paid you. Nothing real moves.'}
     >
-      {open && <SimulateForm onClose={() => onOpenChange(false)} />}
+      {open && (locked ? <VerifyFirst action="add a demo credit" onClose={() => onOpenChange(false)} /> : <SimulateForm onClose={() => onOpenChange(false)} />)}
     </Modal>
   )
 }

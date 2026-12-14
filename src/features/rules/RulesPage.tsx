@@ -56,7 +56,7 @@ export default function RulesPage() {
         }
       />
       <PagePanel>
-        <KycNotice restricted="You can still create and edit rules, but they will not run and no money will move until you are verified." />
+        <KycNotice restricted="You cannot create split rules until you are verified." />
         <BaselineCard query={summary} rules={allRules.data} />
         <RulesTable onAdd={() => setLocal({ mode: 'create' })} onEdit={(rule) => setLocal({ mode: 'edit', rule })} />
       </PagePanel>

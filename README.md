@@ -113,7 +113,9 @@ The PRD describes the full product. The provided API implements a slice of it, s
 | PRD | API / this app | What the app does |
 |---|---|---|
 | Priority 1 to 10 | Priority 1 to 100, lower runs first | Accepts 1 to 100 |
-| Rules can be Draft, Active or Paused | Active or paused only | "All, Active, Paused" filters, no Draft. A rule saved while unverified is kept but flagged as not running |
+| Rules can be Draft, Active or Paused | Active or paused only | "All, Active, Paused" filters, no Draft |
+| Unverified users may create draft split rules | Saving a rule is refused (`KYC_REQUIRED`), even paused | The rule form is locked until you are verified |
+| Unverified users may add Beneficiary details | The account lookup is refused (`KYC_REQUIRED`), and a recipient cannot be saved without it | Adding a recipient is locked until you are verified |
 | Percentages use the original salary | A manual Run now applies percentages to the current salary balance | The Run now preview uses the same basis as the API and labels itself an estimate |
 | Statements as CSV and PDF | CSV only | CSV from the API, plus a print-to-PDF statement page |
 | Skipped rule shows requested and available amounts | Depends on the run detail | Shown when the API returns them |

@@ -1,11 +1,12 @@
 import { ApiError, errorMessage } from '@/lib/api'
 
 /** Plain-language messages for the business errors "Run split now" can return. */
-export function runSplitError(error: unknown): { message: string; action?: 'rules' | 'kyc' } {
+export function runSplitError(error: unknown): { message: string; action?: 'rules' | 'account' } {
   if (error instanceof ApiError) {
     switch (error.code) {
       case 'SALARY_ACCOUNT_NOT_ACTIVE':
-        return { message: 'Your salary account is not active yet. Finish identity verification first, then try again.', action: 'kyc' }
+        // Unverified people never get this far, so it is the account itself that is not ready.
+        return { message: 'Your salary account is not active yet. Check its status, then try again.', action: 'account' }
       case 'NO_ACTIVE_RULES':
         return { message: 'You have no active split rules. Create a rule (or switch a paused one on) and try again.', action: 'rules' }
       case 'NOTHING_TO_SPLIT':

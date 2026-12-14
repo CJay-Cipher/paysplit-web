@@ -7,7 +7,8 @@ import { Modal } from '@/components/ui/Modal'
 import { useToast } from '@/components/ui/toast-context'
 import { isRaw, obj, str } from '@/lib/loose'
 import { formatKobo } from '@/lib/money'
-import { KycNotice } from '@/features/kyc/KycNotice'
+import { useIdentityLocked } from '@/features/kyc/useIdentityLocked'
+import { VerifyFirst } from '@/features/kyc/VerifyFirst'
 import { useAllRules } from '@/features/rules/api'
 import { previewRun } from '@/features/rules/preview'
 import { useSplitRun } from '@/features/splits/api'
@@ -27,6 +28,7 @@ export function RunSplitDialog({ open, onOpenChange }: { open: boolean; onOpenCh
   const [runId, setRunId] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const done = runId !== null
+  const locked = useIdentityLocked()
 
   const close = (next: boolean) => {
     if (busy) return
@@ -41,10 +43,10 @@ export function RunSplitDialog({ open, onOpenChange }: { open: boolean; onOpenCh
       size="lg"
       align="left"
       title={done ? 'Split result' : 'Run split now?'}
-      description={done ? 'What happened to each rule.' : 'Review what will happen before you confirm.'}
+      description={done ? 'What happened to each rule.' : locked ? undefined : 'Review what will happen before you confirm.'}
       dismissible={!busy}
     >
-      {open && (done ? <Result id={runId} onClose={() => close(false)} /> : <Review busy={busy} setBusy={setBusy} onCancel={() => close(false)} onDone={(id) => {
+      {open && (done ? <Result id={runId} onClose={() => close(false)} /> : locked ? <VerifyFirst action="split your salary" onClose={() => close(false)} /> : <Review busy={busy} setBusy={setBusy} onCancel={() => close(false)} onDone={(id) => {
             if (id) return setRunId(id)
             toast.success('Split complete. Your wallets and recipients have been updated.')
             onOpenChange(false)
@@ -80,8 +82,6 @@ function Review({ busy, setBusy, onCancel, onDone, onClose }: { busy: boolean; s
 
   return (
     <div className="flex flex-col gap-4">
-      <KycNotice restricted="Splitting your salary is on hold until then." />
-
       {loading ? (
         <div role="status" aria-label="Loading your rules" className="flex flex-col gap-2">
           <Skeleton className="h-16 w-full rounded-[1rem]" />
@@ -161,8 +161,8 @@ function Review({ busy, setBusy, onCancel, onDone, onClose }: { busy: boolean; s
         <div>
           <FormError message={error.message} />
           {error.action && (
-            <Link to={error.action === 'kyc' ? '/kyc' : '/split-rules'} onClick={onClose} className="mt-2 inline-block text-sm font-medium text-action-ink hover:underline">
-              {error.action === 'kyc' ? 'Go to verification' : 'Go to split rules'}
+            <Link to={error.action === 'account' ? '/settings' : '/split-rules'} onClick={onClose} className="mt-2 inline-block text-sm font-medium text-action-ink hover:underline">
+              {error.action === 'account' ? 'Check your account details' : 'Go to split rules'}
             </Link>
           )}
         </div>

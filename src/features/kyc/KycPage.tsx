@@ -361,7 +361,7 @@ function ProfileStep({
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 onBlur={() => setTouched(true)}
-                placeholder={phoneExample(country.code)}
+                placeholder={`e.g. ${phoneExample(country.code)}`}
                 className="min-w-0 rounded-l-none"
               />
             </div>

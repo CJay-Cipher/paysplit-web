@@ -8,6 +8,8 @@ import { useToast } from '@/components/ui/toast-context'
 import { ApiError, errorMessage } from '@/lib/api'
 import { formatKobo, koboToNairaInput, nairaToKobo } from '@/lib/money'
 import { useSalaryAccount } from '@/features/dashboard/api'
+import { useIdentityLocked } from '@/features/kyc/useIdentityLocked'
+import { VerifyFirst } from '@/features/kyc/VerifyFirst'
 import { useMoveMoney } from './api'
 import type { Wallet } from './types'
 
@@ -18,6 +20,7 @@ interface MoveMoneyModalProps {
 }
 
 export function MoveMoneyModal({ open, onOpenChange, wallet }: MoveMoneyModalProps) {
+  const locked = useIdentityLocked()
   return (
     <Modal
       open={open}
@@ -25,9 +28,9 @@ export function MoveMoneyModal({ open, onOpenChange, wallet }: MoveMoneyModalPro
       size="md"
       align="left"
       title="Move to Salary Account"
-      description={`Move money from ${wallet.name} back to your own salary account.`}
+      description={locked ? undefined : `Move money from ${wallet.name} back to your own salary account.`}
     >
-      {open && <MoveForm wallet={wallet} onClose={() => onOpenChange(false)} />}
+      {open && (locked ? <VerifyFirst action="move money" onClose={() => onOpenChange(false)} /> : <MoveForm wallet={wallet} onClose={() => onOpenChange(false)} />)}
     </Modal>
   )
 }

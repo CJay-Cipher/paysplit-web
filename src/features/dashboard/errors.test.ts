@@ -5,7 +5,7 @@ const http = (status: number, code: string, message = 'x') => new ApiError({ kin
 
 describe('dashboard error messages', () => {
   it('explains each run-split business error and where to fix it', () => {
-    expect(runSplitError(http(409, 'SALARY_ACCOUNT_NOT_ACTIVE')).action).toBe('kyc')
+    expect(runSplitError(http(409, 'SALARY_ACCOUNT_NOT_ACTIVE')).action).toBe('account')
     expect(runSplitError(http(422, 'NO_ACTIVE_RULES')).action).toBe('rules')
     expect(runSplitError(http(422, 'NOTHING_TO_SPLIT')).action).toBeUndefined()
     expect(runSplitError(http(500, 'OTHER', 'Boom')).message).toBe('Boom')

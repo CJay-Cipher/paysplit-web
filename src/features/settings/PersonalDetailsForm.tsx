@@ -75,7 +75,7 @@ export function PersonalDetailsForm({ profile }: { profile: Profile }) {
           <Input value={profile.email} readOnly disabled autoComplete="email" />
         </Field>
         <Field label="Phone number" error={errors.phoneNumber?.message} optionalLabel>
-          <Input type="tel" inputMode="tel" autoComplete="tel" placeholder="08012345678" {...register('phoneNumber')} />
+          <Input type="tel" inputMode="tel" autoComplete="tel" placeholder="e.g. 08012345678" {...register('phoneNumber')} />
         </Field>
       </div>
       <Button type="submit" size="lg" loading={isSubmitting} disabled={!isDirty} className="sm:self-end">

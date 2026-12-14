@@ -105,7 +105,7 @@ export default function WalletDetailPage() {
             </>
           }
         />
-        <KycNotice restricted="Moving money from this wallet back to your salary account is on hold until then." />
+        <KycNotice restricted="You cannot move money from this wallet to your salary account until you are verified." />
 
         <div className={TILES}>
           <StatCard className={WIDE} label="Available Balance" value={formatKobo(w.balance)} hint={w.pending ? `${formatKobo(w.pending)} pending` : 'Available in wallet'} />

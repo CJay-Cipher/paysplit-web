@@ -1,7 +1,18 @@
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { AuthContext, type AuthState } from '@/features/auth/auth-context'
 import { renderWithProviders } from '@/test/render'
 import { BeneficiaryFormModal } from './BeneficiaryFormModal'
+
+const unverified: AuthState = {
+  status: 'authenticated',
+  user: null,
+  onboarding: { kycStatus: 'action_required' } as AuthState['onboarding'],
+  startSession: () => {},
+  setOnboarding: () => {},
+  signOut: async () => {},
+  refresh: async () => {},
+}
 
 /** Lists one bank, and answers each account lookup with the next reply in turn. */
 function stubLookups(...replies: [number, object][]) {
@@ -33,6 +44,27 @@ describe('BeneficiaryFormModal account lookup', () => {
 
     expect(await screen.findByText('Ada Obi')).toBeInTheDocument()
     expect(screen.getByRole('textbox', { name: /account number/i })).toHaveFocus()
+  })
+
+  it('swaps the form for a locked screen when the server wants identity verified', async () => {
+    stubLookups([403, { code: 'KYC_REQUIRED', message: 'x' }])
+    await lookUp()
+
+    expect(await screen.findByRole('heading', { name: 'Verify your identity first' })).toBeInTheDocument()
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
+  })
+
+  it('shows no form at all to someone who is not verified', () => {
+    stubLookups()
+    renderWithProviders(
+      <AuthContext.Provider value={{ ...unverified }}>
+        <BeneficiaryFormModal open onOpenChange={() => {}} />
+      </AuthContext.Provider>,
+    )
+
+    expect(screen.getByRole('button', { name: 'Go to verification' })).toBeInTheDocument()
+    expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
   })
 
   it.each([

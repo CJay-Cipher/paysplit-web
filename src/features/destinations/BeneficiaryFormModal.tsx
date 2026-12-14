@@ -12,6 +12,8 @@ import { Select } from '@/components/ui/Select'
 import { SearchSelect } from '@/components/ui/SearchSelect'
 import { Switch } from '@/components/ui/Switch'
 import { useToast } from '@/components/ui/toast-context'
+import { useIdentityLocked } from '@/features/kyc/useIdentityLocked'
+import { VerifyFirst } from '@/features/kyc/VerifyFirst'
 import { cn } from '@/lib/cn'
 import { ApiError, errorMessage } from '@/lib/api'
 import { useBanks, useCategories, useCreateBeneficiary, useResolveAccount, useUpdateBeneficiary } from './api'
@@ -31,16 +33,16 @@ const editSchema = z.object({
 })
 type EditValues = z.infer<typeof editSchema>
 
-/** A lookup can fail because the details are wrong or because the service is down, so say which. */
-function lookupProblem(error: unknown): { text: string; canRetry: boolean } {
+/** A lookup can be refused for reasons that have nothing to do with the details typed, so say which. */
+function lookupProblem(error: unknown): { text: string; canRetry?: boolean; wrongDetails?: boolean } {
   const unavailable = { text: 'Bank lookup is unavailable right now. Your details may be fine.', canRetry: true }
   if (!(error instanceof ApiError)) return unavailable
-  if (error.code === 'ACCOUNT_NOT_FOUND') return { text: 'No account with this number at the chosen bank. Check both.', canRetry: false }
-  if (error.code === 'UNKNOWN_BANK') return { text: 'We cannot look up accounts at this bank. Choose another one.', canRetry: false }
+  if (error.code === 'ACCOUNT_NOT_FOUND') return { text: 'No account with this number at the chosen bank. Check both.', wrongDetails: true }
+  if (error.code === 'UNKNOWN_BANK') return { text: 'We cannot look up accounts at this bank. Choose another one.', wrongDetails: true }
   if (error.isNetwork) return { text: error.message, canRetry: true }
   if (error.status === 429) return { text: 'Too many lookups. Wait a minute, then try again.', canRetry: true }
   if (error.isServer) return unavailable
-  return { text: "We couldn't verify this account. Check the bank and number.", canRetry: false }
+  return { text: "We couldn't verify this account. Check the bank and number.", wrongDetails: true }
 }
 
 interface Props {
@@ -89,6 +91,11 @@ function CreateForm({ saveOnly, onClose }: { saveOnly?: boolean; onClose: () => 
   const verified = resolved.isSuccess
   const problem = resolved.isError ? lookupProblem(resolved.error) : null
 
+  // Unverified accounts cannot look anyone up, so there is nothing to fill in. The server's refusal counts too.
+  const unverified = useIdentityLocked()
+  const refused = resolved.error instanceof ApiError && resolved.error.code === 'KYC_REQUIRED'
+  const locked = refused || unverified
+
   const onSubmit = handleSubmit(async (values) => {
     if (!verified) return
     setFormError(null)
@@ -101,6 +108,8 @@ function CreateForm({ saveOnly, onClose }: { saveOnly?: boolean; onClose: () => 
       setFormError(errorMessage(e))
     }
   })
+
+  if (locked) return <VerifyFirst action="add recipients" onClose={onClose} />
 
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
@@ -130,7 +139,7 @@ function CreateForm({ saveOnly, onClose }: { saveOnly?: boolean; onClose: () => 
               inputMode="numeric"
               autoComplete="off"
               maxLength={10}
-              placeholder="0123456789"
+              placeholder="10-digit account number"
               {...register('accountNumber', { onChange: (e) => (e.target.value = e.target.value.replace(/\D/g, '')) })}
             />
           </Field>
@@ -147,7 +156,7 @@ function CreateForm({ saveOnly, onClose }: { saveOnly?: boolean; onClose: () => 
               </span>
             )}
             {!checking && problem && (
-              <span className={cn('flex items-start gap-2', problem.canRetry ? 'text-warning-ink' : 'text-danger-ink')}>
+              <span className={cn('flex items-start gap-2', problem.wrongDetails ? 'text-danger-ink' : 'text-warning-ink')}>
                 <XCircle className="mt-0.5 size-4 shrink-0" aria-hidden />
                 <span>
                   {problem.text}

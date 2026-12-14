@@ -13,6 +13,8 @@ import { Select } from '@/components/ui/Select'
 import { Switch } from '@/components/ui/Switch'
 import { Segmented } from '@/components/ui/Tabs'
 import { useToast } from '@/components/ui/toast-context'
+import { useIdentityLocked } from '@/features/kyc/useIdentityLocked'
+import { VerifyFirst } from '@/features/kyc/VerifyFirst'
 import { cn } from '@/lib/cn'
 import { formatKobo, koboToNairaInput, nairaToKobo, parsePercent } from '@/lib/money'
 import { useBeneficiaryOptions, useWallets } from '@/features/destinations/api'
@@ -60,15 +62,22 @@ interface RuleFormModalProps {
 }
 
 export function RuleFormModal({ open, onOpenChange, rule, preset }: RuleFormModalProps) {
+  // The server refuses to save a rule, even a paused one, until identity is verified.
+  const locked = useIdentityLocked()
   return (
     <Modal
       open={open}
       onOpenChange={onOpenChange}
       size="xl"
       title={rule ? 'Edit Split Rule' : 'Create Split Rule'}
-      description="Tell Paysplit how much of each salary goes where. Rules run in priority order."
+      description={locked ? undefined : 'Configure automatic distribution of incoming funds according to priority.'}
     >
-      {open && <RuleFormLoader rule={rule} preset={preset} onClose={() => onOpenChange(false)} />}
+      {open &&
+        (locked ? (
+          <VerifyFirst action={rule ? 'change split rules' : 'create split rules'} onClose={() => onOpenChange(false)} />
+        ) : (
+          <RuleFormLoader rule={rule} preset={preset} onClose={() => onOpenChange(false)} />
+        ))}
     </Modal>
   )
 }
@@ -216,21 +225,21 @@ function RuleForm({
   })
 
   return (
-    <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+    <form onSubmit={onSubmit} noValidate className="flex flex-col gap-3 max-sm:gap-2.5">
       <FormError message={formError} />
 
-      <div className="grid gap-4 sm:grid-cols-[1fr_160px]">
+      <div className="grid grid-cols-[minmax(0,1fr)_7rem] items-start gap-3 sm:grid-cols-[1fr_160px]">
         <Field label="Rule name" error={errors.name?.message} required>
           <Input placeholder="e.g. Rent savings" maxLength={80} autoFocus={!preset} {...register('name')} />
         </Field>
-        <Field label="Priority" error={errors.priority?.message} hint="Lower numbers run first">
+        <Field label="Priority" error={errors.priority?.message} hint="Lower runs first">
           <Input inputMode="numeric" maxLength={3} {...register('priority')} />
         </Field>
       </div>
 
       <fieldset>
         <legend className="mb-1.5 text-sm font-medium text-ink-soft">Where should the money go?</legend>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-2 sm:grid-cols-2 sm:gap-3">
           {(
             [
               ['wallet', 'Move to Wallet', 'Budgets and savings goals', WalletIcon],
@@ -239,7 +248,7 @@ function RuleForm({
           ).map(([val, title, body, Icon]) => (
             <label key={val} className="cursor-pointer">
               <input type="radio" value={val} className="peer sr-only" {...register('destinationType', { onChange: () => setValue('destinationId', '') })} />
-              <span className="flex h-full items-center gap-3 rounded-control border border-line p-3 transition-colors hover:bg-gray-50 peer-checked:border-ink peer-focus-visible:outline-2 peer-focus-visible:outline-solid peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary-700 peer-checked:[&>[data-mark]]:border-[6px] peer-checked:[&>[data-mark]]:border-ink">
+              <span className="flex h-full items-center gap-3 rounded-control border border-line px-3 py-2.5 transition-colors hover:bg-gray-50 peer-checked:border-ink peer-focus-visible:outline-2 peer-focus-visible:outline-solid peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary-700 peer-checked:[&>[data-mark]]:border-[6px] peer-checked:[&>[data-mark]]:border-ink">
                 <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-gray-50 text-ink">
                   <Icon className="size-4" aria-hidden />
                 </span>
@@ -327,7 +336,7 @@ function RuleForm({
         </div>
       )}
 
-      <div className="-mx-4 mt-2 flex flex-col-reverse gap-3 border-t border-line px-4 pt-4 sm:-mx-6 sm:grid sm:auto-cols-fr sm:grid-flow-col sm:px-6 sm:pt-5">
+      <div className="-mx-4 flex flex-col-reverse gap-3 border-t border-line px-4 pt-3 sm:-mx-6 sm:grid sm:auto-cols-fr sm:grid-flow-col sm:px-6 sm:pt-4">
         {rule && (
           <Button variant="outline" size="lg" onClick={onClose}>
             Cancel
@@ -376,8 +385,9 @@ function Preview({
     <p
       aria-live="polite"
       className={cn(
-        'flex items-start gap-2.5 rounded-control px-3.5 py-3 text-sm',
-        tone === 'bad' ? 'bg-danger-tint text-danger-ink' : tone === 'ok' ? 'bg-success-tint text-success-ink' : 'bg-panel text-ink-soft',
+        // Plain information is a quiet line; only a result worth acting on gets a box.
+        'flex items-start gap-2 text-[13px] leading-5',
+        tone === 'bad' ? 'rounded-control bg-danger-tint px-3 py-2 text-danger-ink' : tone === 'ok' ? 'rounded-control bg-success-tint px-3 py-2 text-success-ink' : 'text-muted',
       )}
     >
       <Icon className="mt-0.5 size-4 shrink-0" aria-hidden />

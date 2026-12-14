@@ -92,7 +92,7 @@ export default function BeneficiaryDetailPage() {
             </>
           }
         />
-        <KycNotice restricted="Transfers to this recipient are on hold until then. Their saved rule will not run." />
+        <KycNotice restricted="You cannot send money to this recipient until you are verified, and their rule will not run." />
 
         <div className={LAYOUT}>
           <div className={SIDE}>

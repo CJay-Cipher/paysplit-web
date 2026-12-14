@@ -51,7 +51,7 @@ export default function DestinationsPage() {
             </Button>
           )}
         </div>
-        {tab === 'beneficiaries' && <KycNotice restricted="You can save recipients now, but payments to them stay on hold until then." />}
+        {tab === 'beneficiaries' && <KycNotice restricted="You cannot add recipients until you are verified." />}
         <div key={tab} className="tab-enter flex flex-col gap-4">
           {tab === 'wallets' ? <WalletsTab onCreate={() => setWalletOpen(true)} /> : <BeneficiariesTab onAdd={() => setBeneficiaryOpen(true)} />}
         </div>
