@@ -1,5 +1,6 @@
-import { screen } from '@testing-library/react'
-import { renderWithProviders } from '@/test/render'
+import { screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { renderWithProviders, stubFetch } from '@/test/render'
 import { toProfile } from './normalize'
 import { ProfileCard } from './ProfileCard'
 
@@ -9,6 +10,23 @@ const profile = (kycStatus: string) =>
 const show = (kycStatus: string) => renderWithProviders(<ProfileCard profile={profile(kycStatus)} />)
 
 describe('ProfileCard', () => {
+  it('asks before removing the photo, and only then removes it', async () => {
+    const fetch = stubFetch(200, {})
+    const user = userEvent.setup()
+    renderWithProviders(<ProfileCard profile={{ ...profile('approved'), profileImageUrl: 'https://example.com/me.png' }} />)
+
+    await user.click(screen.getByRole('button', { name: 'Remove photo' }))
+    expect(screen.getByRole('dialog', { name: 'Remove photo?' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Cancel' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(fetch).not.toHaveBeenCalled()
+
+    await user.click(screen.getByRole('button', { name: 'Remove photo' }))
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Remove photo' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(fetch).toHaveBeenCalledWith(expect.stringContaining('/users/me/profile-image'), expect.objectContaining({ method: 'DELETE' }))
+  })
+
   it('shows the account facts and no verification link once verified', () => {
     show('approved')
     expect(screen.getByRole('heading', { name: 'Ada Demo' })).toBeInTheDocument()

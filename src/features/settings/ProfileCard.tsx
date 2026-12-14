@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { Badge } from '@/components/ui/Badge'
 import { Avatar } from '@/components/ui/Avatar'
 import { Button } from '@/components/ui/Button'
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { FormError } from '@/components/ui/Feedback'
 import { useToast } from '@/components/ui/toast-context'
 import { kycStatusInfo } from '@/features/kyc/status'
@@ -19,10 +20,12 @@ const TYPES = ['image/png', 'image/jpeg', 'image/webp']
 export function ProfileCard({ profile }: { profile: Profile }) {
   const toast = useToast()
   const input = useRef<HTMLInputElement>(null)
+  const photoButton = useRef<HTMLButtonElement>(null)
   const upload = useUploadPhoto()
   const remove = useRemovePhoto()
   const [error, setError] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
+  const [confirmingRemove, setConfirmingRemove] = useState(false)
   const status = kycStatusInfo(profile.kycStatus)
   const verified = status.state === 'approved'
 
@@ -41,14 +44,12 @@ export function ProfileCard({ profile }: { profile: Profile }) {
     }
   }
 
+  // A failure is thrown to the confirm dialog, which stays open and shows it.
   const onRemove = async () => {
-    setError(null)
-    try {
-      await remove.mutateAsync()
-      toast.success('Profile photo removed.')
-    } catch (e) {
-      setError(errorMessage(e))
-    }
+    await remove.mutateAsync()
+    toast.success('Profile photo removed.')
+    // "Remove photo" goes away with the photo, so focus moves to the button that stays.
+    window.setTimeout(() => photoButton.current?.focus(), 0)
   }
 
   const copyId = async (id: string) => {
@@ -107,17 +108,32 @@ export function ProfileCard({ profile }: { profile: Profile }) {
             Verify your identity <ArrowRight className="size-4" aria-hidden />
           </Link>
         )}
-        <Button variant="ghost" fullWidth loading={upload.isPending} onClick={() => input.current?.click()} title="PNG, JPG or WebP, up to 5 MB" className="border border-action/50 bg-surface">
+        <Button ref={photoButton} variant="ghost" fullWidth loading={upload.isPending} onClick={() => input.current?.click()} title="PNG, JPG or WebP, up to 5 MB" className="border border-action/50 bg-surface">
           {profile.profileImageUrl ? 'Change profile photo' : 'Add profile photo'}
         </Button>
         <input ref={input} type="file" accept={TYPES.join(',')} hidden aria-label="Upload profile photo" onChange={(e) => void onFile(e.target.files?.[0])} />
         {profile.profileImageUrl && (
-          <button type="button" onClick={() => void onRemove()} disabled={remove.isPending} className="mx-auto min-h-6 rounded-full px-2 text-xs font-medium text-danger-ink hover:underline">
-            {remove.isPending ? 'Removing…' : 'Remove photo'}
+          <button
+            type="button"
+            onClick={() => {
+              setError(null)
+              setConfirmingRemove(true)
+            }}
+            className="mx-auto min-h-6 rounded-full px-2 text-xs font-medium text-danger-ink hover:underline"
+          >
+            Remove photo
           </button>
         )}
         {error && <FormError message={error} />}
       </div>
+      <ConfirmDialog
+        open={confirmingRemove}
+        onOpenChange={setConfirmingRemove}
+        title="Remove photo?"
+        description="Your initials will show instead. You can add a new photo at any time."
+        confirmLabel="Remove photo"
+        onConfirm={onRemove}
+      />
     </div>
   )
 }
