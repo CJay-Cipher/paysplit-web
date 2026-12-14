@@ -4,8 +4,8 @@ This is the build plan for the PaySplit **web app** (frontend only). It shows th
 
 - **Role:** Frontend Engineer (assessment, 2-day timebox)
 - **Principle:** a smaller, polished, correct slice beats a large, rough one
-- **Out of scope:** admin app, mobile app, landing page, backend, analytics section
-- **Region:** Nigeria (BVN/NIN) and, since 13l, Ghana, Kenya, South Africa, UK and US (passport or driver's licence).
+- **Out of scope:** admin app, mobile app, backend, analytics section (a landing page was added later, see Fix 7)
+- **Region:** Nigeria (BVN/NIN) and, since Fix 10, Ghana, Kenya, South Africa, UK and US (passport or driver's licence).
 
 ## Status at a glance
 
@@ -22,6 +22,9 @@ This is the build plan for the PaySplit **web app** (frontend only). It shows th
 | 8 | Settings and notifications | Done |
 | 9 | Polish, accessibility and testing | Done |
 | 10 | Documentation, deployment and demo | Done |
+| 11 | PRD cross-check | Done |
+| 12 | Motion and navigation polish | Done |
+| - | Fixes and polish | Ongoing |
 
 ## Stack (and why)
 
@@ -284,15 +287,17 @@ No state library beyond TanStack Query and React context. No UI kit beyond small
 
 **Planned commit:** `feat: sliding tab indicator, tab and carousel transitions, side menu drawer`
 
-## Phase 13: UX and layout fixes (In progress)
+## Fixes and polish (after the phases)
 
-**13a. Dropdowns (Done)**
+The planned phases are done. Later changes are numbered in the order they were made.
+
+**Fix 1. Dropdowns (Done)**
 - **Bank picker:** the highlighted bank stays in view with arrow keys, the scrollbar no longer closes the list, Escape closes the list before the dialog, typing after a choice starts a new search, and the chevron opens and closes it.
 - **Select:** clearing a value clears what is shown (switching a rule between wallet and beneficiary), options that are still loading show the placeholder, and long lists show a scrollbar.
 
 **Planned commit:** `fix(ui): repair the bank picker and select dropdowns`
 
-**13b. Account panel and dialog backdrop (Done)**
+**Fix 2. Account panel and dialog backdrop (Done)**
 - The avatar opens the account panel from the Figma, top-right on larger screens and a bottom sheet on phones: name, tier, account number (copy and share), account name, bank, then Log Out and View Profile. It replaces the small dropdown menu; notification settings are under View Profile.
 - The sign-out question uses the same top-right position.
 - Dialogs and the phone menu sit on the Figma backdrop: the page blurred under 40% black.
@@ -301,7 +306,7 @@ No state library beyond TanStack Query and React context. No UI kit beyond small
 
 **Planned commit:** `feat(ui): account panel and dialog backdrop from the design`
 
-**13c. Verification page layout (Done)**
+**Fix 3. Verification page layout (Done)**
 - Figma layout: one card with the step list on the left and the form on the right, with **Previous** and **Skip for now** above the form and a full-width main button.
 - On phones and tablets the three steps sit in one row, so the page no longer scrolls sideways.
 - With no camera, **Upload a selfie** becomes the main button.
@@ -311,7 +316,7 @@ No state library beyond TanStack Query and React context. No UI kit beyond small
 
 **Planned commit:** `fix(kyc): match the design layout and work on phones`
 
-**13d. Richer verification screen (Done, sample of the new look, light theme)**
+**Fix 4. Richer verification screen (Done, sample of the new look, light theme)**
 - The form card is the only raised surface; the steps sit in a narrow, plain column beside it (a compact row on phones and tablets).
 - Steps go in order: a later step is locked until the earlier ones are done, and finished steps can be revisited.
 - Back and Skip for now share a row above the step, as in the design; the main button closes the form.
@@ -320,14 +325,14 @@ No state library beyond TanStack Query and React context. No UI kit beyond small
 
 **Planned commit:** `style(kyc): focused, responsive verification screen`
 
-**13e. Sign-in screens (Done)**
+**Fix 5. Sign-in screens (Done)**
 - Kept dark, as in the design. The card follows the design: logo, centred title, full-width button, footer link under it.
 - The background stays in place between screens while the card lifts in; forgot-password steps slide.
 - The welcome screen matches the design: success tick, two step cards and two buttons (no button nested inside a link).
 
 **Planned commit:** `style(auth): smoother sign-in screens`
 
-**13f. Dashboard in the design's layout (Done)**
+**Fix 6. Dashboard in the design's layout (Done)**
 - Dark band with the greeting, the next-step card, Export and Create Wallet, lined up with the cards below.
 - Balance sits beside three summary cards that open the pages behind their numbers.
 - Cash flow draws wallets above zero and beneficiaries below it, in the design's blue and black.
@@ -335,7 +340,7 @@ No state library beyond TanStack Query and React context. No UI kit beyond small
 
 **Planned commit:** `style(dashboard): follow the design layout`
 
-**13g. Landing page, sign-in modals and phone navigation (Done)**
+**Fix 7. Landing page, sign-in modals and phone navigation (Done)**
 - New landing page at `/` for signed-out visitors: a one-screen hero with a picture of a payday split and a short load sequence, then how it works, a feature grid, common questions and a closing call to action.
 - Sign-in screens open as modals over the landing page, with a step indicator and a close button.
 - A new account now reaches the welcome screen instead of jumping to the dashboard.
@@ -349,19 +354,61 @@ No state library beyond TanStack Query and React context. No UI kit beyond small
 
 **Planned commits:** `feat(landing): landing page with sign-in modals`, `style(app): tab bar and tighter phone layouts`
 
-**13h. Dashboard polish, dropdowns and logo (Done)**
+**Fix 8. Dashboard polish, dropdowns and logo (Done)**
 - Smaller type, controls, cards and donut on phones; recent activity rows take two lines there.
 - Cash flow: the total is labelled, and on phones the date range and the Chart/Table toggle each take a full row.
 - The dropdown is rebuilt on a popover: it closes on a second tap, a tap outside only closes it, and it no longer shuts when a phone's keyboard or address bar resizes the page. The arrow turns as it opens.
 - Wallets card takes its own height and ends with "New wallet".
 - The logo is now `public/logo.svg`, also the tab icon.
 
-**13i. The other app pages on phones, and loading states (Done)**
+**Fix 9. The other app pages on phones, and loading states (Done)**
 - Smaller headings, buttons and fields on phones; filter toggles fill the row; transaction filters share one pill style.
 - Activity lists take two lines a row on phones, and the whole row opens a transaction.
 - Smaller wallet, figure and profile cards; the statement table drops its status column on phones (kept in print).
 - Loading skeletons follow the shape of what replaces them. A list or chart that is refreshing shows a spinner; so does the bank field while banks load.
 - Wallet and recipient history also reads `signedAmount`, as transactions do.
+
+**Fix 10. International KYC (Done)**
+Country list from `GET /kyc/countries` with a built-in copy as fallback, phone rule and dial code per country, document upload to `POST /kyc/identity/international`, large photos scaled to 2 MB, KYC screens tightened on phones. Run split summary stacks on phones.
+
+**Fix 11. KYC polish (Done)**
+Narrow centred two-column layout, card with header and footer strips, white verification status card with a solid shield (`SecureShield`) and one bar per check, solid green ticks, loading skeleton shaped like the page.
+
+**Fix 12. Settings polish (Done)**
+Matches the Figma "Profile & Setting" columns: profile card, account details and wallets on the left (side by side on tablets); personal details, salary income, notifications and security on the right. The profile card has a light blue tint, name and tier, account ID with copy, member since and a full-width photo button. Security shows the last-updated date, with the password form folded behind "Change password". Wallet rows are tinted with their colour. The "Here to help" card is left out: the app has no support channel to link to.
+
+**Fix 13. Transactions (Done)**
+Follows the Figma frame: history in a grey tray with the heading, search and type tabs; columns for reference, destination, category, date, status and amount (blue to your wallets, red to people, green coming in); whole rows open a details panel at the top right. Status and date filters fold behind a "Filters" button, and split runs use the same tray. On phones the tray is dropped so rows run edge to edge. Fixed an older bug where any list with a search box jumped back to page 1 just after you changed page. The CSV and PDF statement exports share one "Export" button, beside the title on phones.
+
+**Fix 14. Header search (Done)**
+The search icon from the design, beside the bell (also Ctrl/⌘ K). It finds pages, transactions, wallets, beneficiaries and split rules; a transaction opens its details in place.
+
+**Fix 15. Header (Done)**
+Shorter header on phones (56px), the profile button is a clean circle below desktop width and a named pill with a chevron on desktop, and the active nav underline sits a little lower.
+
+**Fix 16. Destinations list (Done)**
+Follows the Figma "My Wallet" frames: one panel with the tabs and add button, tinted wallet cards with a category icon and striped goal bar, and wallet activity and beneficiaries in the same table tray as Transactions. A wallet activity row opens the transaction details.
+
+**Fix 17. Wallet and recipient pages (Done)**
+Follow the Figma frames: back arrow and name inside the panel, pale blue figure tiles with the goal bar, a linked rule row, and the history table. The recipient page puts its details beside the history on wide screens and above it on smaller ones.
+
+**Fix 18. Destination dialogs (Done)**
+The create wallet and add recipient dialogs follow the Figma layout: centred title, fields in two columns, and two equal buttons under a divider (stacked on phones). Amounts and status pills are also smaller on phones across the activity lists.
+
+**Fix 19. Split rules (Done)**
+Follows the Figma "Split Rules" frames: one panel with the salary card (a coloured slice per active rule) and the rules table in the shared tray. Pause and activate are now buttons in the row. The create dialog uses the design's destination cards and a full-width "Activate Split Rule" button.
+
+**Fix 20. Notifications (Done)**
+The design has no frame for this page, so it follows the others: one panel with the list in the shared tray, the All / Unread filter and "Mark all as read" in its header, and tighter rows on phones. Behaviour is unchanged.
+
+**Fix 21. KYC failures and limits (Done)**
+Server codes such as `IDENTITY_NOT_FOUND` are shown as sentences, in one place above the field. A used-up daily limit says so (with the retry time when the API sends one, holding the button until then) in place of "wait a bit". The status is read again after a failed try and when you return to the tab. The ID field placeholder no longer looks like a typed number.
+
+**Fix 22. Recipient lookup errors (Done)**
+The add-recipient dialog now says why the account name lookup failed (identity not verified yet, no such account, a bank it cannot look up, or the service being unavailable), with "Try again" where retrying can help. Until you are verified the dialog shows a locked screen with a way to verification in place of the form, and the Recipients tab no longer says you can save recipients before verifying: the API refuses the lookup until then.
+
+**Fix 23. Forms locked until verified (Done)**
+The API refuses recipient lookups and split rules until you are verified, so those dialogs, and move money, run split and the demo credit, now show a short screen with a way to verification instead of a form that would fail. Paused rules cannot be activated and the wallet form drops "Save and add rule". Notices are worded more plainly, the rule dialog is shorter on phones, field hints are smaller and sample placeholders start with "e.g.".
 
 ---
 
@@ -388,29 +435,3 @@ No state library beyond TanStack Query and React context. No UI kit beyond small
 2. Make the changes directly in the repository and provide the commit message.
 3. Commit and push.
 4. Update the status table at the top of this file.
-
-**13l (KYC, international):** country list from `GET /kyc/countries` with a built-in copy as fallback, phone rule and dial code per country, document upload to `POST /kyc/identity/international`, large photos scaled to 2 MB, KYC screens tightened on phones. Run split summary stacks on phones.
-
-**13m (KYC polish):** narrow centred two-column layout, card with header and footer strips, white verification status card with a solid shield (`SecureShield`) and one bar per check, solid green ticks, loading skeleton shaped like the page.
-
-**13n (settings polish):** matches the Figma "Profile & Setting" columns: profile card, account details and wallets on the left (side by side on tablets); personal details, salary income, notifications and security on the right. The profile card has a light blue tint, name and tier, account ID with copy, member since and a full-width photo button. Security shows the last-updated date, with the password form folded behind "Change password". Wallet rows are tinted with their colour. The "Here to help" card is left out: the app has no support channel to link to.
-
-**13o (transactions):** follows the Figma frame: history in a grey tray with the heading, search and type tabs; columns for reference, destination, category, date, status and amount (blue to your wallets, red to people, green coming in); whole rows open a details panel at the top right. Status and date filters fold behind a "Filters" button, and split runs use the same tray. On phones the tray is dropped so rows run edge to edge. Fixed an older bug where any list with a search box jumped back to page 1 just after you changed page. The CSV and PDF statement exports share one "Export" button, beside the title on phones.
-
-**13p (header search):** the search icon from the design, beside the bell (also Ctrl/⌘ K). It finds pages, transactions, wallets, beneficiaries and split rules; a transaction opens its details in place.
-
-**13q (header):** shorter header on phones (56px), the profile button is a clean circle below desktop width and a named pill with a chevron on desktop, and the active nav underline sits a little lower.
-
-**13r (destinations list):** follows the Figma "My Wallet" frames: one panel with the tabs and add button, tinted wallet cards with a category icon and striped goal bar, and wallet activity and beneficiaries in the same table tray as Transactions. A wallet activity row opens the transaction details.
-
-**13s (wallet and recipient pages):** follow the Figma frames: back arrow and name inside the panel, pale blue figure tiles with the goal bar, a linked rule row, and the history table. The recipient page puts its details beside the history on wide screens and above it on smaller ones.
-
-**13t (destination dialogs):** the create wallet and add recipient dialogs follow the Figma layout: centred title, fields in two columns, and two equal buttons under a divider (stacked on phones). Amounts and status pills are also smaller on phones across the activity lists.
-
-**13u (split rules):** follows the Figma "Split Rules" frames: one panel with the salary card (a coloured slice per active rule) and the rules table in the shared tray. Pause and activate are now buttons in the row. The create dialog uses the design's destination cards and a full-width "Activate Split Rule" button.
-
-**13v (notifications):** the design has no frame for this page, so it follows the others: one panel with the list in the shared tray, the All / Unread filter and "Mark all as read" in its header, and tighter rows on phones. Behaviour is unchanged.
-
-**13w (KYC failures and limits):** server codes such as `IDENTITY_NOT_FOUND` are shown as sentences, in one place above the field. A used-up daily limit says so (with the retry time when the API sends one, holding the button until then) in place of "wait a bit". The status is read again after a failed try and when you return to the tab. The ID field placeholder no longer looks like a typed number.
-
-**13x (recipient lookup errors):** the add-recipient dialog now says why the account name lookup failed (no such account, a bank it cannot look up, or the service being unavailable), with "Try again" where retrying can help.
