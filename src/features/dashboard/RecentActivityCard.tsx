@@ -17,7 +17,7 @@ export function RecentActivityCard() {
 
   return (
     <Card className="p-3.5 sm:p-6">
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
         <h2 className="text-[15px] font-semibold text-ink sm:text-base">Recent Activity &amp; Splits</h2>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <SearchBox label="Search recent activity" placeholder="Search activity" onSearch={setSearch} className="sm:w-56" />

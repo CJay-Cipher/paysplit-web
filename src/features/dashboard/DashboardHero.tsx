@@ -10,7 +10,7 @@ interface DashboardHeroProps {
 
 /**
  * The dark band from the design: greeting on the left, next step in the middle, actions on the right.
- * It runs edge to edge under the header; its contents stay in line with the cards below.
+ * It runs edge to edge under the header; its contents share the left and right edges of the cards below (no inset of its own).
  */
 export function DashboardHero({ title, date, actions, children }: DashboardHeroProps) {
   return (
@@ -30,7 +30,7 @@ export function DashboardHero({ title, date, actions, children }: DashboardHeroP
         <circle cx="200" cy="200" r="198" />
       </svg>
 
-      <div className="grid gap-4 px-[15px] sm:px-[25px] lg:min-h-[220px] lg:grid-cols-[minmax(0,1fr)_minmax(0,300px)_auto] lg:items-end lg:gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,380px)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-4 lg:min-h-[220px] lg:grid-cols-[minmax(0,1fr)_minmax(0,320px)_auto] lg:items-end lg:gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,380px)_minmax(0,1fr)]">
         <div className="lg:pb-7">
           <h1 className="font-display text-xl font-bold tracking-tight sm:text-[32px] sm:leading-10">{title}</h1>
           <p className="mt-1 text-[13px] text-white/70 sm:text-sm">{date}</p>

@@ -128,7 +128,7 @@ export default function DashboardPage() {
 
       <OnboardingBanner onboarding={onboarding} onOpen={() => setProgressOpen(true)} />
 
-      <div className="grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,3fr)] lg:items-center lg:gap-5">
+      <div className="grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,3fr)] lg:gap-5 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,3fr)]">
         <BalanceSummary query={account} onAccountDetails={() => setAccountOpen(true)} onRunSplit={() => setRunOpen(true)} onSimulate={() => setSimulateOpen(true)} />
         <StatCards query={summary} />
       </div>
