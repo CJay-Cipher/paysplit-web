@@ -20,7 +20,7 @@ const DIRECTIONS: { value: Direction; label: string }[] = [
   { value: 'out', label: 'Money out' },
 ]
 
-const GRID = 'grid gap-3 sm:grid-cols-2 xl:grid-cols-3'
+const GRID = 'grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3'
 
 function Wallets({ userId }: { userId: string }) {
   const wallets = useAdminWallets(userId)

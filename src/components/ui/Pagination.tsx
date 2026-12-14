@@ -32,7 +32,7 @@ export function Pagination({ info, onPageChange, noun = 'activity entries' }: Pa
   const shown = Math.min(limit, Math.max(0, total - (page - 1) * limit))
   const btn = 'grid size-9 place-items-center rounded-full text-sm font-medium transition-colors'
   return (
-    <div className="flex flex-col items-center justify-between gap-3 px-2 pb-1 pt-4 text-[13px] text-muted sm:flex-row">
+    <div className="flex flex-col items-center justify-between gap-3 px-2 pb-1 pt-4 text-[13px] text-muted sm:flex-row sm:flex-wrap">
       <p>
         Showing {shown} of {total.toLocaleString('en-NG')} {noun}
       </p>
@@ -41,15 +41,19 @@ export function Pagination({ info, onPageChange, noun = 'activity entries' }: Pa
           <button className={cn(btn, 'text-ink hover:bg-gray-50 disabled:text-gray-400')} disabled={page <= 1} onClick={() => onPageChange(page - 1)} aria-label="Previous page">
             <ChevronLeft className="size-4" aria-hidden />
           </button>
+          {/* Phones have no room for a row of page numbers, so they are told where they are instead. */}
+          <span className="min-w-[7.5rem] px-1 text-center tabular-nums text-ink sm:hidden">
+            Page {page} of {pages}
+          </span>
           {pageList(page, pages).map((p, i) =>
             p === 'gap' ? (
-              <span key={`gap-${i}`} aria-hidden className="px-1">
+              <span key={`gap-${i}`} aria-hidden className="px-1 max-sm:hidden">
                 …
               </span>
             ) : (
               <button
                 key={p}
-                className={cn(btn, p === page ? 'bg-ink text-white' : 'text-ink hover:bg-gray-50')}
+                className={cn(btn, 'max-sm:hidden', p === page ? 'bg-ink text-white' : 'text-ink hover:bg-gray-50')}
                 aria-current={p === page ? 'page' : undefined}
                 aria-label={`Page ${p}`}
                 onClick={() => onPageChange(p)}

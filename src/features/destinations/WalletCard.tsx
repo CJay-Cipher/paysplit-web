@@ -22,7 +22,7 @@ export function WalletCard({ wallet, footer }: { wallet: Wallet; footer?: ReactN
         <span className="grid size-11 shrink-0 place-items-center rounded-xl text-white shadow-sm" style={{ backgroundColor: hex }}>
           {createElement(categoryIcon(wallet.categoryName), { className: 'size-5', 'aria-hidden': true })}
         </span>
-        <div className="min-w-0 flex-1 basis-24">
+        <div className="min-w-0 flex-1 basis-32">
           <h2 className="truncate text-[15px] font-semibold text-ink">{wallet.name}</h2>
           <p className="truncate text-[13px] text-ink-soft">{wallet.categoryName ?? 'Uncategorised'}</p>
         </div>

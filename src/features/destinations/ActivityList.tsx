@@ -48,7 +48,7 @@ export function ActivityList({ query, emptyTitle, emptyDescription }: ActivityLi
         <thead>
           <tr className="border-b border-line text-[13px] text-muted">
             <th scope="col" className="px-3 py-3 font-medium">Description</th>
-            <th scope="col" className="px-3 py-3 font-medium">Reference</th>
+            <th scope="col" className="hidden px-3 py-3 font-medium xl:table-cell">Reference</th>
             <th scope="col" className="px-3 py-3 font-medium">Date</th>
             <th scope="col" className="px-3 py-3 font-medium">Status</th>
             <th scope="col" className="px-3 py-3 text-right font-medium">Amount</th>
@@ -57,7 +57,7 @@ export function ActivityList({ query, emptyTitle, emptyDescription }: ActivityLi
         <tbody>
           {items.map((item) => (
             <tr key={item.id} className="border-b border-line/70 transition-colors last:border-0 hover:bg-primary-50/60">
-              <td className="px-3 py-3.5">
+              <td className="w-full max-w-0 px-3 py-3.5">
                 <div className="flex items-center gap-3">
                   <DirectionIcon direction={item.direction} />
                   <div className="min-w-0">
@@ -66,7 +66,7 @@ export function ActivityList({ query, emptyTitle, emptyDescription }: ActivityLi
                   </div>
                 </div>
               </td>
-              <td className="max-w-[160px] truncate px-3 py-3.5 text-muted">{item.reference ?? '—'}</td>
+              <td className="hidden max-w-[160px] truncate px-3 py-3.5 text-muted xl:table-cell">{item.reference ?? '—'}</td>
               <td className="whitespace-nowrap px-3 py-3.5 text-muted">{formatDateTime(item.createdAt)}</td>
               <td className="px-3 py-3.5">
                 <StatusBadge status={item.status} />

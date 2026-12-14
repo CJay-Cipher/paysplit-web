@@ -106,7 +106,8 @@ export default function TransactionsPage() {
       </div>
 
       <Card className="max-sm:p-0">
-        <div key={view} className="tab-enter pb-1.5 sm:rounded-[1.25rem] sm:border sm:border-line sm:bg-panel">
+        {/* On phones the card keeps its round corners, so a white panel that ends it follows their curve and draws no line of its own. */}
+        <div key={view} className="tab-enter pb-1.5 sm:rounded-[1.25rem] sm:border sm:border-line sm:bg-panel max-sm:[&>:last-child]:rounded-b-[calc(1.5rem-1px)] max-sm:[&>:last-child]:border-b-0">
           {view === 'runs' ? (
             <>
               <h2 className="px-3 py-3.5 text-[15px] font-semibold text-ink sm:px-4 sm:text-base">Split runs</h2>

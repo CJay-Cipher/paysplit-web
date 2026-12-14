@@ -24,8 +24,8 @@ import { PagePanel } from '@/components/layout/PagePanel'
 
 const LIST = '/destinations?tab=beneficiaries'
 /** Recipient details beside their history on wide screens; above it, two across, when there is less room. */
-const LAYOUT = 'grid items-start gap-4 xl:grid-cols-[320px_minmax(0,1fr)]'
-const SIDE = 'grid items-start gap-4 md:grid-cols-2 xl:grid-cols-1'
+const LAYOUT = 'grid grid-cols-1 items-start gap-4 xl:grid-cols-[320px_minmax(0,1fr)]'
+const SIDE = 'grid grid-cols-1 items-start gap-4 md:grid-cols-2 xl:grid-cols-1'
 
 export default function BeneficiaryDetailPage() {
   const { id = '' } = useParams()
