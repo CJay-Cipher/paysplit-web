@@ -1,10 +1,15 @@
 import { useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { Modal } from '@/components/ui/Modal'
-import { useAuth } from '@/features/auth/auth-context'
 
-export function SignOutDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
-  const { signOut } = useAuth()
+interface Props {
+  open: boolean
+  onOpenChange: (o: boolean) => void
+  /** Ends the session and leaves the page */
+  onConfirm: () => Promise<void>
+}
+
+export function SignOutDialog({ open, onOpenChange, onConfirm }: Props) {
   const [busy, setBusy] = useState(false)
   return (
     <Modal
@@ -26,7 +31,7 @@ export function SignOutDialog({ open, onOpenChange }: { open: boolean; onOpenCha
             loading={busy}
             onClick={async () => {
               setBusy(true)
-              await signOut()
+              await onConfirm()
             }}
           >
             Sign out

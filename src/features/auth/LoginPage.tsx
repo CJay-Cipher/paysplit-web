@@ -60,6 +60,9 @@ export default function LoginPage() {
           <Link to="/signup" className="font-medium text-action-ink underline-offset-2 hover:underline">
             Create one
           </Link>
+          <Link to="/admin/login" className="mx-auto mt-3 block w-fit text-[13px] text-muted underline-offset-2 hover:text-ink hover:underline">
+            Admin sign in
+          </Link>
         </>
       }
     >

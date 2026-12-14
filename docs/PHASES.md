@@ -4,7 +4,7 @@ This is the build plan for the PaySplit **web app** (frontend only). It shows th
 
 - **Role:** Frontend Engineer (assessment, 2-day timebox)
 - **Principle:** a smaller, polished, correct slice beats a large, rough one
-- **Out of scope:** admin app, mobile app, backend, analytics section (a landing page was added later, see Fix 7)
+- **Out of scope:** mobile app, backend, analytics section (a landing page was added later, see Fix 7, and the admin dashboard from Phase 13)
 - **Region:** Nigeria (BVN/NIN) and, since Fix 10, Ghana, Kenya, South Africa, UK and US (passport or driver's licence).
 
 ## Status at a glance
@@ -25,6 +25,7 @@ This is the build plan for the PaySplit **web app** (frontend only). It shows th
 | 11 | PRD cross-check | Done |
 | 12 | Motion and navigation polish | Done |
 | - | Fixes and polish | Ongoing |
+| 13 | Admin: access, shell and settings | Done |
 
 ## Stack (and why)
 
@@ -424,6 +425,22 @@ A dialog's title and close button are now fixed at the top and only the content 
 
 **Fix 28. No keyboard on opening a dialog (Done)**
 On touch screens, dialogs and the password panel no longer jump into a text field, so the phone keyboard stays shut until a field is tapped. With a mouse or keyboard the first field is still focused. Search still opens ready to type.
+
+## Phase 13: Admin access, shell and settings (Done)
+
+The admin dashboard was added to the scope here (PRD FR-29 to FR-33). It follows the Figma layout, drawn with the web app's components.
+
+**Delivers** (FR-29, FR-33)
+- `/admin`, loaded as its own bundle, with its own session: a separate token, so an admin and a customer never share one.
+- Sign in (with "Remember for 30 days"), forgot password and reset. The server refuses customer accounts, and a 401 or 403 on any admin request ends the admin session and says why.
+- Header links on wide screens; side menu and tab bar on phones; account panel and sign out.
+- Settings: profile card, personal details (email read-only, the server's phone refusal shown on the field) and password change.
+- A quiet "Admin sign in" link on the customer sign-in card and in the landing page footer.
+- Found on the way: a password change returns a new token and revokes the old ones. The app now keeps the new one, for customers too.
+
+**Differences from the design:** no notification bell (the API has no admin notifications) and one phone field rather than a country-code list.
+
+**Commit:** `feat(admin): sign-in, protected shell and settings`
 
 ---
 

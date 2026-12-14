@@ -23,6 +23,8 @@ const ReceiptPage = lazy(() => import('@/features/transactions/ReceiptPage'))
 const StatementPage = lazy(() => import('@/features/transactions/StatementPage'))
 const SettingsPage = lazy(() => import('@/features/settings/SettingsPage'))
 const NotificationsPage = lazy(() => import('@/features/notifications/NotificationsPage'))
+// The admin dashboard is its own bundle: customers never download it.
+const AdminApp = lazy(() => import('@/features/admin/AdminApp'))
 
 /** The screens that open over the landing page, fetched ahead so the card opens without a pause. */
 const authScreens = [LoginPage, SignupPage, ForgotPasswordPage, VerifyEmailPage, SetPasswordPage]
@@ -64,6 +66,7 @@ export function App() {
             <Route path="/notifications" element={<NotificationsPage />} />
           </Route>
         </Route>
+        <Route path="/admin/*" element={<AdminApp />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </Suspense>

@@ -4,9 +4,10 @@
  * - If the user ticks "Remember for 30 days" it is kept in localStorage instead.
  * The API uses bearer tokens (no cookies / refresh token), so we keep the exposure small:
  * no token in URLs, never logged, cleared on logout and on any 401.
+ * The admin dashboard keeps its own token, so an admin session and a customer session never mix.
  */
 const KEY = 'paysplit.token'
-let memoryToken: string | null = null
+const ADMIN_KEY = 'paysplit.admin.token'
 
 function safe<T>(fn: () => T): T | null {
   try {
@@ -23,23 +24,49 @@ export const wasWelcomed = (): boolean => safe(() => sessionStorage.getItem(WELC
 export const markWelcomed = (): void => void safe(() => sessionStorage.setItem(WELCOMED, '1'))
 const forgetWelcome = () => safe(() => sessionStorage.removeItem(WELCOMED))
 
-export function getToken(): string | null {
-  if (memoryToken) return memoryToken
-  memoryToken = safe(() => sessionStorage.getItem(KEY)) ?? safe(() => localStorage.getItem(KEY))
-  return memoryToken
+function tokenStore(key: string) {
+  let memory: string | null = null
+  const forget = () => {
+    safe(() => sessionStorage.removeItem(key))
+    safe(() => localStorage.removeItem(key))
+  }
+  return {
+    get(): string | null {
+      if (memory) return memory
+      memory = safe(() => sessionStorage.getItem(key)) ?? safe(() => localStorage.getItem(key))
+      return memory
+    },
+    set(token: string, remember: boolean): void {
+      memory = token
+      forget()
+      safe(() => (remember ? localStorage : sessionStorage).setItem(key, token))
+    },
+    /** A new token for the same sign-in (after a password change): it stays where the old one was kept. */
+    replace(token: string): void {
+      this.set(token, safe(() => localStorage.getItem(key)) !== null)
+    },
+    clear(): void {
+      memory = null
+      forget()
+    },
+  }
 }
 
+const customer = tokenStore(KEY)
+const admin = tokenStore(ADMIN_KEY)
+
+export const getToken = (): string | null => customer.get()
 export function setToken(token: string, remember: boolean): void {
-  memoryToken = token
   forgetWelcome()
-  safe(() => sessionStorage.removeItem(KEY))
-  safe(() => localStorage.removeItem(KEY))
-  safe(() => (remember ? localStorage : sessionStorage).setItem(KEY, token))
+  customer.set(token, remember)
+}
+export const replaceToken = (token: string): void => customer.replace(token)
+export function clearToken(): void {
+  forgetWelcome()
+  customer.clear()
 }
 
-export function clearToken(): void {
-  memoryToken = null
-  forgetWelcome()
-  safe(() => sessionStorage.removeItem(KEY))
-  safe(() => localStorage.removeItem(KEY))
-}
+export const getAdminToken = (): string | null => admin.get()
+export const setAdminToken = (token: string, remember: boolean): void => admin.set(token, remember)
+export const replaceAdminToken = (token: string): void => admin.replace(token)
+export const clearAdminToken = (): void => admin.clear()

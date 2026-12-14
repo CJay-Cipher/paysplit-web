@@ -1,7 +1,7 @@
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { setUnauthorizedHandler } from '@/lib/api'
-import { clearToken, setToken } from '@/lib/session'
+import { clearToken, setToken, getToken } from '@/lib/session'
 import { renderWithProviders, stubFetch } from '@/test/render'
 import { ChangePasswordForm } from './ChangePasswordForm'
 
@@ -56,5 +56,13 @@ describe('ChangePasswordForm', () => {
     expect(url).toContain('/auth/password/change')
     expect(JSON.parse(String(init.body))).toEqual({ currentPassword: 'OldPass#123', newPassword: 'NewPass#1234', confirmPassword: 'NewPass#1234' })
     expect(await screen.findByText('Password changed.')).toBeInTheDocument()
+  })
+
+  it('keeps the new token the API hands back, so the next request is not refused', async () => {
+    stubFetch(200, { accessToken: 'fresh-token' })
+    renderWithProviders(<ChangePasswordForm />)
+    await fill('OldPass#123', 'NewPass#1234', 'NewPass#1234')
+    await screen.findByText('Password changed.')
+    expect(getToken()).toBe('fresh-token')
   })
 })

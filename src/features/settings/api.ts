@@ -1,6 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { z } from 'zod'
 import { request } from '@/lib/api'
+import { replaceAdminToken, replaceToken } from '@/lib/session'
+import { ADMIN_ME_KEY } from '@/features/admin/auth-context'
 import { ME_KEY } from '@/features/auth/auth-context'
 import { toNotificationSettings, toProfile } from './normalize'
 import type { NotificationSettings, Preferences, Profile } from './types'
@@ -85,11 +87,22 @@ export interface ChangePasswordInput {
   confirmPassword: string
 }
 
-export const useChangePassword = () => {
+const freshToken = z.object({ accessToken: z.string().optional(), token: z.string().optional(), access_token: z.string().optional() }).passthrough()
+
+/**
+ * `scope` says whose password it is. The API signs out every other session and hands back a new token for this
+ * one, which has to replace the old one or the next request would be refused.
+ */
+export const useChangePassword = (scope: 'session' | 'admin' = 'session') => {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: (body: ChangePasswordInput) => request('/auth/password/change', { method: 'POST', body, keepSessionOn401: true, schema: unknownSchema }),
+    mutationFn: async (body: ChangePasswordInput) => {
+      const reply = await request('/auth/password/change', { method: 'POST', body, auth: scope, keepSessionOn401: true, schema: unknownSchema })
+      const parsed = freshToken.safeParse(reply)
+      const token = parsed.success ? (parsed.data.accessToken ?? parsed.data.token ?? parsed.data.access_token) : undefined
+      if (token) (scope === 'admin' ? replaceAdminToken : replaceToken)(token)
+    },
     // So "Last updated" follows; not awaited, so the form closes straight away.
-    onSuccess: () => void qc.invalidateQueries({ queryKey: PROFILE_KEY }),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: scope === 'admin' ? ADMIN_ME_KEY : PROFILE_KEY }),
   })
 }

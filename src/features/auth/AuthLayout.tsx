@@ -1,9 +1,16 @@
-import { useRef, type ReactNode } from 'react'
+import { createContext, useContext, useRef, type ReactNode } from 'react'
 import * as Dialog from '@radix-ui/react-dialog'
 import { X } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { LogoMark } from '@/components/ui/Logo'
 import { cn } from '@/lib/cn'
+
+/** True where the card sits on a page of its own (admin sign-in) rather than in a dialog. */
+const OnPage = createContext(false)
+
+export function AuthPage({ children }: { children: ReactNode }) {
+  return <OnPage.Provider value>{children}</OnPage.Provider>
+}
 
 interface AuthDialogProps {
   open: boolean
@@ -61,8 +68,13 @@ interface AuthCardProps {
 }
 
 export function AuthCard({ title, subtitle, children, footer, step, closeTo }: AuthCardProps) {
+  const onPage = useContext(OnPage)
+  const heading = <h1 className="font-display text-2xl font-bold leading-tight tracking-tight sm:text-[28px]">{title}</h1>
   return (
-    <div className="auth-card relative overflow-hidden rounded-[1.5rem] bg-surface text-ink shadow-[0_40px_90px_-28px_rgb(0_0_0/0.85)] ring-1 ring-white/25">
+    <div className={cn(
+        'auth-card relative overflow-hidden rounded-[1.5rem] bg-surface text-ink',
+        onPage ? 'border border-line shadow-card' : 'shadow-[0_40px_90px_-28px_rgb(0_0_0/0.85)] ring-1 ring-white/25',
+      )}>
       {closeTo && (
         <Link to={closeTo} aria-label="Close and return to the home page" className="absolute right-3 top-3 z-10 grid size-10 place-items-center rounded-full text-muted hover:bg-gray-50 hover:text-ink">
           <X className="size-5" aria-hidden />
@@ -72,9 +84,7 @@ export function AuthCard({ title, subtitle, children, footer, step, closeTo }: A
         {/* keyed so the heading animates again when a screen moves to its next step */}
         <div key={title} className="mb-6 flex flex-col items-center gap-2 text-center">
           <LogoMark className="mb-1.5 size-8 brightness-0" />
-          <Dialog.Title asChild>
-            <h1 className="font-display text-2xl font-bold leading-tight tracking-tight sm:text-[28px]">{title}</h1>
-          </Dialog.Title>
+          {onPage ? heading : <Dialog.Title asChild>{heading}</Dialog.Title>}
           {subtitle && <p className="max-w-[40ch] text-[15px] leading-6 text-muted">{subtitle}</p>}
           {step && (
             <div role="img" aria-label={`Step ${step.current} of ${step.total}`} className="mt-2 flex gap-1.5">

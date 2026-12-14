@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, type ReactNode } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { setUnauthorizedHandler } from '@/lib/api'
 import { clearToken, getToken, setToken } from '@/lib/session'
 import { authApi } from './api'
@@ -11,8 +11,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
   const hasToken = Boolean(getToken())
+  // Not inside the admin dashboard: a stale customer token must not throw an admin out to the customer sign-in.
+  const inAdmin = /^\/admin(\/|$)/.test(useLocation().pathname)
 
-  const me = useQuery({ queryKey: ME_KEY, queryFn: authApi.me, enabled: hasToken, staleTime: 60_000 })
+  const me = useQuery({ queryKey: ME_KEY, queryFn: authApi.me, enabled: hasToken && !inAdmin, staleTime: 60_000 })
 
   const startSession = useCallback(
     (response: SessionResponse, remember: boolean) => {

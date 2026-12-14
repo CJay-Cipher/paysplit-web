@@ -69,7 +69,7 @@ function PartitionFallback() {
 }
 
 export default function DashboardPage() {
-  const { user, onboarding } = useAuth()
+  const { user, onboarding, signOut } = useAuth()
   const toast = useToast()
   const navigate = useNavigate()
   const newAccount = (useLocation().state as { welcome?: boolean } | null)?.welcome === true
@@ -148,7 +148,7 @@ export default function DashboardPage() {
       </div>
 
       <AccountPanel open={accountOpen} onOpenChange={setAccountOpen} onSignOut={() => setSignOutOpen(true)} />
-      <SignOutDialog open={signOutOpen} onOpenChange={setSignOutOpen} />
+      <SignOutDialog open={signOutOpen} onOpenChange={setSignOutOpen} onConfirm={signOut} />
       <RunSplitDialog open={runOpen} onOpenChange={setRunOpen} />
       <SimulateCreditModal open={simulateOpen} onOpenChange={setSimulateOpen} />
       <SetupProgressModal open={progressOpen} onOpenChange={setProgressOpen} onboarding={onboarding} onOpenWizard={() => setWizardOpen(true)} />

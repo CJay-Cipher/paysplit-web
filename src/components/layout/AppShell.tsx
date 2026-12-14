@@ -3,13 +3,12 @@ import { Bell, ChevronDown, Search } from 'lucide-react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { Avatar } from '@/components/ui/Avatar'
 import { Logo } from '@/components/ui/Logo'
-import { cn } from '@/lib/cn'
 import { useAuth } from '@/features/auth/auth-context'
 import { AccountPanel } from './AccountPanel'
 import { useUnreadCount } from './useUnreadCount'
 import { BottomNav } from './BottomNav'
 import { MobileNav } from './MobileNav'
-import { navLinks } from './nav-links'
+import { headerLinkClass, navLinks } from './nav-links'
 import { SignOutDialog } from './SignOutDialog'
 
 // Loaded when first wanted: most visits never open it.
@@ -17,7 +16,7 @@ const loadSearch = () => import('@/features/search/GlobalSearch')
 const GlobalSearch = lazy(loadSearch)
 
 export function AppShell() {
-  const { user } = useAuth()
+  const { user, signOut } = useAuth()
   const [signOutOpen, setSignOutOpen] = useState(false)
   const [accountOpen, setAccountOpen] = useState(false)
   const unread = useUnreadCount().data ?? 0
@@ -42,14 +41,6 @@ export function AppShell() {
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
-  const navClass = ({ isActive }: { isActive: boolean }) =>
-    cn(
-      'relative flex h-10 items-center whitespace-nowrap rounded-full px-3 text-sm font-medium transition-colors lg:px-4',
-      isActive
-        ? 'text-ink after:absolute after:inset-x-3 after:-bottom-1.5 after:h-[3px] after:rounded-full after:bg-action lg:after:inset-x-4'
-        : 'text-muted hover:bg-gray-50 hover:text-ink',
-    )
-
   return (
     // A full-width band is a scrollbar wider than the page: clip it (not hidden, so the header stays sticky).
     <div className="min-h-dvh bg-page has-[[data-bleed]]:overflow-x-clip">
@@ -66,7 +57,7 @@ export function AppShell() {
           </div>
           <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
             {navLinks.map((l) => (
-              <NavLink key={l.to} to={l.to} className={navClass}>
+              <NavLink key={l.to} to={l.to} className={headerLinkClass}>
                 {l.label}
               </NavLink>
             ))}
@@ -116,7 +107,7 @@ export function AppShell() {
       </main>
       <BottomNav />
       <AccountPanel open={accountOpen} onOpenChange={setAccountOpen} onSignOut={() => setSignOutOpen(true)} />
-      <SignOutDialog open={signOutOpen} onOpenChange={setSignOutOpen} />
+      <SignOutDialog open={signOutOpen} onOpenChange={setSignOutOpen} onConfirm={signOut} />
       {searchUsed && (
         <Suspense fallback={null}>
           <GlobalSearch open={searchOpen} onOpenChange={setSearchOpen} />

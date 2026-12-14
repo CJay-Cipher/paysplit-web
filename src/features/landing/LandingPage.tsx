@@ -77,7 +77,7 @@ export default function LandingPage() {
               </Link>
               <Link
                 to="/login"
-                className="inline-flex h-12 items-center justify-center rounded-control border border-white/25 bg-white/5 px-6 text-base font-medium text-white hover:bg-white/10 focus-visible:outline-white"
+                className="inline-flex h-12 items-center justify-center whitespace-nowrap rounded-control border border-white/25 bg-white/5 px-6 text-base font-medium text-white hover:bg-white/10 focus-visible:outline-white max-[359px]:px-3 max-[359px]:text-sm"
               >
                 I already have an account
               </Link>
@@ -112,6 +112,7 @@ export default function LandingPage() {
             <ul className="mt-3 flex flex-col gap-2 text-sm text-muted">
               <li><Link to="/login" className="hover:text-ink">Log in</Link></li>
               <li><Link to="/signup" className="hover:text-ink">Create account</Link></li>
+              <li><Link to="/admin/login" className="hover:text-ink">Admin sign in</Link></li>
             </ul>
           </nav>
         </div>

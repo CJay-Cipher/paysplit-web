@@ -1,13 +1,13 @@
 import { NavLink } from 'react-router-dom'
 import { cn } from '@/lib/cn'
-import { navLinks } from './nav-links'
+import { navLinks, type NavLinkItem } from './nav-links'
 
 /** The phone layout's tab bar, within reach of a thumb. Settings and log out stay under the avatar. */
-export function BottomNav() {
+export function BottomNav({ links = navLinks }: { links?: NavLinkItem[] }) {
   return (
     <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_-18px_rgb(16_40_80/0.35)] backdrop-blur-md md:hidden">
-      <ul className="mx-auto grid max-w-[520px] grid-cols-4">
-        {navLinks.map(({ to, short, icon: Icon }) => (
+      <ul className="mx-auto grid max-w-[520px]" style={{ gridTemplateColumns: `repeat(${links.length}, minmax(0, 1fr))` }}>
+        {links.map(({ to, short, icon: Icon }) => (
           <li key={to}>
             <NavLink
               to={to}

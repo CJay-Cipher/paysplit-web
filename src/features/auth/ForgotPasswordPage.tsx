@@ -15,7 +15,7 @@ type Step = 'email' | 'code' | 'password'
 const emailOk = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)
 
 /** Three small steps on one route: email → 6-digit code → new password. */
-export default function ForgotPasswordPage() {
+export default function ForgotPasswordPage({ loginPath = '/login', closeTo = '/' }: { loginPath?: string; closeTo?: string | null }) {
   const navigate = useNavigate()
   const toast = useToast()
   const [step, setStep] = useState<Step>('email')
@@ -64,7 +64,7 @@ export default function ForgotPasswordPage() {
     void run(async () => {
       await authApi.resetPassword({ email: email.trim(), newPassword: password })
       toast.success('Password updated. Sign in with your new password.')
-      navigate('/login', { replace: true })
+      navigate(loginPath, { replace: true })
     })
   }
 
@@ -77,11 +77,11 @@ export default function ForgotPasswordPage() {
   return (
     <AuthCard
       title={titles[step][0]}
-      closeTo="/"
+      closeTo={closeTo ?? undefined}
       step={{ current: step === 'email' ? 1 : step === 'code' ? 2 : 3, total: 3 }}
       subtitle={titles[step][1]}
       footer={
-        <Link to="/login" className="font-medium text-action-ink hover:underline">
+        <Link to={loginPath} className="font-medium text-action-ink hover:underline">
           Back to log in
         </Link>
       }

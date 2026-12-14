@@ -1,6 +1,6 @@
 import type { ZodType } from 'zod'
 import { API_BASE_URL, API_PREFIX } from './env'
-import { clearToken, getToken } from './session'
+import { clearAdminToken, clearToken, getAdminToken, getToken } from './session'
 
 export type ApiErrorKind = 'http' | 'network' | 'timeout' | 'contract'
 
@@ -30,7 +30,8 @@ export class ApiError extends Error {
   }
 }
 
-type Auth = 'session' | 'none' | { token: string }
+/** 'session' is the signed-in customer, 'admin' the signed-in admin. They hold separate tokens. */
+type Auth = 'session' | 'admin' | 'none' | { token: string }
 type Query = Record<string, string | number | boolean | undefined | null>
 
 export interface RequestOptions<T> {
@@ -52,6 +53,12 @@ export function setUnauthorizedHandler(handler: (() => void) | null) {
   onUnauthorized = handler
 }
 
+let onAdminRefused: ((status: 401 | 403) => void) | null = null
+/** Called when an admin request is refused for who is asking: token expired (401) or not an admin account (403). */
+export function setAdminRefusedHandler(handler: ((status: 401 | 403) => void) | null) {
+  onAdminRefused = handler
+}
+
 function buildUrl(path: string, query?: Query): string {
   const url = new URL(`${API_BASE_URL}${API_PREFIX}${path}`)
   if (query) {
@@ -64,7 +71,7 @@ function buildUrl(path: string, query?: Query): string {
 
 function authHeader(auth: Auth): Record<string, string> {
   if (auth === 'none') return {}
-  const token = auth === 'session' ? getToken() : auth.token
+  const token = auth === 'session' ? getToken() : auth === 'admin' ? getAdminToken() : auth.token
   return token ? { Authorization: `Bearer ${token}` } : {}
 }
 
@@ -92,7 +99,7 @@ async function send(path: string, opts: RequestOptions<unknown>): Promise<Respon
   }
 }
 
-async function toApiError(response: Response, usedSession: boolean): Promise<ApiError> {
+async function toApiError(response: Response, signedInAs: 'session' | 'admin' | null): Promise<ApiError> {
   let payload: { message?: string | string[]; code?: string } | null = null
   try {
     payload = await response.json()
@@ -100,9 +107,13 @@ async function toApiError(response: Response, usedSession: boolean): Promise<Api
     // Body was empty or not JSON: fall back to a status-based message.
   }
   const messages = Array.isArray(payload?.message) ? payload.message : payload?.message ? [payload.message] : []
-  if (response.status === 401 && usedSession) {
+  if (response.status === 401 && signedInAs === 'session') {
     clearToken()
     onUnauthorized?.()
+  }
+  if (signedInAs === 'admin' && (response.status === 401 || response.status === 403)) {
+    clearAdminToken()
+    onAdminRefused?.(response.status)
   }
   return new ApiError({
     kind: 'http',
@@ -124,7 +135,8 @@ function defaultMessage(status: number): string {
 
 export async function request<T = unknown>(path: string, opts: RequestOptions<T> = {}): Promise<T> {
   const response = await send(path, opts)
-  if (!response.ok) throw await toApiError(response, (opts.auth ?? 'session') === 'session' && !opts.keepSessionOn401)
+  const auth = opts.auth ?? 'session'
+  if (!response.ok) throw await toApiError(response, (auth === 'session' || auth === 'admin') && !opts.keepSessionOn401 ? auth : null)
   if (response.status === 204) return undefined as T
   const text = await response.text()
   const json = text ? JSON.parse(text) : undefined
@@ -140,7 +152,7 @@ export async function request<T = unknown>(path: string, opts: RequestOptions<T>
 /** Download a file (CSV statement). Returns the blob and a suggested file name. */
 export async function download(path: string, query?: Query): Promise<{ blob: Blob; filename: string }> {
   const response = await send(path, { query, auth: 'session', timeoutMs: 60_000 })
-  if (!response.ok) throw await toApiError(response, true)
+  if (!response.ok) throw await toApiError(response, 'session')
   const disposition = response.headers.get('content-disposition') ?? ''
   const match = /filename="?([^";]+)"?/i.exec(disposition)
   return { blob: await response.blob(), filename: match?.[1] ?? 'paysplit-statement.csv' }

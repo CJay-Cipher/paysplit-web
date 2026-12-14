@@ -2,7 +2,7 @@
 
 The web app for **PaySplit**, a fintech product that automatically splits a user's salary into wallets (savings) and beneficiaries (transfers to other people) using rules the user defines.
 
-This repository is the **user-facing web app only**. It is built against the provided PaySplit API and Figma design. The admin app, mobile app, analytics section and backend are out of scope.
+This repository is the **PaySplit web app**: the customer app and, under `/admin`, the admin dashboard. It is built against the provided PaySplit API and Figma design. The mobile app, analytics section and backend are out of scope.
 
 - **Live app:** _add your Vercel URL here after deploying_
 - **API used:** the provided dev sandbox (`https://paysplit-be-dev-14573850302.europe-west1.run.app`, docs at `/docs`)
@@ -121,7 +121,7 @@ The PRD describes the full product. The provided API implements a slice of it, s
 | Skipped rule shows requested and available amounts | Depends on the run detail | Shown when the API returns them |
 | Notification channels: email, push, SMS | Only email is delivered | All preferences are shown, with a note that only email is sent |
 | Fees on a Wallet to salary move | The API shows none before the move | The review step says no fee applies. This is an internal move |
-| Admin dashboard | Separate app | Out of scope for this repository |
+| Admin dashboard | Separate app | Built here under `/admin`, with its own session |
 
 ## Deploy
 
