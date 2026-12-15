@@ -33,7 +33,5 @@ dist-ssr
 *.sln
 *.sw?
 
-# Private working notes and commit helper files (never committed)
+# Private notes (never committed)
 docs/private/
-COMMIT_MESSAGE.txt
-DELETE.txt

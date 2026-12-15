@@ -1,6 +1,6 @@
 # Deploying to Vercel (free tier)
 
-The app is a static single-page build, so deployment is: push to GitHub, import into Vercel, set two environment variables.
+The live site is https://paysplit-web-app.vercel.app. To deploy your own copy: the app is a static single-page build, so deployment is: push to GitHub, import into Vercel, set two environment variables.
 
 ## Before you start
 
@@ -22,7 +22,7 @@ The app is a static single-page build, so deployment is: push to GitHub, import 
    | `VITE_API_BASE_URL` | `https://paysplit-be-dev-14573850302.europe-west1.run.app` |
    | `VITE_ENABLE_DEMO` | `true` (for the assessment demo; use `false` for anything real) |
 
-4. Click **Deploy**. When it finishes, copy the URL and paste it into the top of `README.md`.
+4. Click **Deploy**. When it finishes, Vercel shows the site address.
 5. Every push to `main` redeploys automatically. Other branches get a preview URL.
 
 `vercel.json` contains the rewrite that sends every path to `index.html`, so refreshing on `/transactions` or opening a deep link works.

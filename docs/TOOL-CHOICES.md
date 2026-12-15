@@ -23,7 +23,7 @@ The brief asks for the framework, libraries and tools used, and why. The guiding
 | Tool | Why |
 |---|---|
 | **Tailwind CSS 4** | Design tokens (colours, radii, shadows) live in one CSS file and are used by every component, so spacing and type stay consistent and match the Figma. No separate CSS files to keep in sync |
-| **Radix UI primitives** (dialog, dropdown menu, select, switch, tabs, popover) | Accessible behaviour is the hard part of these widgets: focus trapping, keyboard support, roles and announcements. Radix provides that with no styling, so the look is entirely ours. Used instead of a full component kit (MUI, Chakra), which would fight the Figma and add weight |
+| **Radix UI primitives** (dialog, popover, switch, tabs) | Accessible behaviour is the hard part of these widgets: focus trapping, keyboard support, roles and announcements. Radix provides that with no styling, so the look is entirely ours. Used instead of a full component kit (MUI, Chakra), which would fight the Figma and add weight |
 | **Own components** (Button, Field, Modal, Calendar, DatePicker, Checkbox, Tabs ...) | Built on the above so the app has one consistent look and a native-free feel, for example a custom calendar instead of the browser date input |
 | **lucide-react** | One consistent icon set, imported per icon so unused icons are not shipped |
 | **Recharts** | Declarative charts that work in React with little code. It is the heaviest dependency, so it is lazy-loaded and the chart also has a table view |
@@ -34,16 +34,30 @@ The brief asks for the framework, libraries and tools used, and why. The guiding
 
 | Tool | Why |
 |---|---|
-| **Vitest + Testing Library + jsdom** | Same config as Vite, so tests run fast with no extra build setup. Tests cover money maths, response normalisers, API error handling, forms (change password, salary income), the calendar and the design-token contrast |
+| **Vitest + Testing Library + jsdom** | Same config as Vite, so tests run fast with no extra build setup. Tests cover money maths, allocation checks, response normalisers, API error handling, forms and dialogs, verification, navigation, the admin screens and the design-token contrast |
 | **ESLint** with `typescript-eslint`, React Hooks (including the React Compiler rules) and React Refresh | Catches real bugs such as state set inside effects, and keeps components and helpers in separate files |
 | **axe-core** (run during development, not shipped) | Automated accessibility scan of every screen and dialog. It is not a project dependency, to keep installs light |
 | **Playwright** (run during development, not shipped) | Used to look at every screen from 360 to 1440 pixels wide with mocked API data, and to test keyboard use and offline states |
+
+## Development assistant
+
+| Tool | Why |
+|---|---|
+| **Claude Code** (AI coding assistant) | Helped write code, tests and documentation and run checks, which mattered in a 2 day timebox. I set the direction, reviewed the results and made the decisions. The project rules it worked under are in [`CLAUDE.md`](../CLAUDE.md) |
 
 ## Hosting
 
 | Tool | Why |
 |---|---|
 | **Vercel (free tier)** | One-click import from GitHub, preview URLs, free for this use. `vercel.json` adds a single rewrite so deep links such as `/transactions` load the app |
+
+## Services and platforms
+
+| Service | Why |
+|---|---|
+| **PaySplit API (the provided dev sandbox)** | The only backend the app calls: sign-in, verification, money movement and the admin screens |
+| **Figma** | The provided design, used as the reference for every screen |
+| **GitHub** | Public code repository; each push to `main` deploys |
 
 ## Things considered and left out
 

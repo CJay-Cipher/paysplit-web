@@ -5,6 +5,8 @@ The web app for **PaySplit**, a fintech product that automatically splits a user
 This repository is the **PaySplit web app**: the customer app and, under `/admin`, the admin dashboard. It is built against the provided PaySplit API and Figma design. The mobile app, analytics section and backend are out of scope.
 
 - **Live app:** https://paysplit-web-app.vercel.app
+- **Repository:** https://github.com/CJay-Cipher/paysplit-web
+- **Demo video:** https://drive.google.com/file/d/19WU_rk-WkfpIyGU26iA3qeJlVtzDVYHi/view?usp=sharing
 - **API used:** the provided dev sandbox (`https://paysplit-be-dev-14573850302.europe-west1.run.app`, docs at `/docs`)
 - **Design:** the provided Figma, rebuilt for desktop, tablet and phone (the Figma only has 1440px desktop frames)
 
@@ -30,7 +32,7 @@ Every screen has loading, empty, error (with retry) and success states.
 You need Node 20.19 or newer and npm.
 
 ```bash
-git clone <this repo>
+git clone https://github.com/CJay-Cipher/paysplit-web.git
 cd paysplit-web
 npm install
 cp .env.example .env     # optional, the defaults already point at the provided API
@@ -72,7 +74,7 @@ src/
   lib/           API client, session storage, money and date helpers, query client
   pages/         small stand-alone pages (not found)
   test/          shared test helpers
-docs/            phases, tool choices, deployment, demo script, checklist
+docs/            phases, tool choices, deployment, checklist
 tests/           design-token contrast test
 ```
 
@@ -135,13 +137,12 @@ The app is a static single-page build, so any static host works. Step-by-step Ve
 
 - [docs/TOOL-CHOICES.md](docs/TOOL-CHOICES.md): the tool-choice writeup
 - [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md): deploying to Vercel
-- [docs/DEMO-SCRIPT.md](docs/DEMO-SCRIPT.md): a 4 minute demo walk-through
 - [docs/CHECKLIST.md](docs/CHECKLIST.md): the brief, point by point, with where each is met
 - [docs/PHASES.md](docs/PHASES.md): the build plan and what each phase delivered
 
 ## Known limits
 
 - The admin screens were built from the OpenAPI file and checked with mock data. The file does not describe the replies, and they have not been checked against a live admin account, so a field may need a one-line change in `src/features/admin/normalize.ts`.
-- The sandbox test account starts empty, so list and detail screens were built from the OpenAPI file plus the shapes the live API returned for empty states. The normalisers accept several spellings for each field, but a field that is named very differently on real data would need a one-line change.
+- The OpenAPI file does not describe most replies. The ones for rules, split runs, transfers and wallet totals were checked against a live sandbox account. The normalisers accept several spellings for each field, but a field named very differently on other data would need a one-line change.
 - The API only has a CSV statement. The PDF statement and receipts are print-friendly pages, saved as PDF with the browser's Print dialog. A PDF statement lists up to 2,000 transactions; narrow the dates for more.
 - The KYC selfie step uses the device camera, with an image upload as the fallback when there is no camera or permission is denied. The identity and liveness checks themselves are done by the API.

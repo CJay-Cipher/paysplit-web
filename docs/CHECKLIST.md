@@ -1,6 +1,6 @@
 # Checklist against the role brief
 
-Status: **met** = built and checked, **note** = built with a caveat.
+How I covered each requirement. **met** = built and checked, **note** = built with a limit, explained beside it.
 
 ## Core screens
 
@@ -32,7 +32,7 @@ Status: **met** = built and checked, **note** = built with a caveat.
 | FR-24, FR-25 notification preferences, profile, settings | met | Only email is delivered by the API |
 | FR-29 admin dashboard, sign in, reset, protected session | met | `/admin`, its own token; the API decides who is an admin |
 | FR-30 totals, user search, eligibility, user detail | note | Split history is only visible through each salary payment (no admin split-run endpoint) |
-| FR-31 salary transactions, wallets, recipients, linked rules, results | note | Checked with mock data only; live reply shapes are unconfirmed |
+| FR-31 salary transactions, wallets, recipients, linked rules, results | note | Admin screens are checked with mock data; the live admin replies are unconfirmed |
 | FR-32 admin test pay-in | **not met** | Review only. The API has no admin pay-in, so nothing can be sent and there is no run history |
 | FR-33 admin settings | met | Name, phone, password |
 | Email sending, ledger, scheduler | out of scope | Backend work |
@@ -54,14 +54,6 @@ Status: **met** = built and checked, **note** = built with a caveat.
 | Deliverable | Status | Where |
 |---|---|---|
 | Repository with README (setup, run, approach) | met | `README.md` |
-| Live deployment on a free host, pointed at the API | **to do by you** | Follow `docs/DEPLOYMENT.md`, then put the URL in the README |
-| Demo video, 3 to 5 minutes | **to do by you** | Follow `docs/DEMO-SCRIPT.md` |
+| Live deployment on a free host, pointed at the API | met | https://paysplit-web-app.vercel.app (Vercel) |
+| Demo video, 3 to 5 minutes | met | [Google Drive](https://drive.google.com/file/d/19WU_rk-WkfpIyGU26iA3qeJlVtzDVYHi/view?usp=sharing) |
 | Tool-choice writeup | met | `docs/TOOL-CHOICES.md` |
-
-## Final run before you submit
-
-- [ ] `npm install`, `npm run lint`, `npm test`, `npm run build` all pass on a fresh clone
-- [ ] Live URL works, deep links refresh correctly
-- [ ] README has the live URL
-- [ ] No `.env`, `COMMIT_MESSAGE.txt` or `docs/private/` in the repository (`git ls-files | grep -E "private|COMMIT_MESSAGE|\.env$"` prints nothing)
-- [ ] Demo video link added to the README
